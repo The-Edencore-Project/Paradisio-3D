@@ -1,4 +1,4 @@
-name: Build & Release APK
+name: Build APK
 
 on:
   push:
@@ -37,23 +37,9 @@ jobs:
       - name: Build APK
         run: cd android && ./gradlew clean assembleDebug
 
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload APK Direct — No ZIP
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.0
-          release_name: Paradisio v1.0.0
-          draft: false
-          prerelease: false
-
-      - name: Upload APK to Release
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: android/app/build/outputs/apk/debug/app-debug.apk
-          asset_name: paradisio-3d.apk
-          asset_content_type: application/vnd.android.package-archive
+          name: paradisio-3d.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
