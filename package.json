@@ -2,14 +2,8 @@
   "name": "paradisio-3d",
   "version": "1.0.0",
   "description": "Paradisio — gentle 3D sunset view",
-  "main": "index.js",
-  "scripts": {
-    "serve": "npx http-server www -p 8080"
-  },
-  "dependencies": {
-    "@capacitor/core": "^6.0.0",
-    "three": "^0.170.0"
-  },
+  "scripts": { "serve": "npx http-server www -p 8080" },
+  "dependencies": { "@capacitor/core": "^6.0.0" },
   "devDependencies": {
     "@capacitor/cli": "^6.0.0",
     "@capacitor/android": "^6.0.0"
