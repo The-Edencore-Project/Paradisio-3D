@@ -1,6 +1,4 @@
-import { CapacitorConfig } from '@capacitor/cli';
-
-const config: CapacitorConfig = {
+const config = {
   appId: "com.paradisio.view",
   appName: "Paradisio",
   webDir: "www",
@@ -9,4 +7,4 @@ const config: CapacitorConfig = {
   }
 };
 
-export default config;
+module.exports = config;
