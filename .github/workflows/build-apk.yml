@@ -14,13 +14,16 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'   # ← Switching BACK to 20 — Capacitor works perfectly with it
 
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
+
+      - name: Clear old files
+        run: rm -rf android node_modules package-lock.json
 
       - name: Install dependencies
         run: npm install
@@ -32,7 +35,7 @@ jobs:
         run: npx cap sync android
 
       - name: Build APK
-        run: cd android && ./gradlew assembleDebug
+        run: cd android && ./gradlew clean assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
