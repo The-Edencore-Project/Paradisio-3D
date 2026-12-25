@@ -107,3 +107,4 @@ export function updateRouteVehicles() {
 export function getRouteVehicles() {
   return vehicles;
 }
+
