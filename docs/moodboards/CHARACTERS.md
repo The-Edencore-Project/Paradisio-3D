@@ -1,9 +1,11 @@
-# Thunderoll — Character Sheets
+# Paradisio — Character Sheets
 
 ## Purpose
-This document defines the core cast for Thunderoll cutscenes, stills, and cinematic content.
 
-These definitions are locked first to ensure consistency across:
+This document defines the core cast for Paradisio.
+
+These definitions are intended to maintain consistency across:
+
 - Character sheets
 - Movie clip stills
 - Cutscenes
@@ -11,6 +13,7 @@ These definitions are locked first to ensure consistency across:
 - Promotional art
 
 ## Style Rule
+
 All characters are stylised cinematic low-poly.
 
 - Low-poly base geometry
@@ -24,11 +27,10 @@ All characters are stylised cinematic low-poly.
 
 The goal: higher production value than gameplay, but the same universe.
 
----
-
 ## Core Cast
 
-### 1. Pilot
+### Pilot
+
 Role: Lead Gunship Commander
 
 Age: Mid 40s
@@ -36,36 +38,41 @@ Age: Mid 40s
 Background: Ex-military
 
 Personality:
+
 - Calm under pressure
 - Quietly authoritative
 - Carries responsibility heavily
 - Slow to anger but dangerous when pushed
 
 Appearance:
+
 - Short dark hair
 - Greying at temples
+- Brown eyes
 - Strong jaw
-- Tired eyes
 - Light stubble
 - Athletic, broad-shouldered build
 - Worn brown flight jacket over dark navy uniform
 - Helmet often carried under arm
 
 Emotional Arc:
+
 - Tries to remain steady for everyone
 - Struggles with the cost of command
 - Home life becomes increasingly fragile
 
----
+### Co-Pilot
 
-### 2. Co-Pilot
 Role: Second in Command
 
 Age: Early 30s
 
 Background: Ex-military
 
+Ethnicity: American Indian
+
 Personality:
+
 - Sharp
 - Dry humour
 - More vocal than the Pilot
@@ -73,184 +80,116 @@ Personality:
 - Avoids difficult conversations
 
 Appearance:
-- Short brown hair
+
+- Short dark hair
+- Brown eyes
 - Clean-shaven
 - Lighter, medium build
 - Olive or dark flight suit
 - Sleeves often rolled
-- Frequently holding a coffee
 
 Emotional Arc:
+
 - Fear of deep water
-- Growing anxiety about their work
+- Growing anxiety about the work
 - Humour no longer protects him from reality
 
----
+### Pilot’s Wife
 
-### 3. Pilot’s Wife
 Role: Emotional Anchor
 
 Age: Mid 40s
 
 Personality:
+
 - Warm
 - Practical
 - Observant
-- Calm but exhausted
+- Confident
 
 Appearance:
-- Shoulder-length hair
-- Natural, low-maintenance look
-- Simple home clothes
-- Often wears an apron in kitchen scenes
-- No unnecessary glamour
+
+- Raven hair
+- Brown eyes
+- Beautiful, polished and glamorous
+- Elegant evening wear
+- Confident posture
+- Understated luxury styling
+
+Worry is shown through dialogue, silence and body language. Portraits should present her at her best.
 
 Emotional Arc:
+
 - Holds the household together
 - Sees her husband’s pain
 - Worries about him but does not always push
 
----
+### Co-Pilot’s Partner
 
-### 4. Co-Pilot’s Partner
 Role: Domestic Tension
 
 Age: Early to mid 30s
 
 Personality:
+
 - Intelligent
 - Direct
-- Anxious
-- Honest to the point of discomfort
+- Honest
+- Self-assured
 
 Appearance:
-- Medium-length hair
-- Neat but worn-down
-- Casual evening wear
-- Often standing by windows or in the kitchen
+
+- Beautiful and glamorous
+- Elegant, composed
+- Strong gaze
+- Understated luxury styling
+
+Worry is shown through dialogue, silence and body language. Portraits should present her at her best.
 
 Emotional Arc:
+
 - Frustrated by his avoidance
 - Feels the distance growing
 - Forces conversations he would rather avoid
 
----
+### The Chief
 
-### 5. The Chief
 Role: Authority Figure
 
 Age: Late 50s
 
+Ethnicity: Afro-American
+
 Personality:
+
 - Hard
 - Experienced
 - Burdened
 - Protective of his people
 
 Appearance:
-- Heavy-set build
+
 - Grey hair
-- Male
-- Moustache optional
+- Distinguished
 - Crisp white shirt
 - Dark tie
 - Navy trousers
 - Gold badge
-- Reading glasses
 
 Emotional Arc:
+
 - Makes politically difficult decisions
 - Tries to control the violence in the city
 - Carries guilt over missions gone wrong
 
----
+## Visual Consistency
 
-## Character Palette
+- Realistic proportions
+- Distinct silhouettes
+- Functional, slightly worn clothing
+- Warm interiors
+- Deep navy nights
+- Coastal colour
+- Beautiful but grounded characters
 
-### Pilot
-- Dark navy uniform
-- Worn brown flight jacket
-- Grey / black accessories
-- Warm skin tone
-
-### Co-Pilot
-- Olive / dark flight suit
-- Faded orange accent
-- Lighter skin tone
-
-### Pilot’s Wife
-- Soft cream
-- Muted teal
-- Warm amber
-- Ordinary home clothing
-
-### Co-Pilot’s Partner
-- Muted blue
-- Grey
-- Dark casual wear
-- Understated colour palette
-
-### The Chief
-- White shirt
-- Dark tie
-- Navy trousers
-- Gold badge
-- Grey hair
-
----
-
-## Visual Consistency Rules
-
-### Proportions
-- Low-poly human characters
-- Realistic height and build
-- No chibi styling
-- No exaggerated hero proportions
-
-### Faces
-- Simple but memorable
-- Tired eyes are important
-- Avoid generic action hero faces
-- Each character should have a distinct silhouette
-
-### Clothing
-- Wearable
-- Functional
-- Slightly worn
-- Not brand new
-- Not overly fashionable
-
-### Lighting
-- Night scenes: deep navy
-- Home scenes: warm amber
-- Precinct scenes: cold fluorescent
-- Harbour scenes: cyan and orange
-- Action scenes: high contrast
-
----
-
-## Supporting Characters
-To be defined later:
-
-- Duty Sergeant
-- Other aircrew
-- Bank manager
-- Narco leader
-- Street-level criminals
-- Neighbours
-- Family members
-
-Do not generate stills for these until approved.
-
----
-
-## What Comes Next
-1. Finalise this document as `CHARACTERS.md`
-2. Generate character sheet prompts
-3. Create one character sheet per core character
-4. Review and approve visuals
-5. Then generate the first movie clip stills
-
-The wives are glamorous and composed.
-Their worry appears through dialogue, silence and body language.
-Portraits should present them at their best.
+Moodboards are inspiration only. Agreed documents remain authoritative.
