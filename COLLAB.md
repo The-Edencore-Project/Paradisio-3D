@@ -26,10 +26,31 @@ The build system is being stabilised before further world work.
 - Treat `world.json` as the new World Foundation
 - Treat `map-data.json` as legacy gameplay data
 - Do not merge the two datasets yet
-- Keep files small where possible
+- Keep files small where practical
+- Give each module one responsibility
 - Provide the full folder structure with each code file
 - Provide complete files only
 - Do not assume the repository state
+- There is no separate server-testing step
+- The final measure is a working APK
+- Success means the APK builds, installs and works
+- Do not substitute local server testing for a successful APK
+
+## Emoji Use
+
+Emoji may be used sparingly in team documents.
+
+Approved:
+
+- 🚦 = ready for code
+- 🙏 = please
+- 👥 = team
+
+Rules:
+
+- Keep documents professional
+- Do not overuse emoji
+- Code files should remain clean unless agreed otherwise
 
 ## Workflow
 
@@ -38,8 +59,17 @@ The build system is being stabilised before further world work.
 3. Propose the files
 4. Wait for approval
 5. Commit the changes
-6. Test locally
-7. Push and review the GitHub build
+6. Push and review the GitHub build
+7. Confirm whether the APK builds, installs and works
+
+## Build Success
+
+- GitHub Actions completes
+- The APK is produced
+- The APK installs
+- The APK actually works
+
+If the APK fails, fix the build.
 
 ## Documentation
 
