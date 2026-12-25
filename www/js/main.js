@@ -11,6 +11,10 @@ import {
   createVehicle,
   createNPC
 } from './map-entity.js';
+import {
+  createRouteVehicle,
+  updateRouteVehicles
+} from './route-runner.js';
 
 const canvas = document.getElementById('scene');
 
@@ -103,6 +107,10 @@ async function init() {
     createNPC(scene, -6, -10);
     createNPC(scene, 8, 18);
 
+    createRouteVehicle(scene, 'main_avenue', 0.09);
+    createRouteVehicle(scene, 'coastal_ring', 0.07);
+    createRouteVehicle(scene, 'dock_access', 0.06);
+
     mapReady = true;
     console.log('Paradisio map loaded');
   } catch (error) {
@@ -127,6 +135,8 @@ function animate() {
   if (targetVehicle) {
     targetVehicle.rotation.y += 0.002;
   }
+
+  updateRouteVehicles();
 
   renderer.render(scene, camera);
 }
