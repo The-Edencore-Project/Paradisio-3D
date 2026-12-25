@@ -250,3 +250,7 @@ Do not generate stills for these until approved.
 3. Create one character sheet per core character
 4. Review and approve visuals
 5. Then generate the first movie clip stills
+
+The wives are glamorous and composed.
+Their worry appears through dialogue, silence and body language.
+Portraits should present them at their best.
