@@ -121,3 +121,4 @@ export function createNPC(scene, x, z) {
 
   return npc;
 }
+
