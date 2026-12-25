@@ -1,46 +1,43 @@
-name: Build Paradisio 3D APK
+name: Build Paradisio APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v5
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install npm dependencies
-        run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
 
-      - name: Capacitor add android
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android
         run: npx cap add android
 
-      - name: Remove old plugin folder
-        run: rm -rf android/capacitor-cordova-android-plugins
-
-      - name: Capacitor sync
+      - name: Sync
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Paradisio3D-APK
+          name: Paradisio-APK
           path: android/app/build/outputs/apk/debug/*.apk
