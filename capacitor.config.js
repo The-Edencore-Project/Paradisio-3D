@@ -1,6 +1,6 @@
 const config = {
-  appId: "com.edencore.paradisio",
-  appName: "Paradisio3D",
+  appId: "com.edencore.thunderoll",
+  appName: "Thunderoll",
   webDir: "www",
   server: {
     androidScheme: "https"
