@@ -53,6 +53,8 @@ Moodboards and reference art are inspiration only. The agreed world and story do
 
 Concept and early development.
 
+An early Three.js island prototype is in progress.
+
 The initial focus is the core Thunderoll experience. Future content remains conceptual until approved and scheduled.
 
 ## Repository
@@ -75,8 +77,11 @@ This is a web / Capacitor project. Exact scripts and configuration should be che
 
 ## Documentation
 
+- `COLLAB.md`
 - `docs/MAP_DESIGN.md`
 - `docs/moodboards/`
+- `docs/moodboards/CHARACTERS.md`
+- `OPTIMISATIONS.md`
 - `ROADMAP.md`
 
 ## Roadmap
