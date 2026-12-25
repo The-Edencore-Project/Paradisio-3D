@@ -68,7 +68,7 @@ Current confirmed structure:
 - `www/css/`
 - `www/data/`
 - `www/js/`
-- `index.html`
+- `www/index.html`
 - `package.json`
 - `capacitor.config.js`
 - `OPTIMISATIONS.md`
