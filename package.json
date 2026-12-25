@@ -1,7 +1,7 @@
 {
-  "name": "thunderoll",
+  "name": "paradisio",
   "version": "0.1.0",
-  "description": "Thunderoll - Harbour City",
+  "description": "Paradisio - Island City",
   "scripts": {
     "serve": "npx http-server www -p 8080"
   },
