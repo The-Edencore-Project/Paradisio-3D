@@ -30,8 +30,8 @@
 
 > *"We don't build huge files that weigh heavy on your device. We write simple rules — and then we plant seeds. And from one small phrase, an entire world grows. That is the magic we're exploring here."*
 
-— Dan, Dola & DeepSeek
-**2 December 2026** • Solent, Hampshire
+— Director, Dola & DeepSeek
+**2 December 2026** • 
 
 ---
 
