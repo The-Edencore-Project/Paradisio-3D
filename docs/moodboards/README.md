@@ -1,23 +1,31 @@
-Moodboards are maps and stills of what Paradisio Island City looks like and are a reference for the graphics of the game
-
 # Paradisio Moodboards
 
-Visual references for Thunderoll.
+Visual references for Paradisio Island City.
 
-These images are inspiration only.
-They are not the official game map.
+These images are inspiration only. They are not the official map or final visual direction.
 
-## Files
-- `paradisio-night-poster.jpg`
-  Night mood, lighting, colour, key art, TikTok reference.
+## Current References
 
-- `paradisio-day-map.jpg`
-  Daytime colour, harbour, district feel, general geography reference.
+- `Paradisio_Island_City_2.jpg`
+- `Paradisio-Island-City.jpg`
 
-## Authoritative Sources
-- `MAP_DESIGN.md`
-- `map-data.json`
+Please verify these filenames against GitHub before committing.
 
-If the generated art conflicts with the agreed layout,
-the agreed layout wins.
+## Character Reference
 
+- `CHARACTERS.md`
+
+This document contains the current character direction for the Paradisio universe.
+
+## Purpose
+
+The moodboards support:
+
+- Island atmosphere
+- Garden City design
+- Coastal lighting
+- Harbour environment
+- Cinematic colour
+- Character presentation
+
+Agreed world and story documents remain the source of truth.
