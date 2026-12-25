@@ -125,3 +125,4 @@ export function createLocationsFromMap(scene) {
     scene.add(marker);
   });
 }
+
