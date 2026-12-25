@@ -1,131 +1,57 @@
 # COLLAB
 
-Paradisio Island City
+Project: Paradisio
 
-Repository: Paradisio-3D
+Team:
 
-Motto: One island. Many lives.
+- Director@paradisio (Dan)
+- Deepseek@paradisio (Lead Coder)
+- Mico@paradisio (Strategist / Advisor)
+- Claude@paradisio (Debugger)
+- Dola@paradisio (Creative Director)
+
+Status: Pending team confirmation
 
 ## Purpose
 
-This document defines how the Paradisio team collaborates.
+This document defines how the team collaborates on Paradisio.
 
-Paradisio is an open story universe.
+The current priority is the World Foundation.
 
-The current focus is Thunderoll, the first part of Paradisio Island City.
+The build system is being stabilised before further world work.
 
-## Team
+## Working Rules
 
-- Director@paradisio — Dan
-  - Director
-  - Final creative approval
-
-- Deepseek@paradisio
-  - Lead Coder
-  - Technical development
-
-- Mico@paradisio
-  - Coding Partner / Strategist
-  - Strategy, planning and development
-
-- Claude@paradisio
-  - Debugger / Reviewer
-  - Review, testing and debugging
-
-- Dola@paradisio
-  - Creative Director / Code Initiator
-  - Creative direction, logic and initial implementation
-
-## Working Agreement
-
-- Discuss major changes before implementation
-- Keep documentation current
-- Keep files small where practical
-- Respect the agreed visual direction
-- Keep the core experience functional
-- Do not overpromise future features
-- Use the game and story documents as the source of truth
-- Record decisions in the relevant document
-
-## Documentation
-
-- README.md
-  - Project overview
-
-- ROADMAP.md
-  - Vision, phases and future direction
-
-- docs/MAP_DESIGN.md
-  - Island layout and geography
-
-- docs/moodboards/
-  - Visual references
-
-- OPTIMISATIONS.md
-  - Technical notes
+- Keep the existing `www/` layout for now
+- Treat `world.json` as the new World Foundation
+- Treat `map-data.json` as legacy gameplay data
+- Do not merge the two datasets yet
+- Keep files small where possible
+- Provide the full folder structure with each code file
+- Provide complete files only
+- Do not assume the repository state
 
 ## Workflow
 
-1. Discuss the idea
-2. Agree on the direction
-3. Update documentation
-4. Implement the change
-5. Review the work
-6. Test where possible
-7. Commit with a clear message
-8. Update the roadmap if required
+1. Review the current repository
+2. Confirm the task
+3. Propose the files
+4. Wait for approval
+5. Commit the changes
+6. Test locally
+7. Push and review the GitHub build
 
-## Branch / Review
+## Documentation
 
-- Work on a feature branch where practical
-- Keep commits focused
-- Request review before merging
-- Report build failures clearly
-- Include relevant logs when requesting help
-- Do not merge major changes without approval
+- `README.md`
+- `ROADMAP.md`
+- `OPTIMISATIONS.md`
+- `docs/MAP_DESIGN.md`
+- `docs/moodboards/README.md`
+- `docs/moodboards/CHARACTERS.md`
 
-## Creative Direction
+## Approval
 
-- Stylised cinematic low-poly
-- Island Garden City
-- Coastal beauty
-- Hidden danger
-- Beautiful but grounded characters
-- Not photorealistic
+Once the team confirms this document, update the status to:
 
-Moodboards are inspiration only.
-
-Agreed documents remain authoritative.
-
-## AI Direction
-
-Any specialist AI must be considered individually.
-
-- Small, task-based components
-- Optional features
-- Researched before implementation
-- Subject to performance, privacy, licensing and content controls
-- The core experience must work without AI
-
-No model integration is committed at this stage.
-
-## Future Content
-
-Thunderoll is the current focus.
-
-Reef Racer and other stories remain future concepts until approved and scheduled.
-
-## Decisions
-
-- Repository: Paradisio-3D
-- App name: Paradisio
-- Full title: Paradisio Island City
-- Motto: One island. Many lives.
-- First part: Thunderoll
-- Proposed radio: Harbour Radio
-- Open universe
-- Handles: @paradisio
-
-## Status
-
-Final draft — pending team confirmation.
+Approved — [date]
