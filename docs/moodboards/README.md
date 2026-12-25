@@ -1,31 +1,27 @@
 # Paradisio Moodboards
 
-Visual references for Paradisio Island City.
+Visual references for the Paradisio Island City project.
 
-These images are inspiration only. They are not the official map or final visual direction.
+## Contents
 
-## Current References
-
+- `CHARACTERS.md`
 - `Paradisio_Island_City_2.jpg`
 - `Paradisio-Island-City.jpg`
 
-Please verify these filenames against GitHub before committing.
-
-## Character Reference
-
-- `CHARACTERS.md`
-
-This document contains the current character direction for the Paradisio universe.
-
 ## Purpose
 
-The moodboards support:
+These images guide the visual direction for:
 
-- Island atmosphere
-- Garden City design
-- Coastal lighting
-- Harbour environment
-- Cinematic colour
-- Character presentation
+- Island layout
+- Night atmosphere
+- Harbour and waterfront
+- Downtown skyline
+- Overall scale and colour palette
 
-Agreed world and story documents remain the source of truth.
+## Notes
+
+These are reference assets only.
+
+They do not represent the final in-game render.
+
+The current world is still in the World Foundation stage.
