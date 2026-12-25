@@ -1,0 +1,249 @@
+{
+  "city": "Paradisio",
+  "type": "island",
+  "version": "0.1",
+  "status": "Draft",
+  "coordinateSystem": {
+    "x": "East / West",
+    "z": "North / South",
+    "y": "Height"
+  },
+  "island": {
+    "radius": 34,
+    "center": {
+      "x": 0,
+      "z": 0
+    },
+    "shoreY": 0.2,
+    "groundY": 1.5
+  },
+  "locations": [
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "type": "district",
+      "x": 0,
+      "z": -4,
+      "radius": 12
+    },
+    {
+      "id": "bank_district",
+      "name": "Bank District",
+      "type": "district",
+      "x": 3,
+      "z": -9,
+      "radius": 6
+    },
+    {
+      "id": "harbour",
+      "name": "Harbour",
+      "type": "harbour",
+      "x": 0,
+      "z": 18,
+      "radius": 10
+    },
+    {
+      "id": "docks",
+      "name": "Docks",
+      "type": "industrial",
+      "x": 8,
+      "z": 20,
+      "radius": 8
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial",
+      "type": "industrial",
+      "x": -14,
+      "z": 8,
+      "radius": 8
+    },
+    {
+      "id": "residential",
+      "name": "Residential",
+      "type": "residential",
+      "x": -8,
+      "z": -18,
+      "radius": 10
+    },
+    {
+      "id": "waterfront",
+      "name": "Waterfront",
+      "type": "waterfront",
+      "x": 16,
+      "z": 6,
+      "radius": 8
+    },
+    {
+      "id": "police_precinct",
+      "name": "Police Precinct",
+      "type": "public",
+      "x": -10,
+      "z": -6,
+      "radius": 4
+    },
+    {
+      "id": "the_apartment",
+      "name": "The Apartment",
+      "type": "home",
+      "x": 12,
+      "z": 10,
+      "radius": 3
+    },
+    {
+      "id": "marina",
+      "name": "Marina",
+      "type": "water",
+      "x": 18,
+      "z": 12,
+      "radius": 5
+    }
+  ],
+  "roads": [
+    {
+      "id": "main_avenue",
+      "name": "Main Avenue",
+      "type": "main",
+      "points": [
+        { "x": -8, "z": -22 },
+        { "x": -6, "z": -14 },
+        { "x": -3, "z": -9 },
+        { "x": 0, "z": -4 },
+        { "x": 0, "z": 6 },
+        { "x": 0, "z": 18 }
+      ]
+    },
+    {
+      "id": "coastal_ring",
+      "name": "Coastal Ring Road",
+      "type": "coastal",
+      "points": [
+        { "x": -22, "z": -10 },
+        { "x": -20, "z": 10 },
+        { "x": -10, "z": 24 },
+        { "x": 10, "z": 26 },
+        { "x": 24, "z": 12 },
+        { "x": 22, "z": -10 },
+        { "x": 8, "z": -24 },
+        { "x": -8, "z": -24 }
+      ]
+    },
+    {
+      "id": "dock_access",
+      "name": "Dock Access Road",
+      "type": "industrial",
+      "points": [
+        { "x": 0, "z": 6 },
+        { "x": 4, "z": 12 },
+        { "x": 8, "z": 20 }
+      ]
+    },
+    {
+      "id": "downtown_grid_1",
+      "name": "Downtown Street 1",
+      "type": "street",
+      "points": [
+        { "x": -10, "z": -4 },
+        { "x": 10, "z": -4 }
+      ]
+    },
+    {
+      "id": "downtown_grid_2",
+      "name": "Downtown Street 2",
+      "type": "street",
+      "points": [
+        { "x": -6, "z": -10 },
+        { "x": 6, "z": -10 }
+      ]
+    },
+    {
+      "id": "back_street_1",
+      "name": "Back Street",
+      "type": "back",
+      "points": [
+        { "x": -14, "z": 8 },
+        { "x": -8, "z": 4 },
+        { "x": -6, "z": -2 }
+      ]
+    }
+  ],
+  "water_routes": [
+    {
+      "id": "harbour_channel",
+      "name": "Harbour Channel",
+      "type": "legal",
+      "points": [
+        { "x": 0, "z": 45 },
+        { "x": 0, "z": 28 },
+        { "x": 0, "z": 18 }
+      ]
+    },
+    {
+      "id": "narco_route",
+      "name": "Narco Route",
+      "type": "criminal",
+      "points": [
+        { "x": 35, "z": 30 },
+        { "x": 22, "z": 24 },
+        { "x": 12, "z": 21 },
+        { "x": 8, "z": 20 }
+      ]
+    }
+  ],
+  "spawn_points": [
+    {
+      "id": "thunderoll_spawn",
+      "type": "gunship",
+      "x": 0,
+      "y": 8,
+      "z": 10
+    },
+    {
+      "id": "police_spawn",
+      "type": "police",
+      "x": -10,
+      "z": -6
+    },
+    {
+      "id": "criminal_spawn",
+      "type": "criminal",
+      "x": 8,
+      "z": 20
+    },
+    {
+      "id": "npc_spawn",
+      "type": "npc",
+      "x": -8,
+      "z": -18
+    }
+  ],
+  "patrol_points": [
+    {
+      "id": "patrol_downtown",
+      "name": "Downtown Patrol",
+      "points": [
+        { "x": -8, "z": -10 },
+        { "x": 0, "z": -4 },
+        { "x": 8, "z": -4 }
+      ]
+    },
+    {
+      "id": "patrol_harbour",
+      "name": "Harbour Patrol",
+      "points": [
+        { "x": 0, "z": 6 },
+        { "x": 0, "z": 18 },
+        { "x": 8, "z": 20 }
+      ]
+    },
+    {
+      "id": "patrol_coast",
+      "name": "Coastal Patrol",
+      "points": [
+        { "x": 22, "z": -10 },
+        { "x": 24, "z": 12 },
+        { "x": 10, "z": 26 }
+      ]
+    }
+  ]
+}
