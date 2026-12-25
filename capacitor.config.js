@@ -1,10 +1,10 @@
 const config = {
-  appId: "com.edencore.paradisio",
-  appName: "Paradisio",
-  webDir: "www",
+  appId: 'com.edencore.paradisio',
+  appName: 'Paradisio',
+  webDir: 'www',
   server: {
-    androidScheme: "https"
+    androidScheme: 'https'
   }
 };
 
-module.exports = config;
+export default config;
