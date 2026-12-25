@@ -5,6 +5,12 @@ import {
   createRoadsFromMap,
   createLocationsFromMap
 } from './map-loader.js';
+import {
+  createBuildings,
+  createLocationMarkers,
+  createVehicle,
+  createNPC
+} from './map-entity.js';
 
 const canvas = document.getElementById('scene');
 
@@ -81,6 +87,7 @@ rotor.position.set(0, 8.7, 10);
 scene.add(rotor);
 
 let mapReady = false;
+let targetVehicle = null;
 
 async function init() {
   try {
@@ -89,6 +96,12 @@ async function init() {
     createGroundFromMap(scene);
     createRoadsFromMap(scene);
     createLocationsFromMap(scene);
+    createBuildings(scene);
+    createLocationMarkers(scene);
+
+    targetVehicle = createVehicle(scene, 0, 12);
+    createNPC(scene, -6, -10);
+    createNPC(scene, 8, 18);
 
     mapReady = true;
     console.log('Paradisio map loaded');
@@ -110,6 +123,10 @@ function animate() {
   camera.lookAt(0, 1.5, 0);
 
   rotor.rotation.y += 0.35;
+
+  if (targetVehicle) {
+    targetVehicle.rotation.y += 0.002;
+  }
 
   renderer.render(scene, camera);
 }
