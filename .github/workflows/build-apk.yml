@@ -30,6 +30,9 @@ jobs:
       - name: Verify web folder
         run: test -f www/index.html
 
+      - name: Verify Capacitor config
+        run: node -e "import('./capacitor.config.js').then(m => { if (!m.default.appId) process.exit(1); })"
+
       - name: Add Android
         run: npx cap add android
 
