@@ -1,0 +1,143 @@
+{
+  "name": "Paradisio",
+  "subtitle": "Island City",
+  "stage": "world-foundation",
+  "version": "0.1.0",
+  "waterLevel": 0,
+  "night": {
+    "skyColour": "#071426",
+    "fogColour": "#0a1b30",
+    "fogNear": 180,
+    "fogFar": 520
+  },
+  "island": {
+    "id": "main_island",
+    "name": "Paradisio Island",
+    "shape": "irregular",
+    "radiusX": 135,
+    "radiusZ": 105,
+    "height": 2.4,
+    "topY": 2.4
+  },
+  "districts": [
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "type": "commercial",
+      "centre": { "x": 18, "z": -12 },
+      "radius": 34,
+      "density": "high"
+    },
+    {
+      "id": "harbour",
+      "name": "Harbour",
+      "type": "waterfront",
+      "centre": { "x": 72, "z": 24 },
+      "radius": 30,
+      "density": "medium"
+    },
+    {
+      "id": "residential_north",
+      "name": "Residential North",
+      "type": "residential",
+      "centre": { "x": -28, "z": -58 },
+      "radius": 38,
+      "density": "medium"
+    },
+    {
+      "id": "industrial_west",
+      "name": "Industrial West",
+      "type": "industrial",
+      "centre": { "x": -76, "z": 18 },
+      "radius": 32,
+      "density": "low"
+    }
+  ],
+  "parks": [
+    {
+      "id": "central_garden",
+      "name": "Central Garden",
+      "type": "park",
+      "centre": { "x": -18, "z": 10 },
+      "radius": 16
+    },
+    {
+      "id": "waterfront_green",
+      "name": "Waterfront Green",
+      "type": "park",
+      "centre": { "x": 48, "z": 42 },
+      "radius": 12
+    }
+  ],
+  "roads": [
+    {
+      "id": "coastal_ring",
+      "name": "Coastal Ring Road",
+      "type": "coastal",
+      "closed": true,
+      "width": 7,
+      "points": [
+        { "x": 0, "z": -92 },
+        { "x": 70, "z": -62 },
+        { "x": 112, "z": -8 },
+        { "x": 92, "z": 58 },
+        { "x": 30, "z": 88 },
+        { "x": -52, "z": 78 },
+        { "x": -104, "z": 32 },
+        { "x": -108, "z": -34 },
+        { "x": -62, "z": -78 }
+      ]
+    },
+    {
+      "id": "downtown_spine",
+      "name": "Downtown Spine",
+      "type": "arterial",
+      "closed": false,
+      "width": 8,
+      "points": [
+        { "x": -10, "z": -82 },
+        { "x": 4, "z": -48 },
+        { "x": 18, "z": -12 },
+        { "x": 34, "z": 24 },
+        { "x": 52, "z": 56 }
+      ]
+    },
+    {
+      "id": "west_link",
+      "name": "West Link",
+      "type": "local",
+      "closed": false,
+      "width": 6,
+      "points": [
+        { "x": -92, "z": 24 },
+        { "x": -58, "z": 18 },
+        { "x": -18, "z": 10 },
+        { "x": 18, "z": -12 }
+      ]
+    }
+  ],
+  "waterfront": {
+    "marina": {
+      "id": "marina",
+      "name": "Marina",
+      "centre": { "x": 82, "z": 34 },
+      "radius": 22
+    },
+    "docks": [
+      { "id": "dock_1", "name": "Dock One", "x": 96, "z": 20 },
+      { "id": "dock_2", "name": "Dock Two", "x": 100, "z": 36 }
+    ]
+  },
+  "buildings": {
+    "enabled": true,
+    "maxHeight": 42,
+    "downtownHeightRange": [18, 42],
+    "residentialHeightRange": [5, 14],
+    "industrialHeightRange": [4, 10]
+  },
+  "camera": {
+    "start": { "x": 0, "y": 95, "z": 145 },
+    "target": { "x": 0, "y": 0, "z": 0 },
+    "fov": 55
+  }
+}
