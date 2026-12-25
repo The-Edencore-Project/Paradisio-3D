@@ -1,55 +1,59 @@
 import * as THREE from 'three';
+import {
+  loadMapData,
+  createGroundFromMap,
+  createRoadsFromMap,
+  createLocationsFromMap
+} from './map-loader.js';
 
-// Scene
+const canvas = document.getElementById('scene');
+
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xffb366);
-scene.fog = new THREE.Fog(0xffb366, 60, 180);
+scene.background = new THREE.Color(0x070a18);
+scene.fog = new THREE.Fog(0x070a18, 70, 180);
 
-// Camera
 const camera = new THREE.PerspectiveCamera(
-  50,
+  55,
   window.innerWidth / window.innerHeight,
   0.1,
   500
 );
-camera.position.set(0, 18, 45);
-camera.lookAt(0, 0, 0);
+camera.position.set(0, 22, 42);
+camera.lookAt(0, 1.5, 0);
 
-// Renderer
 const renderer = new THREE.WebGLRenderer({
-  canvas: document.getElementById('scene'),
+  canvas,
   antialias: true
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-// Lighting
-const sun = new THREE.DirectionalLight(0xfff2c4, 3.2);
-sun.position.set(30, 45, -20);
-scene.add(sun);
+const moon = new THREE.DirectionalLight(0x9fc8ff, 1.6);
+moon.position.set(-25, 40, 20);
+scene.add(moon);
 
-const ambient = new THREE.AmbientLight(0xffe0b0, 1.2);
+const ambient = new THREE.AmbientLight(0x334466, 1.4);
 scene.add(ambient);
 
-// Ocean
 const oceanMat = new THREE.MeshStandardMaterial({
-  color: 0x2f6f8f,
-  roughness: 0.4,
+  color: 0x061a2e,
+  roughness: 0.5,
   metalness: 0.1
 });
+
 const ocean = new THREE.Mesh(
   new THREE.PlaneGeometry(400, 400),
   oceanMat
 );
 ocean.rotation.x = -Math.PI / 2;
-ocean.position.y = -0.3;
+ocean.position.y = -0.2;
 scene.add(ocean);
 
-// Island
 const islandMat = new THREE.MeshStandardMaterial({
-  color: 0x6b7d4a,
+  color: 0x1b2430,
   roughness: 0.95
 });
+
 const island = new THREE.Mesh(
   new THREE.CylinderGeometry(34, 38, 2, 48),
   islandMat
@@ -57,88 +61,53 @@ const island = new THREE.Mesh(
 island.position.y = 0.5;
 scene.add(island);
 
-// Downtown
-const buildingMat = new THREE.MeshStandardMaterial({
-  color: 0x3b2f45,
-  roughness: 0.8
-});
-const windowMat = new THREE.MeshBasicMaterial({
-  color: 0xffd566
-});
-
-function makeBuilding(x, z, w, h, d) {
-  const building = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    buildingMat
-  );
-  building.position.set(x, h / 2 + 1.5, z);
-  scene.add(building);
-
-  for (let y = 3; y < h - 1; y += 2.2) {
-    for (let xOff = -w / 2 + 0.6; xOff < w / 2 - 0.4; xOff += 1.1) {
-      if (Math.random() > 0.4) {
-        const win = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.45, 0.65),
-          windowMat
-        );
-        win.position.set(x + xOff, y, z + d / 2 + 0.02);
-        scene.add(win);
-      }
-    }
-  }
-}
-
-makeBuilding(-8, -6, 4, 12, 4);
-makeBuilding(-3, -8, 3.5, 16, 3.5);
-makeBuilding(3, -7, 4, 10, 4);
-makeBuilding(9, -5, 3.5, 14, 3.5);
-makeBuilding(-12, 2, 3.5, 8, 3.5);
-makeBuilding(12, 3, 4, 9, 4);
-
-// Docks
-const dockMat = new THREE.MeshStandardMaterial({
-  color: 0x5a4636,
-  roughness: 0.9
-});
-for (let i = 0; i < 5; i++) {
-  const dock = new THREE.Mesh(
-    new THREE.BoxGeometry(1.2, 0.3, 8),
-    dockMat
-  );
-  dock.position.set(18 + i * 2.2, 1.7, 10);
-  scene.add(dock);
-}
-
-// Thunderoll marker
 const gunshipMat = new THREE.MeshStandardMaterial({
-  color: 0x222222,
+  color: 0x111111,
   roughness: 0.6
 });
+
 const gunship = new THREE.Mesh(
   new THREE.BoxGeometry(2.2, 1.1, 4.5),
   gunshipMat
 );
-gunship.position.set(0, 4, 8);
+gunship.position.set(0, 8, 10);
 scene.add(gunship);
 
 const rotor = new THREE.Mesh(
   new THREE.BoxGeometry(7, 0.12, 0.3),
   gunshipMat
 );
-rotor.position.set(0, 4.7, 8);
+rotor.position.set(0, 8.7, 10);
 scene.add(rotor);
 
-// Simple camera orbit
+let mapReady = false;
+
+async function init() {
+  try {
+    await loadMapData();
+
+    createGroundFromMap(scene);
+    createRoadsFromMap(scene);
+    createLocationsFromMap(scene);
+
+    mapReady = true;
+    console.log('Paradisio map loaded');
+  } catch (error) {
+    console.error('Map failed to load', error);
+  }
+}
+
+init();
+
 let angle = 0;
 
-// Animation
 function animate() {
   requestAnimationFrame(animate);
 
-  angle += 0.0015;
-  camera.position.x = Math.sin(angle) * 55;
-  camera.position.z = Math.cos(angle) * 55;
-  camera.lookAt(0, 2, 0);
+  angle += 0.0012;
+  camera.position.x = Math.sin(angle) * 48;
+  camera.position.z = Math.cos(angle) * 48;
+  camera.lookAt(0, 1.5, 0);
 
   rotor.rotation.y += 0.35;
 
@@ -147,7 +116,6 @@ function animate() {
 
 animate();
 
-// Resize
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
