@@ -914,7 +914,7 @@ export function createBuildings(worldData, topY) {
       dummy.rotation.set(0, g.ry || 0, 0);
       dummy.updateMatrix();
       groundMesh.setMatrixAt(i, dummy.matrix);
-      groundMesh.setColorAt(i, g.color);
+      groundMesh.setColorAt(i, new THREE.Color(g.color));
     });
     groundMesh.instanceMatrix.needsUpdate = true;
     if (groundMesh.instanceColor) groundMesh.instanceColor.needsUpdate = true;
