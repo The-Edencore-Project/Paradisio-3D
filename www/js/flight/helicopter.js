@@ -158,5 +158,9 @@ export function createHelicopter(worldData) {
     strobe.visible = (time % F.strobePeriod) < F.strobeVisibleTime;
   }
 
-  return { group, update };
+  function getTelemetry() {
+    return { altitude: group.position.y, speed };
+  }
+
+  return { group, update, getTelemetry };
 }
