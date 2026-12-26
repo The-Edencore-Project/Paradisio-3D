@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 
-const HOVER_Y = 30;
+const START_ALT = 30;
+const MIN_ALT = 10;
+const MAX_ALT = 85;
+const MAX_CLIMB = 12;
 const MAX_SPEED = 30;
 const MAX_REVERSE = 9;
 const ACCEL = 16;
@@ -116,8 +119,9 @@ export function createHelicopter(worldData) {
 
   let speed = 0;
   let yaw = 0;
+  let climbSpeed = 0;
 
-  group.position.set(0, HOVER_Y, 78);
+  group.position.set(0, START_ALT, 78);
   group.rotation.y = 0;
 
   const maxRadius = worldData.island.radiusX + BOUND_RADIUS_MARGIN;
@@ -139,12 +143,24 @@ export function createHelicopter(worldData) {
       if (Math.abs(speed) < 0.05) speed = 0;
     }
 
+    const climbInput = (controls.up ? 1 : 0) - (controls.down ? 1 : 0);
+    climbSpeed += (climbInput * MAX_CLIMB - climbSpeed) * Math.min(5 * dt, 1);
+
     const fwdX = -Math.sin(yaw);
     const fwdZ = -Math.cos(yaw);
 
     group.position.x += fwdX * speed * dt;
     group.position.z += fwdZ * speed * dt;
-    group.position.y = HOVER_Y;
+
+    group.position.y += climbSpeed * dt;
+    if (group.position.y <= MIN_ALT) {
+      group.position.y = MIN_ALT;
+      if (climbSpeed < 0) climbSpeed = 0;
+    }
+    if (group.position.y >= MAX_ALT) {
+      group.position.y = MAX_ALT;
+      if (climbSpeed > 0) climbSpeed = 0;
+    }
 
     const distFromCentre = Math.hypot(group.position.x, group.position.z);
     if (distFromCentre > maxRadius) {
