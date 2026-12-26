@@ -2,21 +2,30 @@ import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
 
 function makeMoonTexture() {
-  const size = 256;
+  const size = 512;
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
   const ctx = c.getContext('2d');
   const cx = size / 2;
 
-  const glow = ctx.createRadialGradient(cx, cx, size * 0.14, cx, cx, size * 0.5);
+  // large halo (was separate additive sprite, opacity 0.5 baked into alpha)
+  const halo = ctx.createRadialGradient(cx, cx, size * 0.08, cx, cx, size * 0.5);
+  halo.addColorStop(0, 'rgba(255,160,235,0.275)');
+  halo.addColorStop(0.5, 'rgba(220,90,220,0.09)');
+  halo.addColorStop(1, 'rgba(180,60,220,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, size, size);
+
+  // glow around disc
+  const glow = ctx.createRadialGradient(cx, cx, size * 0.0716, cx, cx, size * 0.256);
   glow.addColorStop(0, 'rgba(255,190,235,0.5)');
   glow.addColorStop(0.4, 'rgba(255,120,220,0.16)');
   glow.addColorStop(1, 'rgba(255,120,220,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, size, size);
 
-  const r = size * 0.16;
+  const r = size * 0.08195;
   const disc = ctx.createRadialGradient(cx - r * 0.3, cx - r * 0.3, r * 0.1, cx, cx, r);
   disc.addColorStop(0, '#fff6fd');
   disc.addColorStop(0.7, '#ffd0ef');
@@ -31,21 +40,6 @@ function makeMoonTexture() {
   ctx.beginPath(); ctx.arc(cx + r * 0.3, cx - r * 0.35, r * 0.14, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(cx + r * 0.25, cx + r * 0.35, r * 0.18, 0, Math.PI * 2); ctx.fill();
 
-  return new THREE.CanvasTexture(c);
-}
-
-function makeHaloTexture() {
-  const size = 128;
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,160,235,0.55)');
-  g.addColorStop(0.5, 'rgba(220,90,220,0.18)');
-  g.addColorStop(1, 'rgba(180,60,220,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
   return new THREE.CanvasTexture(c);
 }
 
@@ -115,27 +109,17 @@ export function createAtmosphere(worldData) {
   const moonPosition = new THREE.Vector3(...A.moonPosition);
 
   const moonSprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: makeMoonTexture(), transparent: true, depthWrite: false, fog: false })
-  );
-  moonSprite.name = 'Moon_Disc';
-  moonSprite.position.copy(moonPosition);
-  moonSprite.scale.set(A.moonScale, A.moonScale, 1);
-  group.add(moonSprite);
-
-  const moonHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: makeHaloTexture(),
+      map: makeMoonTexture(),
       transparent: true,
-      opacity: A.haloOpacity,
-      blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false
     })
   );
-  moonHalo.name = 'Moon_Halo';
-  moonHalo.position.copy(moonPosition);
-  moonHalo.scale.set(A.haloScale, A.haloScale, 1);
-  group.add(moonHalo);
+  moonSprite.name = 'Moon_Disc';
+  moonSprite.position.copy(moonPosition);
+  moonSprite.scale.set(A.haloScale, A.haloScale, 1);
+  group.add(moonSprite);
 
   const horizonGeo = new THREE.CylinderGeometry(A.horizonRadius, A.horizonRadius, A.horizonHeight, A.horizonSegments, 1, true);
   const horizonMat = new THREE.MeshBasicMaterial({
