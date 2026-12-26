@@ -35,6 +35,21 @@ body {
   -webkit-user-select: none;
 }
 
+.stats {
+  position: fixed;
+  top: 32px;
+  left: 14px;
+  z-index: 10;
+  color: rgba(191, 233, 255, 0.72);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .controls {
   position: fixed;
   left: 0;
@@ -79,8 +94,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
