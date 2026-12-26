@@ -249,7 +249,7 @@ export const COCKPIT = {
     signatureMinH: 150,
     signatureHRange: 70,
     signatureRoadIds: ['downtown_loop', 'harbour_road', 'east_avenue'],
-    signatureWindow: { floorH: 3.6, colSpacing: 3.2, winW: 1.6, winH: 1.8, litChance: 0.18, baseOffset: 4.0 },
+    signatureWindow: { floorH: 3.6, colSpacing: 3.2, winW: 1.6, winH: 1.8, litChance: 0.12, baseOffset: 4.0 },
     signatureCrown: { widthFactor: 0.55, heightMin: 16, heightRange: 14, bandH: 1.4 },
 
     financialCount: 14,
@@ -261,8 +261,8 @@ export const COCKPIT = {
     financialHRange: 70,
     financialRibbonChance: 0.30,
     financialRoadIds: ['downtown_loop', 'downtown_ns_mid', 'downtown_ew_mid', 'downtown_ns_west', 'downtown_ns_east'],
-    financialWindow: { floorH: 3.3, colSpacing: 2.8, winW: 1.3, winH: 1.5, litChance: 0.10, baseOffset: 4.0 },
-    financialRibbon: { floorH: 3.9, podium: 8, crown: 5, bandH: 0.38, floorLitChance: 0.15 },
+    financialWindow: { floorH: 3.3, colSpacing: 2.8, winW: 1.3, winH: 1.5, litChance: 0.07, baseOffset: 4.0 },
+    financialRibbon: { floorH: 3.9, podium: 8, crown: 5, bandH: 0.38, floorLitChance: 0.10 },
 
     luxuryCount: 10,
     luxuryMinW: 26,
@@ -272,7 +272,7 @@ export const COCKPIT = {
     luxuryMinH: 60,
     luxuryHRange: 70,
     luxuryRoadIds: ['east_avenue', 'northeast_arterial', 'north_arterial', 'south_arterial'],
-    luxuryWindow: { floorH: 3.2, colSpacing: 3.6, winW: 1.6, winH: 1.8, litChance: 0.07, baseOffset: 3.5 },
+    luxuryWindow: { floorH: 3.2, colSpacing: 3.6, winW: 1.6, winH: 1.8, litChance: 0.05, baseOffset: 3.5 },
 
     podium: { floorH: 2.9, colSpacing: 5.5, winW: 3.0, winH: 2.4, litChance: 0.4, baseOffset: 0.4 },
 
@@ -290,13 +290,16 @@ export const COCKPIT = {
     hotelDRange: 8,
     hotelMinH: 42,
     hotelHRange: 26,
-    hotelWindow: { floorH: 3.3, colSpacing: 3.2, winW: 1.9, winH: 2.0, litChance: 0.30, baseOffset: 1.5 },
-    hotelLobby: { floorH: 3.6, colSpacing: 6.0, winW: 3.4, winH: 2.6, litChance: 0.40, baseOffset: 0.5 },
+    hotelWindow: { floorH: 3.3, colSpacing: 3.2, winW: 1.9, winH: 2.0, litChance: 0.20, baseOffset: 1.5 },
+    hotelLobby: { floorH: 3.6, colSpacing: 6.0, winW: 3.4, winH: 2.6, litChance: 0.27, baseOffset: 0.5 },
     hotelLobbyH: 4.6,
 
     apartmentCount: 80,
     apartmentPitch: 88,
     apartmentSetback: 6,
+    apartmentGap: 8,
+    apartmentFallbackStep: 58,
+    apartmentCornerClearance: 1.2,
     apartmentClearance: 5.5,
     apartmentDowntownExclusion: 420,
     apartmentRoadIds: ['east_avenue', 'north_arterial', 'northeast_arterial', 'south_arterial', 'west_link'],
@@ -306,7 +309,7 @@ export const COCKPIT = {
     apartmentDRange: 6,
     apartmentMinH: 16,
     apartmentHRange: 10,
-    apartmentWindow: { floorH: 3.1, colSpacing: 3.4, winW: 1.6, winH: 1.5, litChance: 0.24, baseOffset: 1.8 },
+    apartmentWindow: { floorH: 3.1, colSpacing: 3.4, winW: 1.6, winH: 1.5, litChance: 0.16, baseOffset: 1.8 },
 
     maxHomes: 110,
     streetTypes: ['street', 'local'],
@@ -338,6 +341,11 @@ export const COCKPIT = {
 
     houseCount: 40,
     houseDistrictId: 'residential_north',
+    houseRoadTypes: ['street', 'local', 'arterial'],
+    houseSetback: 8,
+    houseGap: 10,
+    houseFallbackStep: 34,
+    houseDistrictRadiusFactor: 0.95,
     houseMinW: 10,
     houseWRange: 4,
     houseMinD: 8,
