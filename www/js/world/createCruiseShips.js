@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
 
+const SS = 2;
+
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -82,9 +84,9 @@ export function createCruiseShips(worldData) {
   const hulls = new THREE.InstancedMesh(unitBox, hullMat, ships.length);
   hulls.name = 'Cruise_Hulls';
   ships.forEach((s, i) => {
-    dummy.position.set(s.x, 1.9, s.z);
+    dummy.position.set(s.x, 1.9 * SS, s.z);
     dummy.rotation.set(0, s.yaw, 0);
-    dummy.scale.set(s.width, 8, s.len);
+    dummy.scale.set(s.width, 8 * SS, s.len);
     dummy.updateMatrix();
     hulls.setMatrixAt(i, dummy.matrix);
   });
@@ -94,10 +96,10 @@ export function createCruiseShips(worldData) {
   const superMat = new THREE.MeshStandardMaterial({ color: '#131c2b', roughness: 0.8 });
   const superItems = [];
   ships.forEach((s) => {
-    superItems.push({ x: s.x, y: 8.6, z: s.z, yaw: s.yaw, sx: s.width * 0.86, sy: 5.2, sz: s.len * 0.72 });
-    superItems.push({ x: s.x, y: 13.4, z: s.z, yaw: s.yaw, sx: s.width * 0.7, sy: 4.4, sz: s.len * 0.5 });
+    superItems.push({ x: s.x, y: 8.6 * SS, z: s.z, yaw: s.yaw, sx: s.width * 0.86, sy: 5.2 * SS, sz: s.len * 0.72 });
+    superItems.push({ x: s.x, y: 13.4 * SS, z: s.z, yaw: s.yaw, sx: s.width * 0.7, sy: 4.4 * SS, sz: s.len * 0.5 });
     const bridge = localToWorld(s.x, s.z, s.yaw, 0, -s.len * 0.16);
-    superItems.push({ x: bridge.x, y: 17.6, z: bridge.z, yaw: s.yaw, sx: s.width * 0.5, sy: 3.6, sz: s.len * 0.24 });
+    superItems.push({ x: bridge.x, y: 17.6 * SS, z: bridge.z, yaw: s.yaw, sx: s.width * 0.5, sy: 3.6 * SS, sz: s.len * 0.24 });
   });
   const supers = new THREE.InstancedMesh(unitBox, superMat, superItems.length);
   supers.name = 'Cruise_Superstructures';
@@ -116,9 +118,9 @@ export function createCruiseShips(worldData) {
   funnels.name = 'Cruise_Funnels';
   ships.forEach((s, i) => {
     const wp = localToWorld(s.x, s.z, s.yaw, 0, s.len * 0.14);
-    dummy.position.set(wp.x, 17.6, wp.z);
+    dummy.position.set(wp.x, 17.6 * SS, wp.z);
     dummy.rotation.set(0, s.yaw, 0);
-    dummy.scale.set(3.2, 3.8, 4.0);
+    dummy.scale.set(3.2 * SS, 3.8 * SS, 4.0 * SS);
     dummy.updateMatrix();
     funnels.setMatrixAt(i, dummy.matrix);
   });
@@ -130,19 +132,19 @@ export function createCruiseShips(worldData) {
   ships.forEach((s) => {
     const tone = new THREE.Color(S.tones[(rand() * S.tones.length) | 0]);
     const rows = [
-      { y: 7.6, wf: 0.86, lf: 0.66, zOff: 0 },
-      { y: 9.9, wf: 0.86, lf: 0.66, zOff: 0 },
-      { y: 12.4, wf: 0.7, lf: 0.44, zOff: 0 },
-      { y: 14.4, wf: 0.7, lf: 0.44, zOff: 0 },
-      { y: 17.4, wf: 0.5, lf: 0.24, zOff: -s.len * 0.16 }
+      { y: 7.6 * SS, wf: 0.86, lf: 0.66, zOff: 0 },
+      { y: 9.9 * SS, wf: 0.86, lf: 0.66, zOff: 0 },
+      { y: 12.4 * SS, wf: 0.7, lf: 0.44, zOff: 0 },
+      { y: 14.4 * SS, wf: 0.7, lf: 0.44, zOff: 0 },
+      { y: 17.4 * SS, wf: 0.5, lf: 0.24, zOff: -s.len * 0.16 }
     ];
     rows.forEach((r) => {
       for (const side of [-1, 1]) {
-        const lx = side * (s.width * r.wf / 2 + 0.18);
+        const lx = side * (s.width * r.wf / 2 + 0.18 * SS);
         const wp = localToWorld(s.x, s.z, s.yaw, lx, r.zOff);
         stripItems.push({
           x: wp.x, y: r.y, z: wp.z, yaw: s.yaw,
-          sx: 0.4, sy: 0.9, sz: s.len * r.lf,
+          sx: 0.4 * SS, sy: 0.9 * SS, sz: s.len * r.lf,
           color: tone
         });
       }
@@ -169,7 +171,7 @@ export function createCruiseShips(worldData) {
     for (let k = 0; k < S.deckPointCount; k++) {
       const lx = (rand() - 0.5) * s.width * 0.9;
       const lz = (rand() - 0.5) * s.len * 0.85;
-      const y = 7.8 + rand() * 10;
+      const y = (7.8 + rand() * 10) * SS;
       const wp = localToWorld(s.x, s.z, s.yaw, lx, lz);
       pointPositions.push(wp.x, y, wp.z);
       pointColors.push(1, 0.9, 0.68);
@@ -224,13 +226,13 @@ export function createCruiseShips(worldData) {
     const axisZ = Math.cos(s.yaw);
 
     for (let k = 0; k < S.streaksPerShip; k++) {
-      const along = ((k / (S.streaksPerShip - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 6;
+      const along = ((k / (S.streaksPerShip - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 6 * SS;
       const startX = s.x + axisX * along;
       const startZ = s.z + axisZ * along;
 
       const streakLen = S.streakLengthMin + rand() * S.streakLengthRange;
-      const centerX = startX + nx * (streakLen * 0.5 + 6);
-      const centerZ = startZ + nz * (streakLen * 0.5 + 6);
+      const centerX = startX + nx * (streakLen * 0.5 + 6 * SS);
+      const centerZ = startZ + nz * (streakLen * 0.5 + 6 * SS);
       const width = S.streakWidthMin + rand() * S.streakWidthRange;
 
       dummy.position.set(centerX, S.reflectionY, centerZ);
