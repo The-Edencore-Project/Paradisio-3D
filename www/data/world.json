@@ -2,295 +2,279 @@
   "name": "Paradisio",
   "subtitle": "Island City",
   "stage": "world-foundation",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "waterLevel": 0,
   "night": {
     "skyColour": "#0a1230",
     "fogColour": "#121b3d",
-    "fogNear": 520,
-    "fogFar": 1700
+    "fogNear": 1100,
+    "fogFar": 3500
   },
   "island": {
     "id": "main_island",
     "name": "Paradisio Island",
     "shape": "irregular",
-    "radiusX": 405,
-    "radiusZ": 405,
+    "radiusX": 1215,
+    "radiusZ": 1215,
     "height": 2.4,
     "topY": 2.4
   },
   "districts": [
-    { "id": "downtown", "name": "Downtown", "type": "commercial", "centre": { "x": 54, "z": -36 }, "radius": 102, "density": "high" },
-    { "id": "bank_district", "name": "Bank District", "type": "commercial", "centre": { "x": -12, "z": -102 }, "radius": 48, "density": "high" },
-    { "id": "residential_north", "name": "Residential North", "type": "residential", "centre": { "x": -126, "z": -198 }, "radius": 102, "density": "medium" },
-    { "id": "residential_east", "name": "Residential East", "type": "residential", "centre": { "x": 204, "z": -120 }, "radius": 78, "density": "medium" },
-    { "id": "residential_south", "name": "Residential South", "type": "residential", "centre": { "x": -84, "z": 168 }, "radius": 84, "density": "medium" },
-    { "id": "harbour", "name": "Harbour", "type": "waterfront", "centre": { "x": 216, "z": 72 }, "radius": 90, "density": "medium" },
-    { "id": "industrial_west", "name": "Industrial West", "type": "industrial", "centre": { "x": -228, "z": 54 }, "radius": 96, "density": "low" },
-    { "id": "docks", "name": "Docks", "type": "industrial", "centre": { "x": 258, "z": 198 }, "radius": 48, "density": "low" }
+    { "id": "downtown", "name": "Downtown", "type": "commercial", "centre": { "x": 0, "z": -80 }, "radius": 190, "density": "high" },
+    { "id": "bank_district", "name": "Bank District", "type": "commercial", "centre": { "x": -150, "z": -210 }, "radius": 90, "density": "high" },
+    { "id": "residential_north", "name": "Residential North", "type": "residential", "centre": { "x": -60, "z": -540 }, "radius": 190, "density": "medium" },
+    { "id": "residential_east", "name": "Residential East", "type": "residential", "centre": { "x": 460, "z": -340 }, "radius": 160, "density": "medium" },
+    { "id": "residential_south", "name": "Residential South", "type": "residential", "centre": { "x": -140, "z": 500 }, "radius": 180, "density": "medium" },
+    { "id": "harbour", "name": "Harbour", "type": "waterfront", "centre": { "x": 760, "z": 260 }, "radius": 150, "density": "medium" },
+    { "id": "industrial_west", "name": "Industrial West", "type": "industrial", "centre": { "x": -520, "z": 80 }, "radius": 150, "density": "low" },
+    { "id": "docks", "name": "Docks", "type": "industrial", "centre": { "x": 860, "z": 560 }, "radius": 90, "density": "low" }
   ],
   "parks": [
-    { "id": "central_garden", "name": "Central Garden", "type": "park", "centre": { "x": -78, "z": 18 }, "radius": 42 },
-    { "id": "waterfront_green", "name": "Waterfront Green", "type": "park", "centre": { "x": 144, "z": 126 }, "radius": 36 }
+    { "id": "central_garden", "name": "Central Garden", "type": "park", "centre": { "x": -400, "z": -360 }, "radius": 80 },
+    { "id": "waterfront_green", "name": "Waterfront Green", "type": "park", "centre": { "x": 260, "z": 260 }, "radius": 70 }
   ],
   "roads": [
     {
-      "id": "coastal_ring", "name": "Coastal Ring Road", "type": "coastal", "closed": true, "width": 8,
+      "id": "coastal_ring", "name": "Coastal Ring Road", "type": "coastal", "closed": true, "width": 12,
       "points": [
-        { "x": 0, "z": -336 }, { "x": 165, "z": -294 }, { "x": 288, "z": -195 },
-        { "x": 345, "z": -36 }, { "x": 324, "z": 144 }, { "x": 216, "z": 264 },
-        { "x": 54, "z": 318 }, { "x": -126, "z": 294 }, { "x": -276, "z": 195 },
-        { "x": -342, "z": 45 }, { "x": -315, "z": -126 }, { "x": -204, "z": -270 }
+        { "x": 1060, "z": 0 }, { "x": 989, "z": 410 }, { "x": 742, "z": 742 }, { "x": 406, "z": 979 },
+        { "x": 0, "z": 1040 }, { "x": -410, "z": 989 }, { "x": -742, "z": 742 }, { "x": -979, "z": 406 },
+        { "x": -1060, "z": 0 }, { "x": -989, "z": -410 }, { "x": -742, "z": -742 }, { "x": -406, "z": -979 },
+        { "x": 0, "z": -1040 }, { "x": 410, "z": -989 }, { "x": 742, "z": -742 }, { "x": 989, "z": -410 }
       ]
     },
     {
-      "id": "downtown_ring", "name": "Downtown Loop", "type": "arterial", "closed": true, "width": 7,
+      "id": "downtown_loop", "name": "Downtown Loop", "type": "arterial", "closed": true, "width": 10,
       "points": [
-        { "x": 54, "z": -114 }, { "x": 123, "z": -84 }, { "x": 141, "z": -30 },
-        { "x": 117, "z": 30 }, { "x": 48, "z": 48 }, { "x": -18, "z": 12 },
-        { "x": -30, "z": -60 }, { "x": 6, "z": -108 }
+        { "x": 200, "z": -80 }, { "x": 141, "z": 61 }, { "x": 0, "z": 120 }, { "x": -141, "z": 61 },
+        { "x": -200, "z": -80 }, { "x": -141, "z": -221 }, { "x": 0, "z": -280 }, { "x": 141, "z": -221 }
       ]
     },
     {
-      "id": "downtown_ns_west", "name": "Downtown West Avenue", "type": "street", "closed": false, "width": 6,
+      "id": "downtown_ns_mid", "name": "Downtown Main Avenue", "type": "arterial", "closed": false, "width": 10,
       "points": [
-        { "x": 0, "z": -156 }, { "x": 0, "z": -102 }, { "x": 6, "z": -36 },
-        { "x": 6, "z": 24 }, { "x": 12, "z": 66 }
+        { "x": 0, "z": -620 }, { "x": 0, "z": -420 }, { "x": 0, "z": -280 }, { "x": 0, "z": -80 },
+        { "x": 10, "z": 60 }, { "x": 30, "z": 200 }, { "x": 60, "z": 320 }
       ]
     },
     {
-      "id": "downtown_ns_mid", "name": "Downtown Main Avenue", "type": "arterial", "closed": false, "width": 7,
+      "id": "downtown_ns_west", "name": "Downtown West Avenue", "type": "street", "closed": false, "width": 8,
       "points": [
-        { "x": 54, "z": -150 }, { "x": 54, "z": -84 }, { "x": 54, "z": -36 },
-        { "x": 60, "z": 24 }, { "x": 66, "z": 72 }
+        { "x": -230, "z": -620 }, { "x": -240, "z": -440 }, { "x": -230, "z": -280 },
+        { "x": -215, "z": -80 }, { "x": -200, "z": 80 }
       ]
     },
     {
-      "id": "downtown_ns_east", "name": "Downtown East Street", "type": "street", "closed": false, "width": 6,
+      "id": "downtown_ns_east", "name": "Downtown East Street", "type": "street", "closed": false, "width": 8,
       "points": [
-        { "x": 108, "z": -138 }, { "x": 108, "z": -78 }, { "x": 108, "z": -18 },
-        { "x": 114, "z": 54 }
+        { "x": 230, "z": -600 }, { "x": 240, "z": -440 }, { "x": 230, "z": -280 },
+        { "x": 235, "z": -80 }, { "x": 250, "z": 60 }
       ]
     },
     {
-      "id": "downtown_ew_north", "name": "Downtown North Street", "type": "street", "closed": false, "width": 6,
+      "id": "downtown_ew_mid", "name": "Downtown Mid Street", "type": "arterial", "closed": false, "width": 10,
       "points": [
-        { "x": -66, "z": -96 }, { "x": -18, "z": -96 }, { "x": 54, "z": -96 },
-        { "x": 114, "z": -90 }
+        { "x": -540, "z": -80 }, { "x": -420, "z": -85 }, { "x": -200, "z": -85 },
+        { "x": 0, "z": -80 }, { "x": 160, "z": -80 }, { "x": 320, "z": -95 }, { "x": 520, "z": -130 }
       ]
     },
     {
-      "id": "downtown_ew_mid", "name": "Downtown Mid Street", "type": "arterial", "closed": false, "width": 7,
+      "id": "downtown_ew_north", "name": "Downtown North Street", "type": "street", "closed": false, "width": 8,
       "points": [
-        { "x": -54, "z": -42 }, { "x": -6, "z": -36 }, { "x": 54, "z": -36 },
-        { "x": 120, "z": -36 }
+        { "x": -460, "z": -260 }, { "x": -280, "z": -272 }, { "x": -100, "z": -272 },
+        { "x": 80, "z": -270 }, { "x": 260, "z": -265 }, { "x": 440, "z": -250 }
       ]
     },
     {
-      "id": "downtown_ew_south", "name": "Downtown South Street", "type": "street", "closed": false, "width": 6,
+      "id": "downtown_ew_south", "name": "Downtown South Street", "type": "street", "closed": false, "width": 8,
       "points": [
-        { "x": -6, "z": 18 }, { "x": 54, "z": 18 }, { "x": 114, "z": 12 }
+        { "x": -420, "z": 60 }, { "x": -240, "z": 55 }, { "x": -60, "z": 60 },
+        { "x": 120, "z": 70 }, { "x": 300, "z": 85 }, { "x": 480, "z": 110 }
       ]
     },
     {
-      "id": "north_arterial", "name": "North Arterial", "type": "arterial", "closed": false, "width": 7,
+      "id": "east_avenue", "name": "East Avenue", "type": "arterial", "closed": false, "width": 10,
       "points": [
-        { "x": 54, "z": -138 }, { "x": 18, "z": -192 }, { "x": -42, "z": -216 },
-        { "x": -96, "z": -192 }
+        { "x": 230, "z": -90 }, { "x": 400, "z": -50 }, { "x": 540, "z": 30 },
+        { "x": 640, "z": 140 }, { "x": 720, "z": 260 }
       ]
     },
     {
-      "id": "northeast_arterial", "name": "North East Arterial", "type": "arterial", "closed": false, "width": 6,
+      "id": "harbour_road", "name": "Harbour Road", "type": "coastal", "closed": false, "width": 8,
       "points": [
-        { "x": 114, "z": -102 }, { "x": 162, "z": -144 }, { "x": 198, "z": -126 },
-        { "x": 216, "z": -78 }
+        { "x": 720, "z": 260 }, { "x": 800, "z": 400 }, { "x": 860, "z": 560 }, { "x": 760, "z": 700 }
       ]
     },
     {
-      "id": "east_avenue", "name": "East Avenue", "type": "arterial", "closed": false, "width": 7,
+      "id": "north_arterial", "name": "North Arterial", "type": "arterial", "closed": false, "width": 10,
       "points": [
-        { "x": 126, "z": -36 }, { "x": 174, "z": -24 }, { "x": 216, "z": 0 },
-        { "x": 252, "z": 54 }
+        { "x": 0, "z": -620 }, { "x": -160, "z": -720 }, { "x": -360, "z": -760 }, { "x": -560, "z": -720 }
       ]
     },
     {
-      "id": "harbour_road", "name": "Harbour Road", "type": "coastal", "closed": false, "width": 6,
+      "id": "northeast_arterial", "name": "North East Arterial", "type": "arterial", "closed": false, "width": 9,
       "points": [
-        { "x": 252, "z": 54 }, { "x": 270, "z": 102 }, { "x": 258, "z": 150 },
-        { "x": 234, "z": 192 }, { "x": 174, "z": 234 }
+        { "x": 230, "z": -600 }, { "x": 360, "z": -680 }, { "x": 520, "z": -680 }, { "x": 660, "z": -580 }
       ]
     },
     {
-      "id": "west_link", "name": "West Link", "type": "local", "closed": false, "width": 6,
+      "id": "west_link", "name": "West Link", "type": "local", "closed": false, "width": 8,
       "points": [
-        { "x": -276, "z": 78 }, { "x": -180, "z": 90 }, { "x": -102, "z": 96 },
-        { "x": -24, "z": 96 }, { "x": 42, "z": 72 }, { "x": 108, "z": 30 }
+        { "x": -980, "z": 200 }, { "x": -740, "z": 190 }, { "x": -520, "z": 150 },
+        { "x": -300, "z": 120 }, { "x": -80, "z": 90 }, { "x": 120, "z": 70 }
       ]
     },
     {
-      "id": "south_arterial", "name": "South Arterial", "type": "arterial", "closed": false, "width": 6,
+      "id": "south_arterial", "name": "South Arterial", "type": "arterial", "closed": false, "width": 9,
       "points": [
-        { "x": 42, "z": 54 }, { "x": 6, "z": 102 }, { "x": -54, "z": 132 },
-        { "x": -102, "z": 150 }
+        { "x": 30, "z": 200 }, { "x": -100, "z": 360 }, { "x": -280, "z": 470 },
+        { "x": -460, "z": 540 }, { "x": -620, "z": 560 }
       ]
     },
     {
-      "id": "industrial_spine", "name": "Industrial Spine", "type": "local", "closed": false, "width": 6,
+      "id": "industrial_spine", "name": "Industrial Spine", "type": "local", "closed": false, "width": 8,
       "points": [
-        { "x": -228, "z": -24 }, { "x": -240, "z": 36 }, { "x": -216, "z": 102 },
-        { "x": -198, "z": 138 }
+        { "x": -600, "z": -80 }, { "x": -590, "z": 60 }, { "x": -570, "z": 220 }, { "x": -540, "z": 380 }
       ]
     },
     {
-      "id": "industrial_cross", "name": "Industrial Cross", "type": "local", "closed": false, "width": 5,
+      "id": "industrial_cross", "name": "Industrial Cross", "type": "local", "closed": false, "width": 7,
       "points": [
-        { "x": -300, "z": 102 }, { "x": -240, "z": 108 }, { "x": -186, "z": 96 }
+        { "x": -760, "z": 120 }, { "x": -580, "z": 140 }, { "x": -380, "z": 120 }
       ]
     },
     {
-      "id": "res_north_ew_a", "name": "North Grid A", "type": "street", "closed": false, "width": 5,
+      "id": "res_north_ew_a", "name": "North Grid A", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -186, "z": -222 }, { "x": -126, "z": -216 }, { "x": -66, "z": -210 },
-        { "x": -6, "z": -198 }
+        { "x": -420, "z": -600 }, { "x": -240, "z": -620 }, { "x": -60, "z": -620 }, { "x": 120, "z": -600 }
       ]
     },
     {
-      "id": "res_north_ew_b", "name": "North Grid B", "type": "street", "closed": false, "width": 5,
+      "id": "res_north_ew_b", "name": "North Grid B", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -204, "z": -162 }, { "x": -138, "z": -156 }, { "x": -72, "z": -150 },
-        { "x": -12, "z": -156 }
+        { "x": -440, "z": -460 }, { "x": -260, "z": -480 }, { "x": -60, "z": -480 }, { "x": 140, "z": -460 }
       ]
     },
     {
-      "id": "res_north_ns_a", "name": "North Grid C", "type": "street", "closed": false, "width": 5,
+      "id": "res_north_ns_a", "name": "North Grid C", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -156, "z": -252 }, { "x": -162, "z": -216 }, { "x": -156, "z": -162 },
-        { "x": -144, "z": -102 }
+        { "x": -340, "z": -700 }, { "x": -350, "z": -600 }, { "x": -340, "z": -480 }, { "x": -320, "z": -360 }
       ]
     },
     {
-      "id": "res_north_ns_b", "name": "North Grid D", "type": "street", "closed": false, "width": 5,
+      "id": "res_north_ns_b", "name": "North Grid D", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -90, "z": -258 }, { "x": -96, "z": -222 }, { "x": -90, "z": -168 },
-        { "x": -78, "z": -114 }
+        { "x": -100, "z": -720 }, { "x": -110, "z": -620 }, { "x": -100, "z": -480 }, { "x": -80, "z": -360 }
       ]
     },
     {
-      "id": "res_north_ns_c", "name": "North Grid E", "type": "street", "closed": false, "width": 5,
+      "id": "res_north_ns_c", "name": "North Grid E", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -24, "z": -240 }, { "x": -24, "z": -198 }, { "x": -18, "z": -156 },
-        { "x": -12, "z": -114 }
+        { "x": 120, "z": -680 }, { "x": 115, "z": -600 }, { "x": 120, "z": -480 }, { "x": 130, "z": -360 }
       ]
     },
     {
-      "id": "res_east_ew_a", "name": "East Grid A", "type": "street", "closed": false, "width": 5,
+      "id": "res_east_ew_a", "name": "East Grid A", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": 96, "z": -150 }, { "x": 156, "z": -150 }, { "x": 216, "z": -138 }
+        { "x": 300, "z": -500 }, { "x": 460, "z": -510 }, { "x": 620, "z": -490 }
       ]
     },
     {
-      "id": "res_east_ew_b", "name": "East Grid B", "type": "street", "closed": false, "width": 5,
+      "id": "res_east_ew_b", "name": "East Grid B", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": 96, "z": -90 }, { "x": 162, "z": -90 }, { "x": 228, "z": -78 }
+        { "x": 300, "z": -380 }, { "x": 470, "z": -380 }, { "x": 640, "z": -350 }
       ]
     },
     {
-      "id": "res_east_ns_a", "name": "East Grid C", "type": "street", "closed": false, "width": 5,
+      "id": "res_east_ns_a", "name": "East Grid C", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": 132, "z": -186 }, { "x": 138, "z": -138 }, { "x": 138, "z": -84 },
-        { "x": 132, "z": -30 }
+        { "x": 390, "z": -600 }, { "x": 400, "z": -500 }, { "x": 400, "z": -380 }, { "x": 390, "z": -260 }
       ]
     },
     {
-      "id": "res_east_ns_b", "name": "East Grid D", "type": "street", "closed": false, "width": 5,
+      "id": "res_east_ns_b", "name": "East Grid D", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": 192, "z": -192 }, { "x": 198, "z": -138 }, { "x": 198, "z": -78 },
-        { "x": 192, "z": -24 }
+        { "x": 540, "z": -580 }, { "x": 550, "z": -490 }, { "x": 550, "z": -380 }, { "x": 540, "z": -250 }
       ]
     },
     {
-      "id": "res_south_ew_a", "name": "South Grid A", "type": "street", "closed": false, "width": 5,
+      "id": "res_south_ew_a", "name": "South Grid A", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -174, "z": 126 }, { "x": -114, "z": 120 }, { "x": -54, "z": 114 },
-        { "x": 6, "z": 108 }
+        { "x": -380, "z": 460 }, { "x": -200, "z": 470 }, { "x": -20, "z": 490 }, { "x": 160, "z": 520 }
       ]
     },
     {
-      "id": "res_south_ew_b", "name": "South Grid B", "type": "street", "closed": false, "width": 5,
+      "id": "res_south_ew_b", "name": "South Grid B", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -162, "z": 198 }, { "x": -102, "z": 192 }, { "x": -42, "z": 180 },
-        { "x": 12, "z": 162 }
+        { "x": -360, "z": 600 }, { "x": -180, "z": 600 }, { "x": 0, "z": 620 }, { "x": 180, "z": 650 }
       ]
     },
     {
-      "id": "res_south_ns_a", "name": "South Grid C", "type": "street", "closed": false, "width": 5,
+      "id": "res_south_ns_a", "name": "South Grid C", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -138, "z": 90 }, { "x": -132, "z": 144 }, { "x": -126, "z": 204 },
-        { "x": -114, "z": 234 }
+        { "x": -290, "z": 400 }, { "x": -290, "z": 500 }, { "x": -280, "z": 600 }, { "x": -270, "z": 700 }
       ]
     },
     {
-      "id": "res_south_ns_b", "name": "South Grid D", "type": "street", "closed": false, "width": 5,
+      "id": "res_south_ns_b", "name": "South Grid D", "type": "street", "closed": false, "width": 7,
       "points": [
-        { "x": -66, "z": 78 }, { "x": -66, "z": 144 }, { "x": -60, "z": 198 },
-        { "x": -48, "z": 240 }
+        { "x": -110, "z": 420 }, { "x": -110, "z": 520 }, { "x": -100, "z": 620 }, { "x": -90, "z": 720 }
       ]
     },
     {
-      "id": "harbour_quay_1", "name": "Harbour Quay One", "type": "street", "closed": false, "width": 6,
+      "id": "harbour_quay_1", "name": "Harbour Quay One", "type": "street", "closed": false, "width": 8,
       "points": [
-        { "x": 156, "z": 42 }, { "x": 210, "z": 48 }, { "x": 264, "z": 60 }
+        { "x": 600, "z": 160 }, { "x": 720, "z": 200 }, { "x": 840, "z": 240 }
       ]
     },
     {
-      "id": "harbour_quay_2", "name": "Harbour Quay Two", "type": "street", "closed": false, "width": 6,
+      "id": "harbour_quay_2", "name": "Harbour Quay Two", "type": "street", "closed": false, "width": 8,
       "points": [
-        { "x": 192, "z": 102 }, { "x": 240, "z": 96 }, { "x": 288, "z": 96 }
+        { "x": 620, "z": 300 }, { "x": 760, "z": 320 }, { "x": 900, "z": 340 }
       ]
     },
     {
-      "id": "dock_access_1", "name": "Dock Access One", "type": "industrial", "closed": false, "width": 5,
+      "id": "dock_access_1", "name": "Dock Access One", "type": "industrial", "closed": false, "width": 7,
       "points": [
-        { "x": 258, "z": 150 }, { "x": 228, "z": 192 }, { "x": 192, "z": 222 }
+        { "x": 760, "z": 480 }, { "x": 820, "z": 540 }, { "x": 860, "z": 600 }
       ]
     },
     {
-      "id": "dock_access_2", "name": "Dock Access Two", "type": "industrial", "closed": false, "width": 5,
+      "id": "dock_access_2", "name": "Dock Access Two", "type": "industrial", "closed": false, "width": 7,
       "points": [
-        { "x": 282, "z": 132 }, { "x": 264, "z": 186 }, { "x": 234, "z": 222 }
+        { "x": 900, "z": 480 }, { "x": 880, "z": 580 }, { "x": 820, "z": 660 }
       ]
     },
     {
-      "id": "north_east_link", "name": "North East Link", "type": "local", "closed": false, "width": 5,
+      "id": "north_east_link", "name": "North East Link", "type": "local", "closed": false, "width": 7,
       "points": [
-        { "x": 18, "z": -192 }, { "x": 66, "z": -168 }, { "x": 96, "z": -150 }
+        { "x": 130, "z": -600 }, { "x": 230, "z": -540 }, { "x": 300, "z": -500 }
       ]
     },
     {
-      "id": "south_coast_link", "name": "South Coast Link", "type": "local", "closed": false, "width": 5,
+      "id": "south_coast_link", "name": "South Coast Link", "type": "local", "closed": false, "width": 7,
       "points": [
-        { "x": -30, "z": 198 }, { "x": 48, "z": 216 }, { "x": 132, "z": 228 },
-        { "x": 186, "z": 216 }
+        { "x": -90, "z": 720 }, { "x": 60, "z": 770 }, { "x": 240, "z": 790 }, { "x": 420, "z": 770 }
       ]
     }
   ],
   "waterfront": {
-    "marina": { "id": "marina", "name": "Marina", "centre": { "x": 246, "z": 102 }, "radius": 66 },
+    "marina": { "id": "marina", "name": "Marina", "centre": { "x": 800, "z": 380 }, "radius": 60 },
     "docks": [
-      { "id": "dock_1", "name": "Dock One", "x": 288, "z": 60 },
-      { "id": "dock_2", "name": "Dock Two", "x": 300, "z": 108 },
-      { "id": "dock_3", "name": "Dock Three", "x": 234, "z": 216 }
+      { "id": "dock_1", "name": "Dock One", "x": 880, "z": 300 },
+      { "id": "dock_2", "name": "Dock Two", "x": 920, "z": 420 },
+      { "id": "dock_3", "name": "Dock Three", "x": 820, "z": 620 }
     ]
   },
   "buildings": {
     "enabled": true,
-    "maxHeight": 48,
-    "downtownHeightRange": [16, 42],
+    "maxHeight": 85,
+    "downtownHeightRange": [30, 85],
     "residentialHeightRange": [5, 14],
     "industrialHeightRange": [4, 10]
   },
   "camera": {
-    "start": { "x": 0, "y": 285, "z": 435 },
+    "start": { "x": 0, "y": 420, "z": 1200 },
     "target": { "x": 0, "y": 0, "z": 0 },
     "fov": 55
   }
