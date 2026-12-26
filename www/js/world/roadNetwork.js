@@ -124,4 +124,42 @@ export function prepareRoadNetwork(roads) {
 
   result.forEach((road, idx) => {
     if (road.closed) return;
-    if (road.points.length < 2
+    if (road.points.length < 2) return;
+
+    {
+      const p0 = road.points[0];
+      const p1 = road.points[1];
+      let dx = p0.x - p1.x;
+      let dz = p0.z - p1.z;
+      const len = Math.hypot(dx, dz);
+      if (len > 1e-6) {
+        dx /= len;
+        dz /= len;
+        if (!isNearOtherRoad(p0.x, p0.z, samples, idx, nearThreshold)) {
+          let hit = findHit(p0.x, p0.z, dx, dz, samples, idx, minSkip, maxDist);
+          if (!hit) hit = findConeHit(p0.x, p0.z, dx, dz, samples, idx, coneMax, coneMinDot);
+          if (hit) road.points.unshift({ x: hit.x, z: hit.z });
+        }
+      }
+    }
+
+    {
+      const last = road.points[road.points.length - 1];
+      const prev = road.points[road.points.length - 2];
+      let dx = last.x - prev.x;
+      let dz = last.z - prev.z;
+      const len = Math.hypot(dx, dz);
+      if (len > 1e-6) {
+        dx /= len;
+        dz /= len;
+        if (!isNearOtherRoad(last.x, last.z, samples, idx, nearThreshold)) {
+          let hit = findHit(last.x, last.z, dx, dz, samples, idx, minSkip, maxDist);
+          if (!hit) hit = findConeHit(last.x, last.z, dx, dz, samples, idx, coneMax, coneMinDot);
+          if (hit) road.points.push({ x: hit.x, z: hit.z });
+        }
+      }
+    }
+  });
+
+  return result;
+}
