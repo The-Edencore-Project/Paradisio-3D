@@ -226,8 +226,12 @@ export const COCKPIT = {
 
     towerCount: 31,
     towerPitch: 100,
-    towerSetback: 8,
+    towerSetback: 4.0,
     towerClearance: 7,
+    towerGap: 8,
+    towerFallbackStep: 44,
+    towerCornerClearance: 1.2,
+    towerPlinth: { pad: 1.0, height: 0.30, color: '#262a33' },
 
     spireWidth: 55,
     spireDepth: 55,
@@ -274,8 +278,11 @@ export const COCKPIT = {
 
     hotelCount: 24,
     hotelPitch: 120,
-    hotelSetback: 8,
+    hotelSetback: 6,
+    hotelGap: 10,
+    hotelFallbackStep: 58,
     hotelClearance: 6.5,
+    hotelPlinth: { pad: 1.0, height: 0.30, color: '#2c2f38' },
     hotelRoadIds: ['harbour_road', 'east_avenue', 'harbour_quay_1', 'harbour_quay_2'],
     hotelMinW: 38,
     hotelWRange: 20,
