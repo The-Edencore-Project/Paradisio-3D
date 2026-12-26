@@ -156,7 +156,7 @@ export function createHelicopter(worldData) {
 
     group.rotation.y = yaw;
 
-    const targetRoll = -turnInput * 0.28;
+    const targetRoll = turnInput * 0.36;
     const targetPitch = -(speed / MAX_SPEED) * 0.14;
 
     group.rotation.z += (targetRoll - group.rotation.z) * Math.min(6 * dt, 1);
