@@ -10,7 +10,7 @@ const BRAKE = 48;
 const DRAG = 0.5;
 const YAW_RATE = 1.05;
 const WATER_MIN_ALT = 3.0;
-const LAND_CLEARANCE = 0.9;
+const LAND_CLEARANCE = 1.25;
 const BOUND_RADIUS_MARGIN = 1300;
 
 export function createHelicopter(worldData) {
