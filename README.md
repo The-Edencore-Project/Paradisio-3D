@@ -14,7 +14,7 @@ There are never 2 or more options.. There is only the best option..
 - `world.json` is the active world data
 - `map-data.json` is legacy gameplay data
 - The build system is being stabilised
-- Flight placeholder and neon pass under test
+- Flight placeholder, neon pass and street furniture under test
 - HUD and gameplay are not the current priority
 
 ## Repository
@@ -46,6 +46,7 @@ Paradisio-3D/
 │   │   │   ├── createNeon.js
 │   │   │   ├── createParks.js
 │   │   │   ├── createRoads.js
+│   │   │   ├── createStreetFurniture.js
 │   │   │   └── createWater.js
 │   │   ├── flight/
 │   │   │   ├── controls.js
@@ -60,4 +61,3 @@ Paradisio-3D/
 ├── capacitor.config.json
 ├── package.json
 └── vite.config.js
-
