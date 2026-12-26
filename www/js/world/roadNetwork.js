@@ -76,6 +76,38 @@ function findHit(ox, oz, dx, dz, samples, ignoreIndex, minSkip, maxDist) {
   return best;
 }
 
+function nearestPointOnSegment(px, pz, ax, az, bx, bz) {
+  const ex = bx - ax;
+  const ez = bz - az;
+  const lenSq = ex * ex + ez * ez;
+  let t = lenSq === 0 ? 0 : ((px - ax) * ex + (pz - az) * ez) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  return { x: ax + t * ex, z: az + t * ez };
+}
+
+function findConeHit(ox, oz, dx, dz, samples, ignoreIndex, maxDist, minDot) {
+  let best = null;
+  let bestDist = maxDist;
+  for (let i = 0; i < samples.length; i++) {
+    if (i === ignoreIndex) continue;
+    const pts = samples[i];
+    for (let j = 0; j < pts.length - 1; j++) {
+      const a = pts[j];
+      const b = pts[j + 1];
+      const c = nearestPointOnSegment(ox, oz, a.x, a.z, b.x, b.z);
+      const vx = c.x - ox;
+      const vz = c.z - oz;
+      const dist = Math.hypot(vx, vz);
+      if (dist < 1e-3 || dist > bestDist) continue;
+      const dot = (vx / dist) * dx + (vz / dist) * dz;
+      if (dot < minDot) continue;
+      bestDist = dist;
+      best = { x: c.x, z: c.z };
+    }
+  }
+  return best;
+}
+
 export function prepareRoadNetwork(roads) {
   const R = COCKPIT.roads;
   const samples = roads.map(sampleRoad);
@@ -87,43 +119,9 @@ export function prepareRoadNetwork(roads) {
   const minSkip = R.autoConnectMinSkip;
   const maxDist = R.autoConnectMaxDistance;
   const nearThreshold = R.autoConnectNearThreshold;
+  const coneMax = R.autoConnectConeMaxDistance;
+  const coneMinDot = R.autoConnectConeMinDot;
 
   result.forEach((road, idx) => {
     if (road.closed) return;
-    if (road.points.length < 2) return;
-
-    {
-      const p0 = road.points[0];
-      const p1 = road.points[1];
-      let dx = p0.x - p1.x;
-      let dz = p0.z - p1.z;
-      const len = Math.hypot(dx, dz);
-      if (len > 1e-6) {
-        dx /= len;
-        dz /= len;
-        if (!isNearOtherRoad(p0.x, p0.z, samples, idx, nearThreshold)) {
-          const hit = findHit(p0.x, p0.z, dx, dz, samples, idx, minSkip, maxDist);
-          if (hit) road.points.unshift({ x: hit.x, z: hit.z });
-        }
-      }
-    }
-
-    {
-      const last = road.points[road.points.length - 1];
-      const prev = road.points[road.points.length - 2];
-      let dx = last.x - prev.x;
-      let dz = last.z - prev.z;
-      const len = Math.hypot(dx, dz);
-      if (len > 1e-6) {
-        dx /= len;
-        dz /= len;
-        if (!isNearOtherRoad(last.x, last.z, samples, idx, nearThreshold)) {
-          const hit = findHit(last.x, last.z, dx, dz, samples, idx, minSkip, maxDist);
-          if (hit) road.points.push({ x: hit.x, z: hit.z });
-        }
-      }
-    }
-  });
-
-  return result;
-}
+    if (road.points.length < 2
