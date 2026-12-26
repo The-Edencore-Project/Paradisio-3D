@@ -54,6 +54,15 @@ function isInsidePark(x, z, parks) {
   return parks.some((park) => Math.hypot(x - park.centre.x, z - park.centre.z) < park.radius + 2);
 }
 
+function boxCorners(x, z, w, d, ry) {
+  const cos = Math.cos(ry), sin = Math.sin(ry);
+  const hw = w / 2, hd = d / 2;
+  return [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]].map(([lx, lz]) => ({
+    x: x + lx * cos + lz * sin,
+    z: z - lx * sin + lz * cos
+  }));
+}
+
 function makeGableGeometry() {
   const g = new THREE.BufferGeometry();
   const verts = new Float32Array([
@@ -398,11 +407,12 @@ export function createBuildings(worldData, topY) {
     group.add(beacon);
   }
 
-  function placeTowerSet(cfg) {
+  // ---------- adaptive frontage walker ----------
+  function placeAlongRoads(cfg) {
     const roadSet = new Set(cfg.roadIds);
     let placedCount = 0;
-    const pitch = cfg.pitch ?? B.towerPitch;
-    const clearance = cfg.clearance ?? B.towerClearance;
+    const fallback = cfg.fallbackStep;
+    const gap = cfg.gap;
 
     for (const road of worldData.roads) {
       if (placedCount >= cfg.count) break;
@@ -410,55 +420,117 @@ export function createBuildings(worldData, topY) {
 
       const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
       const len = curve.getLength();
+      if (len < 40) continue;
 
-      for (let dd = pitch * 0.5; dd < len - 12 && placedCount < cfg.count; dd += pitch) {
-        const t = dd / len;
-        const p = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t);
-        const nx = -tan.z, nz = tan.x;
+      const states = [
+        { side: 1, dd: fallback * 0.5, done: false },
+        { side: -1, dd: fallback * 1.15, done: false }
+      ];
 
-        for (const side of [1, -1]) {
+      let safety = 0;
+      while (placedCount < cfg.count && safety < 600) {
+        safety++;
+        let anyActive = false;
+
+        for (const st of states) {
           if (placedCount >= cfg.count) break;
+          if (st.done) continue;
+          if (st.dd >= len - 12) { st.done = true; continue; }
+          anyActive = true;
 
-          const w = cfg.minW + Math.random() * cfg.wRange;
-          const dpt = cfg.minD + Math.random() * cfg.dRange;
-          const h = cfg.minH + Math.random() * cfg.hRange;
-          const offset = road.width / 2 + B.towerSetback + dpt / 2;
-          const x = p.x + nx * side * offset;
-          const z = p.z + nz * side * offset;
+          const t = st.dd / len;
+          const p = curve.getPointAt(t);
+          const tan = curve.getTangentAt(t);
+          const nx = -tan.z, nz = tan.x;
 
-          if (Math.hypot(x, z) > maxIslandRadius - 20) continue;
-          if (isInsidePark(x, z, parks)) continue;
-          if (roadEdgeClearance(x, z, roadSamples) < clearance) continue;
-          const r = Math.max(w, dpt) / 2;
-          if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 4)) continue;
-
-          placed.push({ x, z, r });
-          placedCount++;
-
-          const ry = Math.atan2(-tan.z, tan.x);
-          const color = new THREE.Color().setHSL(cfg.hueBase ?? 0.62, cfg.sat ?? 0.22, (cfg.lightMin ?? 0.08) + Math.random() * 0.05);
-          buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'tower' });
-
-          const palette = B.palettes[cfg.palette];
-          const doRibbon = cfg.ribbonChance && Math.random() < cfg.ribbonChance;
-
-          if (doRibbon) {
-            addPunchedWindows(windowItems, x, z, topY, w, dpt, cfg.podiumH ?? 6.4, ry, B.podium, palette);
-            addRibbonWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.ribbon, palette);
+          const res = cfg.build(road, st.side, p, tan, nx, nz);
+          if (res && res.ok) {
+            placedCount++;
+            st.dd += res.width + gap + Math.random() * 4;
           } else {
-            addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.window, palette);
+            st.dd += fallback;
           }
-
-          if (cfg.signature) {
-            addSignatureCrown(buildingItems, windowItems, beaconItems, x, z, w, dpt, h, ry, topY);
-          } else {
-            addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY);
-          }
+          if (st.dd >= len - 12) st.done = true;
         }
+
+        if (!anyActive) break;
       }
     }
     return placedCount;
+  }
+
+  function placeTowerSet(cfg) {
+    return placeAlongRoads({
+      roadIds: cfg.roadIds,
+      count: cfg.count,
+      fallbackStep: B.towerFallbackStep,
+      gap: B.towerGap,
+      build: (road, side, p, tan, nx, nz) => {
+        const w = cfg.minW + Math.random() * cfg.wRange;
+        const dpt = cfg.minD + Math.random() * cfg.dRange;
+        const h = cfg.minH + Math.random() * cfg.hRange;
+        const offset = road.width / 2 + B.towerSetback + dpt / 2;
+        const x = p.x + nx * side * offset;
+        const z = p.z + nz * side * offset;
+        const ry = Math.atan2(-tan.z, tan.x);
+        const maxHalf = Math.max(w, dpt) / 2;
+        const rCol = Math.min(w, dpt) / 2 + 1.5;
+
+        if (Math.hypot(x, z) > maxIslandRadius - 15) return null;
+        if (isInsidePark(x, z, parks)) return null;
+
+        let blocked = false;
+        for (const q of placed) {
+          const dist = Math.hypot(x - q.x, z - q.z);
+          if (q.isTower) {
+            if (dist < q.rt + rCol + 3) { blocked = true; break; }
+          } else {
+            if (dist < q.r + maxHalf + 4) { blocked = true; break; }
+          }
+        }
+        if (blocked) return null;
+
+        for (const c of boxCorners(x, z, w, dpt, ry)) {
+          if (Math.hypot(c.x, c.z) > maxIslandRadius - 8) return null;
+          if (roadEdgeClearance(c.x, c.z, roadSamples) < B.towerCornerClearance) return null;
+        }
+
+        placed.push({ x, z, r: maxHalf, rt: rCol, isTower: true });
+
+        const color = new THREE.Color().setHSL(cfg.hueBase ?? 0.62, cfg.sat ?? 0.22, (cfg.lightMin ?? 0.08) + Math.random() * 0.05);
+        buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'tower' });
+
+        const palette = B.palettes[cfg.palette];
+        const doRibbon = cfg.ribbonChance && Math.random() < cfg.ribbonChance;
+
+        if (doRibbon) {
+          addPunchedWindows(windowItems, x, z, topY, w, dpt, cfg.podiumH ?? 6.4, ry, B.podium, palette);
+          addRibbonWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.ribbon, palette);
+        } else {
+          addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.window, palette);
+        }
+
+        if (cfg.signature) {
+          addSignatureCrown(buildingItems, windowItems, beaconItems, x, z, w, dpt, h, ry, topY);
+        } else {
+          addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY);
+        }
+
+        if (B.towerPlinth) {
+          groundItems.push({
+            x, z,
+            y: topY + B.towerPlinth.height / 2,
+            sx: w + B.towerPlinth.pad * 2,
+            sy: B.towerPlinth.height,
+            sz: dpt + B.towerPlinth.pad * 2,
+            ry,
+            color: B.towerPlinth.color
+          });
+        }
+
+        return { ok: true, width: w };
+      }
+    });
   }
 
   placeTowerSet({
@@ -498,52 +570,54 @@ export function createBuildings(worldData, topY) {
     hueBase: 0.07, sat: 0.25, lightMin: 0.12
   });
 
-  // ---------- hotels ----------
-  const hotelRoadIds = new Set(B.hotelRoadIds);
-  let hotelsPlaced = 0;
+  // ---------- hotels (adaptive frontage) ----------
+  placeAlongRoads({
+    roadIds: B.hotelRoadIds,
+    count: B.hotelCount,
+    fallbackStep: B.hotelFallbackStep,
+    gap: B.hotelGap,
+    build: (road, side, p, tan, nx, nz) => {
+      const w = B.hotelMinW + Math.random() * B.hotelWRange;
+      const dpt = B.hotelMinD + Math.random() * B.hotelDRange;
+      const h = B.hotelMinH + Math.random() * B.hotelHRange;
+      const offset = road.width / 2 + B.hotelSetback + dpt / 2;
+      const x = p.x + nx * side * offset;
+      const z = p.z + nz * side * offset;
+      const ry = Math.atan2(-tan.z, tan.x);
+      const rCol = Math.max(w, dpt) / 2;
 
-  for (const road of worldData.roads) {
-    if (hotelsPlaced >= B.hotelCount) break;
-    if (!hotelRoadIds.has(road.id)) continue;
+      if (Math.hypot(x, z) > maxIslandRadius - 20) return null;
+      if (isInsidePark(x, z, parks)) return null;
+      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + rCol + 4)) return null;
 
-    const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
-    const len = curve.getLength();
-    const pitch = B.hotelPitch;
-
-    for (let dd = pitch * 0.5; dd < len - 12 && hotelsPlaced < B.hotelCount; dd += pitch) {
-      const t = dd / len;
-      const p = curve.getPointAt(t);
-      const tan = curve.getTangentAt(t);
-      const nx = -tan.z, nz = tan.x;
-
-      for (const side of [1, -1]) {
-        if (hotelsPlaced >= B.hotelCount) break;
-
-        const w = B.hotelMinW + Math.random() * B.hotelWRange;
-        const dpt = B.hotelMinD + Math.random() * B.hotelDRange;
-        const h = B.hotelMinH + Math.random() * B.hotelHRange;
-        const offset = road.width / 2 + B.hotelSetback + dpt / 2;
-        const x = p.x + nx * side * offset;
-        const z = p.z + nz * side * offset;
-
-        if (Math.hypot(x, z) > maxIslandRadius - 20) continue;
-        if (isInsidePark(x, z, parks)) continue;
-        if (roadEdgeClearance(x, z, roadSamples) < B.hotelClearance) continue;
-        const r = Math.max(w, dpt) / 2;
-        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 4)) continue;
-
-        placed.push({ x, z, r });
-        hotelsPlaced++;
-
-        const ry = Math.atan2(-tan.z, tan.x);
-        const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.04, 0.2, 0.12 + Math.random() * 0.05);
-        buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'hotel' });
-
-        addPunchedWindows(windowItems, x, z, topY, w, dpt, B.hotelLobbyH, ry, B.hotelLobby, B.palettes.warmBright);
-        addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.hotelWindow, B.palettes.warmBright);
+      for (const c of boxCorners(x, z, w, dpt, ry)) {
+        if (Math.hypot(c.x, c.z) > maxIslandRadius - 10) return null;
+        if (roadEdgeClearance(c.x, c.z, roadSamples) < 1.5) return null;
       }
+
+      placed.push({ x, z, r: rCol });
+
+      const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.04, 0.2, 0.12 + Math.random() * 0.05);
+      buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'hotel' });
+
+      addPunchedWindows(windowItems, x, z, topY, w, dpt, B.hotelLobbyH, ry, B.hotelLobby, B.palettes.warmBright);
+      addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.hotelWindow, B.palettes.warmBright);
+
+      if (B.hotelPlinth) {
+        groundItems.push({
+          x, z,
+          y: topY + B.hotelPlinth.height / 2,
+          sx: w + B.hotelPlinth.pad * 2,
+          sy: B.hotelPlinth.height,
+          sz: dpt + B.hotelPlinth.pad * 2,
+          ry,
+          color: B.hotelPlinth.color
+        });
+      }
+
+      return { ok: true, width: w };
     }
-  }
+  });
 
   // ---------- apartments ----------
   const aptRoadIds = new Set(B.apartmentRoadIds);
