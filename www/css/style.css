@@ -40,14 +40,33 @@ body {
   top: 32px;
   left: 14px;
   z-index: 10;
+  max-width: 60vw;
   color: rgba(191, 233, 255, 0.72);
-  font-size: 0.6rem;
+  font-size: 0.56rem;
   font-weight: 600;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.hud-flight {
+  position: fixed;
+  top: 34px;
+  right: 14px;
+  z-index: 10;
+  color: #bfe9ff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .controls {
