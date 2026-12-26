@@ -88,4 +88,118 @@ export function createNeon(worldData, topY, buildings = []) {
         });
       });
 
-      frameItems.push({ x: b.x, y: topBarY, z: b.z + hd
+      frameItems.push({ x: b.x, y: topBarY, z: b.z + hd, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color });
+      frameItems.push({ x: b.x, y: topBarY, z: b.z - hd, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color });
+      frameItems.push({ x: b.x + hw, y: topBarY, z: b.z, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color });
+      frameItems.push({ x: b.x - hw, y: topBarY, z: b.z, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color });
+    });
+
+  const frameMesh = makeInstancedBoxes(unitBox, frameItems, edgeMat);
+  if (frameMesh) {
+    frameMesh.name = 'Neon_Tower_Frames';
+    group.add(frameMesh);
+  }
+
+  const signMat = new THREE.MeshBasicMaterial({
+    color: '#ffffff',
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const signItems = [];
+
+  buildings.forEach((b) => {
+    if (b.h < 4) return;
+    if (rand() > N.signSkipChance) return;
+
+    const color = new THREE.Color(N.colors[(rand() * N.colors.length) | 0]);
+    const side = (rand() * 4) | 0;
+    const width = Math.min(b.w * 0.55, N.signMaxWidth);
+    const y = topY + 3.0 + rand() * Math.max(0.8, Math.min(4.5, b.h - 4.0));
+    const ry = b.ry || 0;
+
+    if (side < 2) {
+      const dir = side === 0 ? 1 : -1;
+      signItems.push({
+        x: b.x, y,
+        z: b.z + dir * (b.d / 2 + 0.18),
+        sx: width, sy: 0.7, sz: 0.2,
+        ry,
+        color
+      });
+    } else {
+      const dir = side === 2 ? 1 : -1;
+      signItems.push({
+        x: b.x + dir * (b.w / 2 + 0.18), y,
+        z: b.z,
+        sx: 0.2, sy: 0.7, sz: width,
+        ry,
+        color
+      });
+    }
+  });
+
+  const signMesh = makeInstancedBoxes(unitBox, signItems, signMat);
+  if (signMesh) {
+    signMesh.name = 'Neon_Shop_Signs';
+    group.add(signMesh);
+  }
+
+  const sparkleTex = makeSparkleTexture();
+  const rX = worldData.island.radiusX;
+
+  function buildSparkle(phase) {
+    const count = N.sparkleCount;
+    const positions = new Float32Array(count * 3);
+
+    let placed = 0;
+    let guard = 0;
+    while (placed < count && guard < count * 8) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const radius = rX * N.sparkleRadiusMinFactor + rand() * (rX * N.sparkleRadiusSpreadFactor);
+
+      if (angle < N.sparklePierExcludeAngle && radius < rX + N.sparklePierExcludeExtra) continue;
+
+      positions[placed * 3] = Math.cos(angle) * radius;
+      positions[placed * 3 + 1] = N.sparkleYBase + rand() * N.sparkleYSpread;
+      positions[placed * 3 + 2] = Math.sin(angle) * radius;
+      placed++;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    const mat = new THREE.PointsMaterial({
+      size: N.sparkleSize,
+      map: sparkleTex,
+      color: phase === 0 ? N.sparkleColors[0] : N.sparkleColors[1],
+      transparent: true,
+      opacity: N.sparkleInitialOpacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: false
+    });
+
+    return new THREE.Points(geo, mat);
+  }
+
+  const sparkleA = buildSparkle(0);
+  sparkleA.name = 'Water_Sparkle_A';
+  group.add(sparkleA);
+
+  const sparkleB = buildSparkle(1);
+  sparkleB.name = 'Water_Sparkle_B';
+  group.add(sparkleB);
+
+  function update(time) {
+    edgeMat.opacity = N.edgeOpacityBase + N.edgePulseAmp * Math.sin(time * N.edgePulseFreq);
+    signMat.opacity = N.signOpacityBase + N.signPulseAmp * Math.sin(time * N.signPulseFreq);
+    sparkleA.material.opacity = N.sparkleOpacityBase + N.sparklePulseAmp * Math.sin(time * N.sparklePulseFreq);
+    sparkleB.material.opacity = N.sparkleOpacityBase + N.sparklePulseAmp * Math.sin(time * N.sparklePulseFreq + Math.PI);
+  }
+
+  return { group, update };
+}
