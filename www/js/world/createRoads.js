@@ -44,8 +44,7 @@ export function createRoads(worldData, topY) {
 
   const roadPositions = [];
   const roadIndices = [];
-  const linePositions = [];
-  const lineIndices = [];
+  const dashItems = [];
 
   worldData.roads.forEach((road) => {
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
@@ -63,7 +62,25 @@ export function createRoads(worldData, topY) {
     const samples = curve.getPoints(segments);
 
     appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + 0.08);
-    appendRibbon(linePositions, lineIndices, samples, 0.22, topY + 0.105);
+
+    const len = curve.getLength();
+    const pitch = 3.8;
+    const count = Math.floor(len / pitch);
+
+    for (let i = 0; i < count; i++) {
+      const d = (i + 0.5) * pitch;
+      if (!road.closed && (d < 2 || d > len - 2)) continue;
+
+      const u = d / len;
+      const p = curve.getPointAt(u);
+      const tan = curve.getTangentAt(u);
+
+      dashItems.push({
+        x: p.x,
+        z: p.z,
+        ry: Math.atan2(tan.x, tan.z)
+      });
+    }
   });
 
   const roadGeometry = new THREE.BufferGeometry();
@@ -93,22 +110,26 @@ export function createRoads(worldData, topY) {
   roadMesh.receiveShadow = true;
   group.add(roadMesh);
 
-  const lineGeometry = new THREE.BufferGeometry();
-  lineGeometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(linePositions, 3)
-  );
-  lineGeometry.setIndex(lineIndices);
-  lineGeometry.computeBoundingSphere();
+  if (dashItems.length > 0) {
+    const dashGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const dashMaterial = new THREE.MeshBasicMaterial({ color: '#ffbe46' });
+    const dashes = new THREE.InstancedMesh(dashGeometry, dashMaterial, dashItems.length);
+    dashes.name = 'Road_Centre_Dashes';
+    dashes.frustumCulled = false;
 
-  const lineMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffbe46',
-    side: THREE.DoubleSide
-  });
+    const dummy = new THREE.Object3D();
 
-  const lineMesh = new THREE.Mesh(lineGeometry, lineMaterial);
-  lineMesh.name = 'Road_Centre_Lines';
-  group.add(lineMesh);
+    dashItems.forEach((it, i) => {
+      dummy.position.set(it.x, topY + 0.105, it.z);
+      dummy.rotation.set(0, it.ry, 0);
+      dummy.scale.set(0.36, 0.02, 1.6);
+      dummy.updateMatrix();
+      dashes.setMatrixAt(i, dummy.matrix);
+    });
+
+    dashes.instanceMatrix.needsUpdate = true;
+    group.add(dashes);
+  }
 
   return group;
 }
