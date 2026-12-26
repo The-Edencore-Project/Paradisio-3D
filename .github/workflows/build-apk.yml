@@ -33,6 +33,12 @@ jobs:
       - name: Verify Capacitor config
         run: node -e "const c = require('./capacitor.config.json'); if (!c.appId || !c.webDir) process.exit(1);"
 
+      - name: Vendor Three.js
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/three/build/three.module.js www/vendor/three.module.js
+          test -f www/vendor/three.module.js
+
       - name: Add Android
         run: npx cap add android
 
