@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COCKPIT } from './cockpit.js';
+import { prepareRoadNetwork } from './world/roadNetwork.js';
 import { createIsland } from './world/createIsland.js';
 import { createRoads } from './world/createRoads.js';
 import { createBuildings } from './world/createBuildings.js';
@@ -16,9 +17,12 @@ import { createHelicopter } from './flight/helicopter.js';
 
 const canvas = document.getElementById('world');
 const statsEl = document.getElementById('stats');
+const flightHudEl = document.getElementById('flightHud');
 
 const response = await fetch('./data/world.json');
 const worldData = await response.json();
+
+worldData.roads = prepareRoadNetwork(worldData.roads);
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -105,6 +109,9 @@ const palmCount = palmTrunks ? palmTrunks.count : 0;
 const dashMesh = roads.getObjectByName('Road_Centre_Dashes');
 const dashCount = dashMesh ? dashMesh.count : 0;
 
+const lampPoles = streetFurniture.getObjectByName('Street_Lamp_Poles');
+const lampCount = lampPoles ? lampPoles.count : 0;
+
 const buildingList = buildings.userData.buildings || [];
 let towerCount = 0;
 let homeCount = 0;
@@ -160,16 +167,25 @@ const clock = new THREE.Clock();
 let elapsed = 0;
 
 let lastStatsTime = performance.now();
+let lastFlightHudTime = performance.now();
 let frameCount = 0;
 let fps = 0;
 
 function updateStats() {
   if (!statsEl) return;
   statsEl.textContent =
-    `P ${palmCount} · D ${dashCount} · H ${homeCount} · T ${towerCount} · V ${villaCount} · Pt ${portCount} · FPS ${fps} · DC ${renderer.info.render.calls}`;
+    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Towers ${towerCount} · Villas ${villaCount} · Ports ${portCount} · Lamps ${lampCount} · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+}
+
+function updateFlightHud() {
+  if (!flightHudEl) return;
+  const t = heli.getTelemetry();
+  const kmh = Math.round(t.speed * 3.6);
+  flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${kmh} km/h`;
 }
 
 updateStats();
+updateFlightHud();
 
 function animate(now) {
   requestAnimationFrame(animate);
@@ -190,6 +206,11 @@ function animate(now) {
     lastStatsTime = now;
     updateStats();
   }
+
+  if (now - lastFlightHudTime >= COCKPIT.renderer.flightHudIntervalMs) {
+    lastFlightHudTime = now;
+    updateFlightHud();
+  }
 }
 
 animate();
@@ -203,6 +224,7 @@ setTimeout(() => {
     villas: villaCount,
     dockSheds: shedCount,
     ports: portCount,
+    streetLamps: lampCount,
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles
   });
