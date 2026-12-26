@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { COCKPIT } from './cockpit.js';
 import { prepareRoadNetwork } from './world/roadNetwork.js';
+import { countSceneTriangles, applyBudgetGuard } from './budgetGuard.js';
 import { createIsland } from './world/createIsland.js';
 import { createRoads } from './world/createRoads.js';
 import { createBuildings } from './world/createBuildings.js';
@@ -99,6 +100,14 @@ scene.add(streetFurniture);
 const neon = createNeon(worldData, topY, buildings.userData.buildings);
 scene.add(neon.group);
 
+// ---- startup triangle budget guard ----
+let sceneTriangles = countSceneTriangles(scene);
+if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
+  const before = sceneTriangles;
+  sceneTriangles = applyBudgetGuard(scene, COCKPIT.budgets.targetTriangles, sceneTriangles);
+  console.info(`[Paradisio] budget guard: scene triangles ${before} -> ${Math.round(sceneTriangles)}`);
+}
+
 const controls = createControls();
 const heli = createHelicopter(worldData);
 scene.add(heli.group);
@@ -124,10 +133,7 @@ for (const b of buildingList) {
   else if (b.kind === 'shed') shedCount++;
 }
 
-let portCount = 0;
-harbour.children.forEach((child) => {
-  if (child.name && /^Pier_\d+$/.test(child.name)) portCount++;
-});
+const portCount = harbour.userData.ports || 0;
 
 const lookTarget = new THREE.Vector3();
 
@@ -173,8 +179,10 @@ let fps = 0;
 
 function updateStats() {
   if (!statsEl) return;
+  const tris = renderer.info.render.triangles;
+  const pts = renderer.info.render.points;
   statsEl.textContent =
-    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Towers ${towerCount} · Villas ${villaCount} · Ports ${portCount} · Lamps ${lampCount} · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Towers ${towerCount} · Villas ${villaCount} · Ports ${portCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
 
 function updateFlightHud() {
@@ -225,8 +233,9 @@ setTimeout(() => {
     dockSheds: shedCount,
     ports: portCount,
     streetLamps: lampCount,
+    sceneTriangles: Math.round(sceneTriangles),
     drawCalls: renderer.info.render.calls,
-    triangles: renderer.info.render.triangles
+    visibleTriangles: renderer.info.render.triangles
   });
 }, COCKPIT.renderer.statsLogDelayMs);
 
