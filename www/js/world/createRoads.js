@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+const NO_DASH_TYPES = new Set(['local', 'industrial', 'back']);
+
 function appendRibbon(positions, indices, samples, halfWidth, y) {
   const baseVertex = positions.length / 3;
 
@@ -48,12 +50,7 @@ export function createRoads(worldData, topY) {
 
   worldData.roads.forEach((road) => {
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(
-      points,
-      Boolean(road.closed),
-      'catmullrom',
-      0.5
-    );
+    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
 
     const segments = road.closed
       ? Math.max(48, points.length * 10)
@@ -63,31 +60,26 @@ export function createRoads(worldData, topY) {
 
     appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + 0.08);
 
+    if (NO_DASH_TYPES.has(road.type)) return;
+
     const len = curve.getLength();
-    const pitch = 3.8;
+    const pitch = 9.5;
     const count = Math.floor(len / pitch);
 
     for (let i = 0; i < count; i++) {
       const d = (i + 0.5) * pitch;
-      if (!road.closed && (d < 2 || d > len - 2)) continue;
+      if (!road.closed && (d < 3 || d > len - 3)) continue;
 
       const u = d / len;
       const p = curve.getPointAt(u);
       const tan = curve.getTangentAt(u);
 
-      dashItems.push({
-        x: p.x,
-        z: p.z,
-        ry: Math.atan2(tan.x, tan.z)
-      });
+      dashItems.push({ x: p.x, z: p.z, ry: Math.atan2(tan.x, tan.z) });
     }
   });
 
   const roadGeometry = new THREE.BufferGeometry();
-  roadGeometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(roadPositions, 3)
-  );
+  roadGeometry.setAttribute('position', new THREE.Float32BufferAttribute(roadPositions, 3));
   roadGeometry.setIndex(roadIndices);
 
   const roadNormals = new Float32Array(roadPositions.length);
@@ -122,7 +114,7 @@ export function createRoads(worldData, topY) {
     dashItems.forEach((it, i) => {
       dummy.position.set(it.x, topY + 0.105, it.z);
       dummy.rotation.set(0, it.ry, 0);
-      dummy.scale.set(0.24, 0.02, 1.4);
+      dummy.scale.set(0.42, 0.02, 2.4);
       dummy.updateMatrix();
       dashes.setMatrixAt(i, dummy.matrix);
     });
