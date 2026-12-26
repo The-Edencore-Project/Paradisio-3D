@@ -122,7 +122,7 @@ export function createRoads(worldData, topY) {
     dashItems.forEach((it, i) => {
       dummy.position.set(it.x, topY + 0.105, it.z);
       dummy.rotation.set(0, it.ry, 0);
-      dummy.scale.set(0.36, 0.02, 1.6);
+      dummy.scale.set(0.24, 0.02, 1.4);
       dummy.updateMatrix();
       dashes.setMatrixAt(i, dummy.matrix);
     });
