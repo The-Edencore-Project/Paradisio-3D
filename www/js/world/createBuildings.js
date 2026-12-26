@@ -278,6 +278,71 @@ export function createBuildings(worldData, topY) {
     }
   });
 
+  // ---- street-front low-rise pass ----
+  const streetTypes = new Set(['street', 'local', 'industrial', 'back']);
+  const MAX_STREET_FRONTS = 80;
+  const MAX_PER_ROAD = 6;
+  const STREET_STEP = 17;
+  const dcx = downtown ? downtown.centre.x : 0;
+  const dcz = downtown ? downtown.centre.z : 0;
+  let streetPlaced = 0;
+
+  for (const road of worldData.roads) {
+    if (streetPlaced >= MAX_STREET_FRONTS) break;
+    if (!streetTypes.has(road.type)) continue;
+
+    const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
+    const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
+    const len = curve.getLength();
+    if (len < 24) continue;
+
+    let placedOnRoad = 0;
+
+    for (
+      let d = 8;
+      d < len - 6 && placedOnRoad < MAX_PER_ROAD && streetPlaced < MAX_STREET_FRONTS;
+      d += STREET_STEP
+    ) {
+      const t = d / len;
+      const p = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t);
+      const nx = -tan.z;
+      const nz = tan.x;
+
+      for (const side of [1, -1]) {
+        if (placedOnRoad >= MAX_PER_ROAD || streetPlaced >= MAX_STREET_FRONTS) break;
+
+        const w = 4 + Math.random() * 3;
+        const dpt = 4 + Math.random() * 3;
+        const h = 3.5 + Math.random() * 6;
+        const footprint = Math.max(w, dpt) / 2 + 1.4;
+
+        const offset = road.width / 2 + footprint + 1.2;
+        const x = p.x + nx * side * offset;
+        const z = p.z + nz * side * offset;
+
+        if (Math.hypot(x, z) > 122) continue;
+        if (Math.hypot(x - dcx, z - dcz) < 40) continue;
+        if (isInsidePark(x, z, parks)) continue;
+        if (isOnRoad(x, z, footprint, roadSamples)) continue;
+        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint)) continue;
+
+        placed.push({ x, z, r: footprint });
+        placedOnRoad++;
+        streetPlaced++;
+
+        const color = new THREE.Color().setHSL(
+          0.6 + Math.random() * 0.06,
+          0.22,
+          0.1 + Math.random() * 0.05
+        );
+
+        buildingItems.push({ x, z, w, h, d: dpt, color });
+        addWindows(windowItems, x, z, topY, w, dpt, h, false);
+      }
+    }
+  }
+
   const dummy = new THREE.Object3D();
 
   const buildingGeometry = new THREE.BoxGeometry(1, 1, 1);
