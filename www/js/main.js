@@ -14,19 +14,38 @@ import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 
 const canvas = document.getElementById('world');
+const statsEl = document.getElementById('stats');
+
 const response = await fetch('./data/world.json');
 const worldData = await response.json();
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true
+  antialias: true,
+  powerPreference: 'high-performance'
 });
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
+
+let contextLost = false;
+
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  contextLost = true;
+  console.warn('WebGL context lost');
+  setTimeout(() => {
+    if (contextLost) window.location.reload();
+  }, 1500);
+}, false);
+
+canvas.addEventListener('webglcontextrestored', () => {
+  contextLost = false;
+  console.info('WebGL context restored');
+}, false);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(worldData.night.skyColour);
@@ -78,6 +97,25 @@ const controls = createControls();
 const heli = createHelicopter(worldData);
 scene.add(heli.group);
 
+const palmTrunks = palms.getObjectByName('Palm_Trunks');
+const palmCount = palmTrunks ? palmTrunks.count : 0;
+
+const dashMesh = roads.getObjectByName('Road_Centre_Dashes');
+const dashCount = dashMesh ? dashMesh.count : 0;
+
+const buildingList = buildings.userData.buildings || [];
+let towerCount = 0;
+let homeCount = 0;
+for (const b of buildingList) {
+  if (b.h >= 16) towerCount++;
+  else homeCount++;
+}
+
+let portCount = 0;
+harbour.children.forEach((child) => {
+  if (child.name && child.name.startsWith('Pier_')) portCount++;
+});
+
 const lookTarget = new THREE.Vector3();
 
 function placeChaseCamera(dt, snap) {
@@ -111,7 +149,19 @@ placeChaseCamera(0, true);
 const clock = new THREE.Clock();
 let elapsed = 0;
 
-function animate() {
+let lastStatsTime = performance.now();
+let frameCount = 0;
+let fps = 0;
+
+function updateStats() {
+  if (!statsEl) return;
+  statsEl.textContent =
+    `P ${palmCount} · D ${dashCount} · H ${homeCount} · T ${towerCount} · Pt ${portCount} · FPS ${fps} · DC ${renderer.info.render.calls}`;
+}
+
+updateStats();
+
+function animate(now) {
   requestAnimationFrame(animate);
 
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -122,9 +172,29 @@ function animate() {
   placeChaseCamera(dt, false);
 
   renderer.render(scene, camera);
+
+  frameCount++;
+  if (now - lastStatsTime >= 500) {
+    fps = Math.round((frameCount * 1000) / (now - lastStatsTime));
+    frameCount = 0;
+    lastStatsTime = now;
+    updateStats();
+  }
 }
 
 animate();
+
+setTimeout(() => {
+  console.info('[Paradisio] asset stats', {
+    palms: palmCount,
+    roadDashes: dashCount,
+    residentialHomes: homeCount,
+    districtSkyscrapers: towerCount,
+    ports: portCount,
+    drawCalls: renderer.info.render.calls,
+    triangles: renderer.info.render.triangles
+  });
+}, 1200);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
