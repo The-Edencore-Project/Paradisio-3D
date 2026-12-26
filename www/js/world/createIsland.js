@@ -9,7 +9,7 @@ export function createIsland(worldData) {
 
   const landGeometry = new THREE.CylinderGeometry(
     island.radiusX,
-    island.radiusX * 1.04,
+    island.radiusX * 1.0,
     island.height,
     48
   );
@@ -26,23 +26,37 @@ export function createIsland(worldData) {
   land.receiveShadow = true;
   group.add(land);
 
-  const beachGeometry = new THREE.CylinderGeometry(
-    island.radiusX * 1.015,
-    island.radiusX * 1.06,
-    0.35,
-    48
+  const skirtHeight = island.height + 0.4;
+  const beachSkirtGeometry = new THREE.CylinderGeometry(
+    island.radiusX * 1.003,
+    island.radiusX * 1.022,
+    skirtHeight,
+    64,
+    1,
+    true
   );
 
   const beachMaterial = new THREE.MeshStandardMaterial({
-    color: '#c8b98a',
-    roughness: 1.0
+    color: '#6a6047',
+    roughness: 1.0,
+    side: THREE.DoubleSide
   });
 
-  const beach = new THREE.Mesh(beachGeometry, beachMaterial);
-  beach.name = 'Coastal_Beach';
-  beach.position.y = topY - 0.35;
-  beach.receiveShadow = true;
-  group.add(beach);
+  const beachSkirt = new THREE.Mesh(beachSkirtGeometry, beachMaterial);
+  beachSkirt.name = 'Coastal_Beach_Skirt';
+  beachSkirt.position.y = topY - skirtHeight / 2;
+  group.add(beachSkirt);
+
+  const rimGeometry = new THREE.RingGeometry(
+    island.radiusX * 0.9995,
+    island.radiusX * 1.004,
+    64
+  );
+  const rim = new THREE.Mesh(rimGeometry, beachMaterial);
+  rim.name = 'Coastal_Beach_Rim';
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.y = topY + 0.10;
+  group.add(rim);
 
   group.userData.topY = topY;
   return group;
