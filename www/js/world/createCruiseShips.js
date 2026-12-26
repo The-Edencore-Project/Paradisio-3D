@@ -3,6 +3,7 @@ import * as THREE from 'three';
 const SHIP_COUNT = 10;
 const MIN_RADIUS = 570;
 const MAX_RADIUS = 780;
+const STREAKS_PER_SHIP = 11;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -30,18 +31,23 @@ function makeGlowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function makeStreakTexture() {
-  const size = 128;
+function makeReflectionTexture() {
+  const w = 64;
+  const h = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,255,255,0.85)');
-  g.addColorStop(0.45, 'rgba(255,235,200,0.35)');
-  g.addColorStop(1, 'rgba(255,235,200,0)');
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(1, 4);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
+  g.addColorStop(0, 'rgba(255,242,214,0.95)');
+  g.addColorStop(0.35, 'rgba(255,222,168,0.45)');
+  g.addColorStop(1, 'rgba(255,222,168,0)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(-32, -32, 64, 64);
+  ctx.restore();
   return new THREE.CanvasTexture(canvas);
 }
 
@@ -75,7 +81,7 @@ export function createCruiseShips(worldData) {
     });
   }
 
-  const hullMat = new THREE.MeshStandardMaterial({ color: '#0d1724', roughness: 0.85 });
+  const hullMat = new THREE.MeshStandardMaterial({ color: '#060c14', roughness: 0.85 });
   const hulls = new THREE.InstancedMesh(unitBox, hullMat, ships.length);
   hulls.name = 'Cruise_Hulls';
   ships.forEach((s, i) => {
@@ -88,7 +94,7 @@ export function createCruiseShips(worldData) {
   hulls.instanceMatrix.needsUpdate = true;
   group.add(hulls);
 
-  const superMat = new THREE.MeshStandardMaterial({ color: '#1a2638', roughness: 0.8 });
+  const superMat = new THREE.MeshStandardMaterial({ color: '#131c2b', roughness: 0.8 });
   const superItems = [];
   ships.forEach((s) => {
     superItems.push({ x: s.x, y: 5.8, z: s.z, yaw: s.yaw, sx: s.width * 0.86, sy: 3.6, sz: s.len * 0.72 });
@@ -192,29 +198,58 @@ export function createCruiseShips(worldData) {
   deckLights.frustumCulled = false;
   group.add(deckLights);
 
-  const streakTex = makeStreakTexture();
-  const streakGeo = new THREE.PlaneGeometry(1, 1);
-  streakGeo.rotateX(-Math.PI / 2);
-  const streakMat = new THREE.MeshBasicMaterial({
-    map: streakTex,
+  const reflTex = makeReflectionTexture();
+  const reflGeo = new THREE.PlaneGeometry(1, 1);
+  reflGeo.rotateX(-Math.PI / 2);
+  const reflMat = new THREE.MeshBasicMaterial({
+    map: reflTex,
     color: '#ffd9a0',
     transparent: true,
-    opacity: 0.2,
+    opacity: 0.55,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
-  const streaks = new THREE.InstancedMesh(streakGeo, streakMat, ships.length);
-  streaks.name = 'Cruise_Water_Glow';
-  ships.forEach((s, i) => {
-    dummy.position.set(s.x, 0.07, s.z);
-    dummy.rotation.set(0, s.yaw, 0);
-    dummy.scale.set(s.width * 2.6, 1, s.len * 1.6);
-    dummy.updateMatrix();
-    streaks.setMatrixAt(i, dummy.matrix);
+
+  const reflections = new THREE.InstancedMesh(
+    reflGeo,
+    reflMat,
+    ships.length * STREAKS_PER_SHIP
+  );
+  reflections.name = 'Cruise_Reflections';
+  reflections.frustumCulled = false;
+
+  let reflIndex = 0;
+  ships.forEach((s) => {
+    const dirX = -s.x;
+    const dirZ = -s.z;
+    const dirLen = Math.hypot(dirX, dirZ) || 1;
+    const nx = dirX / dirLen;
+    const nz = dirZ / dirLen;
+    const yawStreak = Math.atan2(nx, nz);
+
+    const axisX = Math.sin(s.yaw);
+    const axisZ = Math.cos(s.yaw);
+
+    for (let k = 0; k < STREAKS_PER_SHIP; k++) {
+      const along = ((k / (STREAKS_PER_SHIP - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 4;
+      const startX = s.x + axisX * along;
+      const startZ = s.z + axisZ * along;
+
+      const streakLen = 26 + rand() * 30;
+      const centerX = startX + nx * (streakLen * 0.5 + 4);
+      const centerZ = startZ + nz * (streakLen * 0.5 + 4);
+      const width = 1.6 + rand() * 1.6;
+
+      dummy.position.set(centerX, 0.08, centerZ);
+      dummy.rotation.set(0, yawStreak, 0);
+      dummy.scale.set(width, 1, streakLen);
+      dummy.updateMatrix();
+      reflections.setMatrixAt(reflIndex++, dummy.matrix);
+    }
   });
-  streaks.instanceMatrix.needsUpdate = true;
-  group.add(streaks);
+  reflections.instanceMatrix.needsUpdate = true;
+  group.add(reflections);
 
   return group;
 }
