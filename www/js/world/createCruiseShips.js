@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 const SHIP_COUNT = 10;
-const MIN_RADIUS = 570;
-const MAX_RADIUS = 780;
+const MIN_RADIUS = 1650;
+const MAX_RADIUS = 2350;
 const STREAKS_PER_SHIP = 11;
 
 function mulberry32(seed) {
@@ -76,8 +76,8 @@ export function createCruiseShips(worldData) {
       x: Math.cos(angle) * radius,
       z: Math.sin(angle) * radius,
       yaw: rand() * Math.PI * 2,
-      len: 62 + rand() * 24,
-      width: 10 + rand() * 3
+      len: 100 + rand() * 45,
+      width: 16 + rand() * 6
     });
   }
 
@@ -85,9 +85,9 @@ export function createCruiseShips(worldData) {
   const hulls = new THREE.InstancedMesh(unitBox, hullMat, ships.length);
   hulls.name = 'Cruise_Hulls';
   ships.forEach((s, i) => {
-    dummy.position.set(s.x, 1.25, s.z);
+    dummy.position.set(s.x, 1.9, s.z);
     dummy.rotation.set(0, s.yaw, 0);
-    dummy.scale.set(s.width, 5.5, s.len);
+    dummy.scale.set(s.width, 8, s.len);
     dummy.updateMatrix();
     hulls.setMatrixAt(i, dummy.matrix);
   });
@@ -97,10 +97,10 @@ export function createCruiseShips(worldData) {
   const superMat = new THREE.MeshStandardMaterial({ color: '#131c2b', roughness: 0.8 });
   const superItems = [];
   ships.forEach((s) => {
-    superItems.push({ x: s.x, y: 5.8, z: s.z, yaw: s.yaw, sx: s.width * 0.86, sy: 3.6, sz: s.len * 0.72 });
-    superItems.push({ x: s.x, y: 9.1, z: s.z, yaw: s.yaw, sx: s.width * 0.7, sy: 3.0, sz: s.len * 0.5 });
+    superItems.push({ x: s.x, y: 8.6, z: s.z, yaw: s.yaw, sx: s.width * 0.86, sy: 5.2, sz: s.len * 0.72 });
+    superItems.push({ x: s.x, y: 13.4, z: s.z, yaw: s.yaw, sx: s.width * 0.7, sy: 4.4, sz: s.len * 0.5 });
     const bridge = localToWorld(s.x, s.z, s.yaw, 0, -s.len * 0.16);
-    superItems.push({ x: bridge.x, y: 11.9, z: bridge.z, yaw: s.yaw, sx: s.width * 0.5, sy: 2.6, sz: s.len * 0.24 });
+    superItems.push({ x: bridge.x, y: 17.6, z: bridge.z, yaw: s.yaw, sx: s.width * 0.5, sy: 3.6, sz: s.len * 0.24 });
   });
   const supers = new THREE.InstancedMesh(unitBox, superMat, superItems.length);
   supers.name = 'Cruise_Superstructures';
@@ -119,9 +119,9 @@ export function createCruiseShips(worldData) {
   funnels.name = 'Cruise_Funnels';
   ships.forEach((s, i) => {
     const wp = localToWorld(s.x, s.z, s.yaw, 0, s.len * 0.14);
-    dummy.position.set(wp.x, 11.9, wp.z);
+    dummy.position.set(wp.x, 17.6, wp.z);
     dummy.rotation.set(0, s.yaw, 0);
-    dummy.scale.set(2.2, 2.6, 2.8);
+    dummy.scale.set(3.2, 3.8, 4.0);
     dummy.updateMatrix();
     funnels.setMatrixAt(i, dummy.matrix);
   });
@@ -134,19 +134,19 @@ export function createCruiseShips(worldData) {
   ships.forEach((s) => {
     const tone = new THREE.Color(tones[(rand() * tones.length) | 0]);
     const rows = [
-      { y: 5.1, wf: 0.86, lf: 0.66, zOff: 0 },
-      { y: 6.6, wf: 0.86, lf: 0.66, zOff: 0 },
-      { y: 8.4, wf: 0.7, lf: 0.44, zOff: 0 },
-      { y: 9.7, wf: 0.7, lf: 0.44, zOff: 0 },
-      { y: 11.8, wf: 0.5, lf: 0.24, zOff: -s.len * 0.16 }
+      { y: 7.6, wf: 0.86, lf: 0.66, zOff: 0 },
+      { y: 9.9, wf: 0.86, lf: 0.66, zOff: 0 },
+      { y: 12.4, wf: 0.7, lf: 0.44, zOff: 0 },
+      { y: 14.4, wf: 0.7, lf: 0.44, zOff: 0 },
+      { y: 17.4, wf: 0.5, lf: 0.24, zOff: -s.len * 0.16 }
     ];
     rows.forEach((r) => {
       for (const side of [-1, 1]) {
-        const lx = side * (s.width * r.wf / 2 + 0.12);
+        const lx = side * (s.width * r.wf / 2 + 0.18);
         const wp = localToWorld(s.x, s.z, s.yaw, lx, r.zOff);
         stripItems.push({
           x: wp.x, y: r.y, z: wp.z, yaw: s.yaw,
-          sx: 0.25, sy: 0.6, sz: s.len * r.lf,
+          sx: 0.4, sy: 0.9, sz: s.len * r.lf,
           color: tone
         });
       }
@@ -173,7 +173,7 @@ export function createCruiseShips(worldData) {
     for (let k = 0; k < 18; k++) {
       const lx = (rand() - 0.5) * s.width * 0.9;
       const lz = (rand() - 0.5) * s.len * 0.85;
-      const y = 5.2 + rand() * 7.0;
+      const y = 7.8 + rand() * 10;
       const wp = localToWorld(s.x, s.z, s.yaw, lx, lz);
       pointPositions.push(wp.x, y, wp.z);
       pointColors.push(1, 0.9, 0.68);
@@ -183,7 +183,7 @@ export function createCruiseShips(worldData) {
   pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointPositions, 3));
   pointGeo.setAttribute('color', new THREE.Float32BufferAttribute(pointColors, 3));
   const pointMat = new THREE.PointsMaterial({
-    size: 7,
+    size: 8,
     map: glowTex,
     vertexColors: true,
     transparent: true,
@@ -211,11 +211,7 @@ export function createCruiseShips(worldData) {
     fog: false
   });
 
-  const reflections = new THREE.InstancedMesh(
-    reflGeo,
-    reflMat,
-    ships.length * STREAKS_PER_SHIP
-  );
+  const reflections = new THREE.InstancedMesh(reflGeo, reflMat, ships.length * STREAKS_PER_SHIP);
   reflections.name = 'Cruise_Reflections';
   reflections.frustumCulled = false;
 
@@ -232,14 +228,14 @@ export function createCruiseShips(worldData) {
     const axisZ = Math.cos(s.yaw);
 
     for (let k = 0; k < STREAKS_PER_SHIP; k++) {
-      const along = ((k / (STREAKS_PER_SHIP - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 4;
+      const along = ((k / (STREAKS_PER_SHIP - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 6;
       const startX = s.x + axisX * along;
       const startZ = s.z + axisZ * along;
 
-      const streakLen = 26 + rand() * 30;
-      const centerX = startX + nx * (streakLen * 0.5 + 4);
-      const centerZ = startZ + nz * (streakLen * 0.5 + 4);
-      const width = 1.6 + rand() * 1.6;
+      const streakLen = 40 + rand() * 40;
+      const centerX = startX + nx * (streakLen * 0.5 + 6);
+      const centerZ = startZ + nz * (streakLen * 0.5 + 6);
+      const width = 2.4 + rand() * 2.4;
 
       dummy.position.set(centerX, 0.08, centerZ);
       dummy.rotation.set(0, yawStreak, 0);
