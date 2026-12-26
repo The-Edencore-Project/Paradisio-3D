@@ -10,10 +10,86 @@ body {
   height: 100%;
   overflow: hidden;
   background: #071426;
+  font-family: system-ui, sans-serif;
 }
 
 #world {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+.hud-title {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 10;
+  color: #bfe9ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 18px;
+  pointer-events: none;
+}
+
+.pad {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.pad.thrust {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(10, 18, 34, 0.55);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  color: #9fe8ff;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background 0.08s, transform 0.08s, border-color 0.08s;
+}
+
+.ctrl-btn:active,
+.ctrl-btn.active {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(125, 232, 255, 0.9);
+  transform: scale(0.94);
+}
+
+.ctrl-btn.small {
+  width: 52px;
+  height: 52px;
+  font-size: 16px;
 }
