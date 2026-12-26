@@ -154,7 +154,7 @@ export function createStreetFurniture(worldData, topY) {
   const downtown = worldData.districts.find((d) => d.id === 'downtown');
   const dcx = downtown ? downtown.centre.x : 0;
   const dcz = downtown ? downtown.centre.z : 0;
-  const FOCUS_RADIUS = 48;
+  const FOCUS_RADIUS = 130;
 
   const focusCurves = curves.filter(({ curve, length }) => {
     const pts = curve.getPoints(Math.max(12, Math.round(length / 8)));
@@ -204,11 +204,11 @@ export function createStreetFurniture(worldData, topY) {
 
   const intersections = [];
   for (const candidate of candidates) {
-    if (intersections.some((q) => Math.hypot(q.x - candidate.x, q.z - candidate.z) < 26)) {
+    if (intersections.some((q) => Math.hypot(q.x - candidate.x, q.z - candidate.z) < 55)) {
       continue;
     }
     intersections.push(candidate);
-    if (intersections.length >= 6) break;
+    if (intersections.length >= 8) break;
   }
 
   const posts = [];
