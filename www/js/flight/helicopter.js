@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 
 const START_ALT = 30;
-const MIN_ALT = 10;
-const MAX_ALT = 120;
-const MAX_CLIMB = 18;
-const MAX_SPEED = 48;
-const MAX_REVERSE = 14;
-const ACCEL = 22;
-const BRAKE = 34;
+const MAX_ALT = 160;
+const MAX_CLIMB = 20;
+const MAX_SPEED = 55;
+const MAX_REVERSE = 16;
+const ACCEL = 24;
+const BRAKE = 36;
 const DRAG = 0.5;
 const YAW_RATE = 1.05;
-const BOUND_RADIUS_MARGIN = 110;
+const WATER_MIN_ALT = 2.6;
+const LAND_CLEARANCE = 0.9;
+const BOUND_RADIUS_MARGIN = 465;
 
 export function createHelicopter(worldData) {
   const group = new THREE.Group();
@@ -124,7 +125,10 @@ export function createHelicopter(worldData) {
   group.position.set(0, START_ALT, 234);
   group.rotation.y = 0;
 
-  const maxRadius = worldData.island.radiusX + BOUND_RADIUS_MARGIN;
+  const islandRadius = worldData.island.radiusX;
+  const topY = worldData.island.topY ?? 2.4;
+  const landMinAlt = topY + LAND_CLEARANCE;
+  const maxRadius = islandRadius + BOUND_RADIUS_MARGIN;
 
   function update(dt, controls, time) {
     const turnInput = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
@@ -151,10 +155,14 @@ export function createHelicopter(worldData) {
 
     group.position.x += fwdX * speed * dt;
     group.position.z += fwdZ * speed * dt;
-
     group.position.y += climbSpeed * dt;
-    if (group.position.y <= MIN_ALT) {
-      group.position.y = MIN_ALT;
+
+    const distFromCentre = Math.hypot(group.position.x, group.position.z);
+    const overLand = distFromCentre < islandRadius * 0.985;
+    const floorAlt = overLand ? landMinAlt : WATER_MIN_ALT;
+
+    if (group.position.y <= floorAlt) {
+      group.position.y = floorAlt;
       if (climbSpeed < 0) climbSpeed = 0;
     }
     if (group.position.y >= MAX_ALT) {
@@ -162,7 +170,6 @@ export function createHelicopter(worldData) {
       if (climbSpeed > 0) climbSpeed = 0;
     }
 
-    const distFromCentre = Math.hypot(group.position.x, group.position.z);
     if (distFromCentre > maxRadius) {
       const scale = maxRadius / distFromCentre;
       group.position.x *= scale;
