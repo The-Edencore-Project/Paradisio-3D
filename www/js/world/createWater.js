@@ -26,7 +26,7 @@ export function createWater(worldData) {
   const edge = new THREE.Mesh(edgeGeometry, edgeMaterial);
   edge.name = 'Coastal_Glow_Edge';
   edge.rotation.x = -Math.PI / 2;
-  edge.position.y = worldData.waterLevel + 0.03;
+  edge.position.y = worldData.waterLevel + 0.25;
   group.add(edge);
 
   group.userData.water = water;
