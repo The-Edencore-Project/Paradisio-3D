@@ -4,6 +4,10 @@ Paradisio is an early 3D island city prototype.
 
 The current focus is the World Foundation.
 
+## Working Principle
+
+There are never 2 or more options.. There is only the best option..
+
 ## Current Status
 
 - World Foundation in progress
@@ -44,6 +48,6 @@ Paradisio-3D/
 │   │   ├── map-loader.js
 │   │   └── route-runner.js
 │   └── index.html
-├── capacitor.config.json
+├── capacitor.config.js
 ├── package.json
 └── vite.config.js
