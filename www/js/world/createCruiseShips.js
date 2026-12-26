@@ -160,4 +160,61 @@ export function createCruiseShips(worldData) {
   if (strips.instanceColor) strips.instanceColor.needsUpdate = true;
   group.add(strips);
 
-  const glowTex =
+  const glowTex = makeGlowTexture();
+  const pointPositions = [];
+  const pointColors = [];
+  ships.forEach((s) => {
+    for (let k = 0; k < 18; k++) {
+      const lx = (rand() - 0.5) * s.width * 0.9;
+      const lz = (rand() - 0.5) * s.len * 0.85;
+      const y = 5.2 + rand() * 7.0;
+      const wp = localToWorld(s.x, s.z, s.yaw, lx, lz);
+      pointPositions.push(wp.x, y, wp.z);
+      pointColors.push(1, 0.9, 0.68);
+    }
+  });
+  const pointGeo = new THREE.BufferGeometry();
+  pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointPositions, 3));
+  pointGeo.setAttribute('color', new THREE.Float32BufferAttribute(pointColors, 3));
+  const pointMat = new THREE.PointsMaterial({
+    size: 10,
+    map: glowTex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+    fog: false
+  });
+  const deckLights = new THREE.Points(pointGeo, pointMat);
+  deckLights.name = 'Cruise_Deck_Lights';
+  deckLights.frustumCulled = false;
+  group.add(deckLights);
+
+  const streakTex = makeStreakTexture();
+  const streakGeo = new THREE.PlaneGeometry(1, 1);
+  streakGeo.rotateX(-Math.PI / 2);
+  const streakMat = new THREE.MeshBasicMaterial({
+    map: streakTex,
+    color: '#ffd9a0',
+    transparent: true,
+    opacity: 0.2,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const streaks = new THREE.InstancedMesh(streakGeo, streakMat, ships.length);
+  streaks.name = 'Cruise_Water_Glow';
+  ships.forEach((s, i) => {
+    dummy.position.set(s.x, 0.07, s.z);
+    dummy.rotation.set(0, s.yaw, 0);
+    dummy.scale.set(s.width * 2.6, 1, s.len * 1.6);
+    dummy.updateMatrix();
+    streaks.setMatrixAt(i, dummy.matrix);
+  });
+  streaks.instanceMatrix.needsUpdate = true;
+  group.add(streaks);
+
+  return group;
+}
