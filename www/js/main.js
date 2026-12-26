@@ -54,7 +54,7 @@ scene.background = new THREE.Color(worldData.night.skyColour);
 const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
   window.innerWidth / window.innerHeight,
-  0.1,
+  4.0,
   12000
 );
 
