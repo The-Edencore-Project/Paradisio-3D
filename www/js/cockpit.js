@@ -5,6 +5,7 @@ export const COCKPIT = {
     cameraFar: 12000,
     contextLossReloadMs: 1500,
     statsIntervalMs: 500,
+    flightHudIntervalMs: 200,
     statsLogDelayMs: 1200
   },
 
@@ -76,22 +77,25 @@ export const COCKPIT = {
     surfaceColor: '#231a14',
     surfaceEmissive: '#2b1808',
     surfaceEmissiveIntensity: 0.55,
-    surfaceRoughness: 0.85
+    surfaceRoughness: 0.85,
+    autoConnectMaxDistance: 420,
+    autoConnectMinSkip: 18,
+    autoConnectNearThreshold: 14
   },
 
   furniture: {
     lampSpacing: {
-      coastal: 52,
-      arterial: 52,
-      main: 60,
-      street: 68,
-      local: 68,
-      industrial: 68,
-      back: 80
+      coastal: 78,
+      arterial: 78,
+      main: 84,
+      street: 110,
+      local: 130,
+      industrial: 130,
+      back: 140
     },
     bothSidesTypes: ['coastal', 'arterial'],
     minRoadLength: 40,
-    lampOffsetExtra: 1.2,
+    lampOffsetExtra: 0.9,
     lampStart: 26,
     lampEndMargin: 12,
     poleRadiusTop: 0.18,
@@ -256,7 +260,7 @@ export const COCKPIT = {
     bothSidesTypes: ['coastal', 'arterial', 'main'],
     palmRoadTypes: ['coastal', 'arterial', 'main', 'street'],
     minRoadLength: 60,
-    roadOffsetExtra: 1.4,
+    roadOffsetExtra: 2.6,
     parkRings: [0.34, 0.72, 0.95],
     parkSpacing: 12,
     islandMargin: 10,
