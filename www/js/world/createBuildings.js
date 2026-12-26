@@ -1,22 +1,11 @@
 import * as THREE from 'three';
 
-const BUILDING_DENSITY_DIVISOR = {
-  high: 80,
-  medium: 140,
-  low: 240
-};
-
 const WINDOW_COLORS = ['#ffd166', '#ffbe46', '#ffe9b0', '#ff9f43'];
 
 function sampleRoads(worldData) {
   return worldData.roads.map((road) => {
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(
-      points,
-      Boolean(road.closed),
-      'catmullrom',
-      0.5
-    );
+    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
 
     const segments = road.closed
       ? Math.max(40, points.length * 8)
@@ -36,14 +25,7 @@ function sampleRoads(worldData) {
       if (p.z > maxZ) maxZ = p.z;
     }
 
-    return {
-      pts,
-      minX,
-      maxX,
-      minZ,
-      maxZ,
-      halfWidth: road.width / 2
-    };
+    return { pts, minX, maxX, minZ, maxZ, halfWidth: road.width / 2 };
   });
 }
 
@@ -100,29 +82,6 @@ function isInsidePark(x, z, parks) {
   );
 }
 
-function getDimensions(district, worldData) {
-  const range =
-    district.type === 'commercial'
-      ? worldData.buildings.downtownHeightRange
-      : district.type === 'industrial'
-        ? worldData.buildings.industrialHeightRange
-        : worldData.buildings.residentialHeightRange;
-
-  const h = range[0] + Math.random() * (range[1] - range[0]);
-
-  const sizeRange =
-    district.type === 'commercial'
-      ? [4, 8]
-      : district.type === 'industrial'
-        ? [5, 9]
-        : [3, 6];
-
-  const w = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
-  const d = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
-
-  return { w, d, h };
-}
-
 function buildColumnMask(cols, mode) {
   const mask = new Array(cols).fill(false);
 
@@ -148,12 +107,15 @@ function buildColumnMask(cols, mode) {
   return mask;
 }
 
-function addWindows(windowItems, x, z, topY, w, d, h, highDensity) {
+function addWindows(windowItems, x, z, topY, w, d, h, highDensity, ry = 0) {
   const rows = highDensity
     ? Math.max(1, Math.floor((h - 1.2) / 2.8))
     : Math.max(1, Math.floor(h / 3.2));
   const rowStep = (h - 1.2) / (rows + 0.4);
   const sy = highDensity ? Math.min(0.4, rowStep * 0.45) : Math.min(0.32, rowStep * 0.5);
+
+  const cosR = Math.cos(ry);
+  const sinR = Math.sin(ry);
 
   for (let row = 0; row < rows; row++) {
     const y = topY + 1.0 + (row + 0.5) * rowStep;
@@ -183,34 +145,30 @@ function addWindows(windowItems, x, z, topY, w, d, h, highDensity) {
         if (!mask[c]) continue;
 
         const offset = -faceWidth / 2 + cell * (c + 0.5);
+        let lx, lz, sx, sz;
+
+        if (side < 2) {
+          const dir = side === 0 ? 1 : -1;
+          lx = offset;
+          lz = dir * (d / 2 + 0.04);
+          sx = winW;
+          sz = depth;
+        } else {
+          const dir = side === 2 ? 1 : -1;
+          lx = dir * (w / 2 + 0.04);
+          lz = offset;
+          sx = depth;
+          sz = winW;
+        }
+
+        const wx = x + lx * cosR + lz * sinR;
+        const wz = z - lx * sinR + lz * cosR;
 
         const color = new THREE.Color(
           WINDOW_COLORS[(Math.random() * WINDOW_COLORS.length) | 0]
         );
 
-        if (side < 2) {
-          const dir = side === 0 ? 1 : -1;
-          windowItems.push({
-            x: x + offset,
-            y,
-            z: z + dir * (d / 2 + 0.04),
-            sx: winW,
-            sy,
-            sz: depth,
-            color
-          });
-        } else {
-          const dir = side === 2 ? 1 : -1;
-          windowItems.push({
-            x: x + dir * (w / 2 + 0.04),
-            y,
-            z: z + offset,
-            sx: depth,
-            sy,
-            sz: winW,
-            color
-          });
-        }
+        windowItems.push({ x: wx, y, z: wz, sx, sy, sz, ry, color });
       }
     }
   }
@@ -222,160 +180,210 @@ export function createBuildings(worldData, topY) {
 
   const roadSamples = sampleRoads(worldData);
   const parks = worldData.parks || [];
-  const maxIslandRadius = worldData.island.radiusX - 13;
+  const maxIslandRadius = worldData.island.radiusX - 14;
+  const islandRadius = worldData.island.radiusX;
 
   const placed = [];
   const buildingItems = [];
   const windowItems = [];
 
   const downtown = worldData.districts.find((d) => d.id === 'downtown');
+  const dcx = downtown ? downtown.centre.x : 0;
+  const dcz = downtown ? downtown.centre.z : 0;
 
-  if (downtown) {
-    const h = worldData.buildings.maxHeight || 48;
-    const w = 8;
-    const d = 8;
-    const x = downtown.centre.x + 9;
-    const z = downtown.centre.z - 10;
+  // ---- spire landmark ----
+  {
+    const h = (worldData.buildings.maxHeight || 85) + 20;
+    const w = 14;
+    const d = 14;
+    const x = dcx + 6;
+    const z = dcz - 12;
 
-    buildingItems.push({
-      x,
-      z,
-      w,
-      h,
-      d,
-      color: new THREE.Color('#141b2d')
-    });
+    buildingItems.push({ x, z, w, h, d, ry: 0, color: new THREE.Color('#141b2d'), kind: 'tower' });
     placed.push({ x, z, r: Math.max(w, d) * 0.6 });
-    addWindows(windowItems, x, z, topY, w, d, h, true);
+    addWindows(windowItems, x, z, topY, w, d, h, true, 0);
 
-    const spireMat = new THREE.MeshStandardMaterial({
-      color: '#0f172a',
-      roughness: 0.6,
-      metalness: 0.4
-    });
-
-    const spire = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.35, 11, 6),
-      spireMat
-    );
-    spire.position.set(x, topY + h + 5.5, z);
+    const spireMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.6, metalness: 0.4 });
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.75, 22, 6), spireMat);
+    spire.position.set(x, topY + h + 11, z);
     group.add(spire);
 
     const beacon = new THREE.Mesh(
-      new THREE.SphereGeometry(0.45, 8, 8),
+      new THREE.SphereGeometry(0.85, 8, 8),
       new THREE.MeshBasicMaterial({ color: '#ff3344' })
     );
-    beacon.position.set(x, topY + h + 11.2, z);
+    beacon.position.set(x, topY + h + 22.5, z);
     group.add(beacon);
   }
 
-  worldData.districts.forEach((district) => {
-    const divisor = BUILDING_DENSITY_DIVISOR[district.density] || 180;
-    const count = Math.max(
-      4,
-      Math.round((district.radius * district.radius) / divisor)
-    );
+  // ---- clustered towers (50 incl. spire) ----
+  const towerClusters = [
+    { cx: dcx, cz: dcz, radius: 175, count: 33, hMin: 30, hMax: 85 },
+    { cx: -150, cz: -210, radius: 95, count: 16, hMin: 24, hMax: 60 }
+  ];
 
-    let placedCount = 0;
-
-    for (let attempt = 0; attempt < count * 24 && placedCount < count; attempt++) {
+  for (const cluster of towerClusters) {
+    let placedHere = 0;
+    for (let attempt = 0; attempt < cluster.count * 60 && placedHere < cluster.count; attempt++) {
       const angle = Math.random() * Math.PI * 2;
-      const distance = Math.sqrt(Math.random()) * district.radius * 0.82;
-      const x = district.centre.x + Math.cos(angle) * distance;
-      const z = district.centre.z + Math.sin(angle) * distance;
+      const dist = Math.sqrt(Math.random()) * cluster.radius;
+      const x = cluster.cx + Math.cos(angle) * dist;
+      const z = cluster.cz + Math.sin(angle) * dist;
 
       if (Math.hypot(x, z) > maxIslandRadius) continue;
       if (isInsidePark(x, z, parks)) continue;
+      if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 16)) continue;
 
-      const { w, d, h } = getDimensions(district, worldData);
+      const w = 14 + Math.random() * 8;
+      const d = 14 + Math.random() * 8;
+      const h = cluster.hMin + Math.random() * (cluster.hMax - cluster.hMin);
+      const footprint = Math.max(w, d) / 2 + 2;
+
+      if (isOnRoad(x, z, footprint, roadSamples)) continue;
+
+      placed.push({ x, z, r: footprint });
+      buildingItems.push({
+        x, z, w, h, d, ry: 0,
+        color: new THREE.Color().setHSL(0.62 + Math.random() * 0.04, 0.24, 0.09 + Math.random() * 0.06),
+        kind: 'tower'
+      });
+      addWindows(windowItems, x, z, topY, w, d, h, true, 0);
+      placedHere++;
+    }
+  }
+
+  // ---- dock / harbour / industrial sheds (40) ----
+  const shedClusters = [
+    { cx: -520, cz: 80, radius: 140, count: 18, hMin: 5, hMax: 10 },
+    { cx: 860, cz: 560, radius: 85, count: 12, hMin: 4, hMax: 9 },
+    { cx: 760, cz: 260, radius: 120, count: 10, hMin: 5, hMax: 11 }
+  ];
+
+  for (const cluster of shedClusters) {
+    let placedHere = 0;
+    for (let attempt = 0; attempt < cluster.count * 60 && placedHere < cluster.count; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.sqrt(Math.random()) * cluster.radius;
+      const x = cluster.cx + Math.cos(angle) * dist;
+      const z = cluster.cz + Math.sin(angle) * dist;
+
+      if (Math.hypot(x, z) > maxIslandRadius) continue;
+      if (isInsidePark(x, z, parks)) continue;
+      if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 6)) continue;
+
+      const w = 10 + Math.random() * 8;
+      const d = 8 + Math.random() * 6;
+      const h = cluster.hMin + Math.random() * (cluster.hMax - cluster.hMin);
       const footprint = Math.max(w, d) / 2 + 1.4;
 
       if (isOnRoad(x, z, footprint, roadSamples)) continue;
 
-      if (
-        placed.some(
-          (p) => Math.hypot(x - p.x, z - p.z) < p.r + footprint
-        )
-      ) {
-        continue;
-      }
-
       placed.push({ x, z, r: footprint });
-      placedCount++;
-
-      const color = new THREE.Color().setHSL(
-        0.62 + Math.random() * 0.04,
-        0.24,
-        0.09 + Math.random() * 0.06
-      );
-
-      buildingItems.push({ x, z, w, h, d, color });
-      const highDensity = district.type === 'commercial' || h >= 18;
-      addWindows(windowItems, x, z, topY, w, d, h, highDensity);
+      buildingItems.push({
+        x, z, w, h, d, ry: 0,
+        color: new THREE.Color().setHSL(0.06 + Math.random() * 0.03, 0.2, 0.12 + Math.random() * 0.05),
+        kind: 'shed'
+      });
+      addWindows(windowItems, x, z, topY, w, d, h, false, 0);
+      placedHere++;
     }
-  });
+  }
 
-  // ---- street-front low-rise pass ----
-  const streetTypes = new Set(['street', 'local', 'industrial', 'back']);
-  const MAX_STREET_FRONTS = 240;
-  const MAX_PER_ROAD = 10;
-  const STREET_STEP = 17;
-  const dcx = downtown ? downtown.centre.x : 0;
-  const dcz = downtown ? downtown.centre.z : 0;
-  let streetPlaced = 0;
+  // ---- 60 beach villas ----
+  const VILLA_COUNT = 60;
+  for (let i = 0; i < VILLA_COUNT; i++) {
+    const a = (i / VILLA_COUNT) * Math.PI * 2;
+    const r = islandRadius * (0.93 + (i % 3) * 0.015);
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+
+    const w = 12 + Math.random() * 4;
+    const d = 8 + Math.random() * 2;
+    const h = 5 + Math.random() * 3;
+    const footprint = Math.max(w, d) / 2 + 1.2;
+
+    if (isInsidePark(x, z, parks)) continue;
+    if (isOnRoad(x, z, footprint, roadSamples)) continue;
+    if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + footprint)) continue;
+
+    const ry = Math.atan2(x, z);
+    placed.push({ x, z, r: footprint });
+    buildingItems.push({
+      x, z, w, h, d, ry,
+      color: new THREE.Color().setHSL(0.58 + Math.random() * 0.05, 0.2, 0.13 + Math.random() * 0.05),
+      kind: 'villa'
+    });
+    addWindows(windowItems, x, z, topY, w, d, h, false, ry);
+  }
+
+  // ---- terraced homes (≤180) ----
+  const streetTypes = new Set(['street', 'local']);
+  const MAX_HOMES = 180;
+  let homesPlaced = 0;
 
   for (const road of worldData.roads) {
-    if (streetPlaced >= MAX_STREET_FRONTS) break;
+    if (homesPlaced >= MAX_HOMES) break;
     if (!streetTypes.has(road.type)) continue;
 
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
     const len = curve.getLength();
-    if (len < 24) continue;
+    if (len < 80) continue;
 
-    let placedOnRoad = 0;
+    let sideSign = 1;
 
-    for (
-      let d = 8;
-      d < len - 6 && placedOnRoad < MAX_PER_ROAD && streetPlaced < MAX_STREET_FRONTS;
-      d += STREET_STEP
-    ) {
-      const t = d / len;
-      const p = curve.getPointAt(t);
-      const tan = curve.getTangentAt(t);
-      const nx = -tan.z;
-      const nz = tan.x;
+    for (let d = 34; d < len - 50 && homesPlaced < MAX_HOMES; d += 78) {
+      sideSign = -sideSign;
+      const units = 4 + ((Math.random() * 4) | 0);
+      const unitW = 7 + Math.random() * 1.5;
+      const unitD = 6 + Math.random() * 1.2;
+      const hBase = 4 + Math.random() * 4;
+      const sidewalk = road.width / 2 + 2.6 + unitD / 2;
 
-      for (const side of [1, -1]) {
-        if (placedOnRoad >= MAX_PER_ROAD || streetPlaced >= MAX_STREET_FRONTS) break;
+      const row = [];
+      let ok = true;
 
-        const w = 4 + Math.random() * 3;
-        const dpt = 4 + Math.random() * 3;
-        const h = 3.5 + Math.random() * 6;
-        const footprint = Math.max(w, dpt) / 2 + 1.4;
+      for (let u = 0; u < units; u++) {
+        const along = d + (u + 0.5) * unitW;
+        if (along > len - 12) { ok = false; break; }
 
-        const offset = road.width / 2 + footprint + 1.2;
-        const x = p.x + nx * side * offset;
-        const z = p.z + nz * side * offset;
+        const t = along / len;
+        const p = curve.getPointAt(t);
+        const tan = curve.getTangentAt(t);
+        const nx = -tan.z;
+        const nz = tan.x;
+        const x = p.x + nx * sideSign * sidewalk;
+        const z = p.z + nz * sideSign * sidewalk;
+        const footprint = Math.max(unitW, unitD) / 2 + 1.2;
 
-        if (Math.hypot(x, z) > maxIslandRadius) continue;
-        if (Math.hypot(x - dcx, z - dcz) < 120) continue;
-        if (isInsidePark(x, z, parks)) continue;
-        if (isOnRoad(x, z, footprint, roadSamples)) continue;
-        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint)) continue;
+        if (Math.hypot(x, z) > maxIslandRadius) { ok = false; break; }
+        if (Math.hypot(x - dcx, z - dcz) < 260) { ok = false; break; }
+        if (isInsidePark(x, z, parks)) { ok = false; break; }
+        if (isOnRoad(x, z, footprint, roadSamples)) { ok = false; break; }
+        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint)) { ok = false; break; }
 
-        placed.push({ x, z, r: footprint });
-        placedOnRoad++;
-        streetPlaced++;
+        const ry = Math.atan2(-tan.z, tan.x);
+        const h = hBase + Math.random() * 3;
 
+        row.push({ x, z, w: unitW, d: unitD, h, ry, footprint });
+      }
+
+      if (!ok) continue;
+
+      for (const unit of row) {
+        placed.push({ x: unit.x, z: unit.z, r: unit.footprint });
         const color = new THREE.Color().setHSL(
           0.6 + Math.random() * 0.06,
           0.22,
           0.1 + Math.random() * 0.05
         );
-
-        buildingItems.push({ x, z, w, h, d: dpt, color });
-        addWindows(windowItems, x, z, topY, w, dpt, h, false);
+        buildingItems.push({
+          x: unit.x, z: unit.z, w: unit.w, h: unit.h, d: unit.d,
+          ry: unit.ry, color, kind: 'home'
+        });
+        addWindows(windowItems, unit.x, unit.z, topY, unit.w, unit.d, unit.h, false, unit.ry);
+        homesPlaced++;
+        if (homesPlaced >= MAX_HOMES) break;
       }
     }
   }
@@ -384,16 +392,10 @@ export function createBuildings(worldData, topY) {
 
   const buildingGeometry = new THREE.BoxGeometry(1, 1, 1);
   const buildingMaterial = new THREE.MeshStandardMaterial({
-    color: '#ffffff',
-    roughness: 0.85,
-    metalness: 0.1
+    color: '#ffffff', roughness: 0.85, metalness: 0.1
   });
 
-  const buildingsMesh = new THREE.InstancedMesh(
-    buildingGeometry,
-    buildingMaterial,
-    buildingItems.length
-  );
+  const buildingsMesh = new THREE.InstancedMesh(buildingGeometry, buildingMaterial, buildingItems.length);
   buildingsMesh.name = 'City_Blocks';
   buildingsMesh.castShadow = true;
   buildingsMesh.receiveShadow = true;
@@ -401,7 +403,7 @@ export function createBuildings(worldData, topY) {
   buildingItems.forEach((b, i) => {
     dummy.position.set(b.x, topY + b.h / 2, b.z);
     dummy.scale.set(b.w, b.h, b.d);
-    dummy.rotation.set(0, 0, 0);
+    dummy.rotation.set(0, b.ry || 0, 0);
     dummy.updateMatrix();
     buildingsMesh.setMatrixAt(i, dummy.matrix);
     buildingsMesh.setColorAt(i, b.color);
@@ -413,18 +415,13 @@ export function createBuildings(worldData, topY) {
 
   const windowGeometry = new THREE.BoxGeometry(1, 1, 1);
   const windowMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-
-  const windowsMesh = new THREE.InstancedMesh(
-    windowGeometry,
-    windowMaterial,
-    windowItems.length
-  );
+  const windowsMesh = new THREE.InstancedMesh(windowGeometry, windowMaterial, windowItems.length);
   windowsMesh.name = 'City_Windows';
 
   windowItems.forEach((w, i) => {
     dummy.position.set(w.x, w.y, w.z);
     dummy.scale.set(w.sx, w.sy, w.sz);
-    dummy.rotation.set(0, 0, 0);
+    dummy.rotation.set(0, w.ry || 0, 0);
     dummy.updateMatrix();
     windowsMesh.setMatrixAt(i, dummy.matrix);
     windowsMesh.setColorAt(i, w.color);
@@ -435,6 +432,5 @@ export function createBuildings(worldData, topY) {
   group.add(windowsMesh);
 
   group.userData.buildings = buildingItems;
-
   return group;
 }
