@@ -183,14 +183,14 @@ export function createCruiseShips(worldData) {
   pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointPositions, 3));
   pointGeo.setAttribute('color', new THREE.Float32BufferAttribute(pointColors, 3));
   const pointMat = new THREE.PointsMaterial({
-    size: 10,
+    size: 7,
     map: glowTex,
     vertexColors: true,
     transparent: true,
     opacity: 0.85,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    sizeAttenuation: true,
+    sizeAttenuation: false,
     fog: false
   });
   const deckLights = new THREE.Points(pointGeo, pointMat);
