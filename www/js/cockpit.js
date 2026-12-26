@@ -26,7 +26,7 @@ export const COCKPIT = {
   flight: {
     startAlt: 60,
     startZ: 1095,
-    maxAlt: 320,
+    maxAlt: 450,
     maxClimb: 24,
     maxSpeed: 75,
     maxReverse: 22,
@@ -236,6 +236,32 @@ export const COCKPIT = {
     podium: { floorH: 2.9, colSpacing: 5.5, winW: 3.0, winH: 2.4, litChance: 0.5, baseOffset: 0.4 },
     punchedTower: { floorH: 3.3, colSpacing: 4.2, winW: 1.8, winH: 2.1, litChance: 0.28, baseOffset: 4.0 },
 
+    apartmentCount: 80,
+    apartmentPitch: 88,
+    apartmentSetback: 6,
+    apartmentClearance: 5.5,
+    apartmentDowntownExclusion: 420,
+    apartmentRoadIds: [
+      'east_avenue',
+      'north_arterial',
+      'northeast_arterial',
+      'south_arterial',
+      'west_link'
+    ],
+    apartmentMinW: 22,
+    apartmentWRange: 12,
+    apartmentMinD: 14,
+    apartmentDRange: 6,
+    apartmentMinH: 16,
+    apartmentHRange: 10,
+    apartmentBand: {
+      floorH: 3.1,
+      bandH: 1.25,
+      litChance: 0.42,
+      baseOffset: 1.6,
+      podiumH: 4.2
+    },
+
     hotelCount: 18,
     hotelPitch: 120,
     hotelSetback: 8,
@@ -251,7 +277,7 @@ export const COCKPIT = {
     hotelLobby: { floorH: 3.6, colSpacing: 6.0, winW: 3.4, winH: 2.6, litChance: 0.7, baseOffset: 0.5 },
     hotelLobbyH: 4.6,
 
-    maxHomes: 180,
+    maxHomes: 110,
     streetTypes: ['street', 'local'],
     homeMinLen: 115,
     homeStartD: 50,
@@ -276,6 +302,20 @@ export const COCKPIT = {
     homeDowntownExclusion: 375,
     homeRoofColor: '#20242f',
     homeGardenColor: '#1a4e35',
+
+    houseCount: 40,
+    houseDistrictId: 'residential_north',
+    houseMinW: 10,
+    houseWRange: 4,
+    houseMinD: 8,
+    houseDRange: 2,
+    houseMinH: 4,
+    houseHRange: 1.2,
+    houseRoofMin: 2.2,
+    houseRoofRange: 0.8,
+    houseGardenPad: 3.5,
+    houseClearance: 3.5,
+    houseWindow: { floorH: 3.2, colSpacing: 4.0, winW: 1.6, winH: 1.4, litChance: 0.4, baseOffset: 0.9 },
 
     villaCount: 60,
     villaMinW: 18,
@@ -307,7 +347,26 @@ export const COCKPIT = {
     shedDRange: 8,
     shedMinH: 6,
     shedHRange: 6,
-    shedWindow: { floorH: 4.5, colSpacing: 6.0, winW: 2.6, winH: 1.8, litChance: 0.25, baseOffset: 1.6 }
+    shedWindow: { floorH: 4.5, colSpacing: 6.0, winW: 2.6, winH: 1.8, litChance: 0.25, baseOffset: 1.6 },
+
+    civicLandmarks: [
+      { id: 'police_precinct', x: 150, z: 150, ry: 0 },
+      { id: 'city_hall', x: -140, z: -325, ry: 0 },
+      { id: 'hospital', x: 520, z: -250, ry: 0 },
+      { id: 'church', x: -320, z: 300, ry: 0 },
+      { id: 'school_north', x: -260, z: -760, ry: 0 },
+      { id: 'school_south', x: -300, z: 800, ry: 0 },
+      { id: 'fire_station', x: -680, z: 300, ry: 0 },
+      { id: 'museum', x: 230, z: 250, ry: 0 },
+      { id: 'ferry_terminal', x: 1120, z: 415, ry: 0 },
+      { id: 'lighthouse', x: 1420, z: 871, ry: 0 }
+    ],
+
+    helipads: [
+      { x: 565, z: -215 },
+      { x: 1120, z: 360 },
+      { x: 200, z: 190 }
+    ]
   },
 
   palms: {
