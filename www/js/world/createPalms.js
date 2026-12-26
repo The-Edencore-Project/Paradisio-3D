@@ -1,120 +1,101 @@
 import * as THREE from 'three';
 
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const TRUNK_HEIGHT = 7.0;
+const TRUNK_HEIGHT = 10;
 const FRONDS_PER_PALM = 7;
 
-export function createPalms(worldData, topY, buildings = []) {
+export function createPalms(worldData, topY) {
   const group = new THREE.Group();
   group.name = 'Paradisio_Palms';
 
-  const rand = mulberry32(90210);
   const islandRadius = worldData.island.radiusX;
-
   const palms = [];
 
-  function tryAdd(x, z) {
-    if (palms.length >= 560) return;
-    if (Math.hypot(x, z) > islandRadius - 8) return;
-
-    for (const b of buildings) {
-      if (Math.abs(x - b.x) < b.w / 2 + 1.3 && Math.abs(z - b.z) < b.d / 2 + 1.3) return;
-    }
-    for (const p of palms) {
-      const dx = p.x - x;
-      const dz = p.z - z;
-      if (dx * dx + dz * dz < 4.5 * 4.5) return;
-    }
-
-    palms.push({
-      x,
-      z,
-      scale: 0.82 + rand() * 0.45,
-      yaw: rand() * Math.PI * 2
-    });
+  function addPalm(x, z, yaw, scale) {
+    if (palms.length >= 900) return;
+    if (Math.hypot(x, z) > islandRadius - 10) return;
+    palms.push({ x, z, yaw, scale });
   }
 
-  const palmRoadTypes = new Set(['coastal', 'arterial', 'main', 'street', 'local']);
-  const bothSides = new Set(['coastal', 'arterial']);
+  const bothSides = new Set(['coastal', 'arterial', 'main']);
+  const palmTypes = new Set(['coastal', 'arterial', 'main', 'street']);
+  const spacingFor = { coastal: 54, arterial: 54, main: 64, street: 76 };
 
   (worldData.roads || []).forEach((road) => {
-    if (!palmRoadTypes.has(road.type)) return;
+    if (!palmTypes.has(road.type)) return;
 
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
     const len = curve.getLength();
-    if (len < 30) return;
+    if (len < 60) return;
 
-    const spacing = bothSides.has(road.type) ? 34 : 28;
-    const offset = road.width / 2 + 2.4;
+    const spacing = spacingFor[road.type] || 64;
+    const offset = road.width / 2 + 1.4;
+    const both = bothSides.has(road.type);
     let idx = 0;
 
-    for (let d = 12; d < len - 10; d += spacing) {
+    for (let d = spacing * 0.5; d < len; d += spacing) {
       const t = d / len;
       const p = curve.getPointAt(t);
       const tan = curve.getTangentAt(t);
       const nx = -tan.z;
       const nz = tan.x;
-      const sides = bothSides.has(road.type) ? [1, -1] : [idx % 2 === 0 ? 1 : -1];
+      const sides = both ? [1, -1] : [idx % 2 === 0 ? 1 : -1];
 
       for (const side of sides) {
-        const x = p.x + nx * offset * side + (rand() - 0.5) * 1.4;
-        const z = p.z + nz * offset * side + (rand() - 0.5) * 1.4;
-        tryAdd(x, z);
+        const x = p.x + nx * offset * side;
+        const z = p.z + nz * offset * side;
+        const yaw = Math.atan2(tan.x, tan.z);
+        const scale = 0.95 + (idx % 3) * 0.07;
+        addPalm(x, z, yaw + (side > 0 ? 0 : Math.PI), scale);
       }
       idx++;
     }
   });
 
   (worldData.parks || []).forEach((park) => {
-    const count = Math.max(6, Math.round(park.radius * 0.55));
-    for (let i = 0; i < count; i++) {
-      const a = rand() * Math.PI * 2;
-      const rr = Math.sqrt(rand()) * (park.radius * 0.85);
-      tryAdd(park.centre.x + Math.cos(a) * rr, park.centre.z + Math.sin(a) * rr);
-    }
+    const rings = [0.34, 0.72, 0.95];
+    rings.forEach((fr) => {
+      const r = park.radius * fr;
+      const circ = Math.PI * 2 * r;
+      const count = Math.max(6, Math.round(circ / 12));
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const x = park.centre.x + Math.cos(a) * r;
+        const z = park.centre.z + Math.sin(a) * r;
+        const yaw = a + Math.PI / 2;
+        addPalm(x, z, yaw, 0.95 + (i % 3) * 0.06);
+      }
+    });
   });
 
   if (palms.length === 0) return group;
 
   const dummy = new THREE.Object3D();
 
-  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.32, TRUNK_HEIGHT, 6);
+  const trunkGeo = new THREE.CylinderGeometry(0.22, 0.46, TRUNK_HEIGHT, 6);
   trunkGeo.translate(0, TRUNK_HEIGHT / 2, 0);
   const trunkMat = new THREE.MeshStandardMaterial({ color: '#3a2c1f', roughness: 1.0 });
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, palms.length);
   trunks.name = 'Palm_Trunks';
 
-  const frondGeo = new THREE.PlaneGeometry(0.95, 4.2, 1, 4);
-  frondGeo.translate(0, 2.1, 0);
+  const frondGeo = new THREE.PlaneGeometry(1.4, 6.0, 1, 4);
+  frondGeo.translate(0, 3.0, 0);
   {
     const pos = frondGeo.attributes.position;
-    const h = 4.2;
+    const h = 6.0;
     for (let i = 0; i < pos.count; i++) {
       const y = pos.getY(i);
       const t = y / h;
       const x = pos.getX(i);
-      pos.setX(i, x * (1 - t * 0.65));
-      pos.setY(i, y - t * t * 1.6);
-      pos.setZ(i, t * t * 2.8);
+      pos.setX(i, x * (1 - t * 0.6));
+      pos.setY(i, y - t * t * 2.2);
+      pos.setZ(i, t * t * 4.0);
     }
     frondGeo.computeVertexNormals();
   }
 
   const frondMat = new THREE.MeshStandardMaterial({
-    color: '#ffffff',
-    roughness: 0.95,
-    side: THREE.DoubleSide
+    color: '#ffffff', roughness: 0.95, side: THREE.DoubleSide
   });
   const fronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length * FRONDS_PER_PALM);
   fronds.name = 'Palm_Fronds';
@@ -128,19 +109,19 @@ export function createPalms(worldData, topY, buildings = []) {
     dummy.updateMatrix();
     trunks.setMatrixAt(i, dummy.matrix);
 
-    const crownY = topY + TRUNK_HEIGHT * p.scale - 0.15;
+    const crownY = topY + TRUNK_HEIGHT * p.scale - 0.2;
 
     for (let f = 0; f < FRONDS_PER_PALM; f++) {
-      const angle = p.yaw + (f / FRONDS_PER_PALM) * Math.PI * 2 + (rand() - 0.5) * 0.25;
-      const fs = p.scale * (0.85 + rand() * 0.3);
+      const angle = p.yaw + (f / FRONDS_PER_PALM) * Math.PI * 2;
+      const fs = p.scale;
       dummy.position.set(p.x, crownY, p.z);
-      dummy.rotation.set((rand() - 0.5) * 0.12, angle, (rand() - 0.5) * 0.12);
+      dummy.rotation.set(0, angle, 0);
       dummy.scale.set(fs, fs, fs);
       dummy.updateMatrix();
       const fi = i * FRONDS_PER_PALM + f;
       fronds.setMatrixAt(fi, dummy.matrix);
 
-      frondColor.setHSL(0.33 + rand() * 0.04, 0.38 + rand() * 0.12, 0.2 + rand() * 0.08);
+      frondColor.setHSL(0.33 + ((f % 3) * 0.01), 0.42, 0.22 + ((i % 4) * 0.015));
       fronds.setColorAt(fi, frondColor);
     }
   });
@@ -151,6 +132,5 @@ export function createPalms(worldData, topY, buildings = []) {
 
   group.add(trunks);
   group.add(fronds);
-
   return group;
 }
