@@ -65,7 +65,7 @@ export function createNeon(worldData, topY, buildings = []) {
   });
 
   const frameItems = [];
-  const EDGE = 0.08;
+  const EDGE = 0.16;
 
   buildings
     .filter((b) => b.h >= 16)
@@ -73,7 +73,7 @@ export function createNeon(worldData, topY, buildings = []) {
       const color = new THREE.Color(NEON_COLORS[(rand() * NEON_COLORS.length) | 0]);
       const hw = b.w / 2;
       const hd = b.d / 2;
-      const topBarY = topY + b.h + 0.05;
+      const topBarY = topY + b.h + 0.08;
 
       [[hw, hd], [hw, -hd], [-hw, hd], [-hw, -hd]].forEach(([ox, oz]) => {
         frameItems.push({
@@ -81,29 +81,17 @@ export function createNeon(worldData, topY, buildings = []) {
           y: topY + b.h / 2,
           z: b.z + oz,
           sx: EDGE,
-          sy: b.h + 0.1,
+          sy: b.h + 0.2,
           sz: EDGE,
           ry: 0,
           color
         });
       });
 
-      frameItems.push({
-        x: b.x, y: topBarY, z: b.z + hd,
-        sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color
-      });
-      frameItems.push({
-        x: b.x, y: topBarY, z: b.z - hd,
-        sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color
-      });
-      frameItems.push({
-        x: b.x + hw, y: topBarY, z: b.z,
-        sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color
-      });
-      frameItems.push({
-        x: b.x - hw, y: topBarY, z: b.z,
-        sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color
-      });
+      frameItems.push({ x: b.x, y: topBarY, z: b.z + hd, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color });
+      frameItems.push({ x: b.x, y: topBarY, z: b.z - hd, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color });
+      frameItems.push({ x: b.x + hw, y: topBarY, z: b.z, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color });
+      frameItems.push({ x: b.x - hw, y: topBarY, z: b.z, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color });
     });
 
   const frameMesh = makeInstancedBoxes(unitBox, frameItems, edgeMat);
@@ -128,31 +116,26 @@ export function createNeon(worldData, topY, buildings = []) {
 
     const color = new THREE.Color(NEON_COLORS[(rand() * NEON_COLORS.length) | 0]);
     const side = (rand() * 4) | 0;
-    const width = Math.min(b.w * 0.55, 2.6);
-    const y = topY + 2.2 + rand() * Math.max(0.5, Math.min(3.2, b.h - 3.2));
+    const width = Math.min(b.w * 0.55, 3.6);
+    const y = topY + 3.0 + rand() * Math.max(0.8, Math.min(4.5, b.h - 4.0));
+    const ry = b.ry || 0;
 
     if (side < 2) {
       const dir = side === 0 ? 1 : -1;
       signItems.push({
-        x: b.x + (rand() - 0.5) * b.w * 0.4,
-        y,
-        z: b.z + dir * (b.d / 2 + 0.12),
-        sx: width,
-        sy: 0.5,
-        sz: 0.14,
-        ry: 0,
+        x: b.x, y,
+        z: b.z + dir * (b.d / 2 + 0.18),
+        sx: width, sy: 0.7, sz: 0.2,
+        ry,
         color
       });
     } else {
       const dir = side === 2 ? 1 : -1;
       signItems.push({
-        x: b.x + dir * (b.w / 2 + 0.12),
-        y,
-        z: b.z + (rand() - 0.5) * b.d * 0.4,
-        sx: width,
-        sy: 0.5,
-        sz: 0.14,
-        ry: Math.PI / 2,
+        x: b.x + dir * (b.w / 2 + 0.18), y,
+        z: b.z,
+        sx: 0.2, sy: 0.7, sz: width,
+        ry,
         color
       });
     }
@@ -168,18 +151,20 @@ export function createNeon(worldData, topY, buildings = []) {
   const rX = worldData.island.radiusX;
 
   function buildSparkle(phase) {
-    const count = 450;
+    const count = 500;
     const positions = new Float32Array(count * 3);
 
     let placed = 0;
-    while (placed < count) {
+    let guard = 0;
+    while (placed < count && guard < count * 8) {
+      guard++;
       const angle = rand() * Math.PI * 2;
       const radius = rX * 1.03 + rand() * (rX * 0.52);
 
-      if (angle >= 0 && angle <= 1 && radius < rX + 120) continue;
+      if (angle < 1.0 && radius < rX + 180) continue;
 
       positions[placed * 3] = Math.cos(angle) * radius;
-      positions[placed * 3 + 1] = 0.12 + rand() * 0.1;
+      positions[placed * 3 + 1] = 0.12 + rand() * 0.12;
       positions[placed * 3 + 2] = Math.sin(angle) * radius;
       placed++;
     }
