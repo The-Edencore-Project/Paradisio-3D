@@ -1,22 +1,24 @@
 import * as THREE from 'three';
+import { COCKPIT } from '../cockpit.js';
 
 export function createParks(worldData, topY) {
+  const P = COCKPIT.parks;
   const group = new THREE.Group();
   group.name = 'Paradisio_Parks';
 
   const grassMaterial = new THREE.MeshStandardMaterial({
-    color: '#1f6f4a',
+    color: P.grassColor,
     roughness: 1
   });
 
   const pathMaterial = new THREE.MeshStandardMaterial({
-    color: '#d8c7a1',
+    color: P.pathColor,
     roughness: 1
   });
 
   worldData.parks.forEach((park) => {
     const grass = new THREE.Mesh(
-      new THREE.CircleGeometry(park.radius, 32),
+      new THREE.CircleGeometry(park.radius, P.segments),
       grassMaterial
     );
 
@@ -24,7 +26,7 @@ export function createParks(worldData, topY) {
     grass.rotation.x = -Math.PI / 2;
     grass.position.set(
       park.centre.x,
-      topY + 0.25,
+      topY + P.grassYOffset,
       park.centre.z
     );
     grass.receiveShadow = true;
@@ -32,9 +34,9 @@ export function createParks(worldData, topY) {
 
     const path = new THREE.Mesh(
       new THREE.RingGeometry(
-        park.radius * 0.45,
-        park.radius * 0.55,
-        32
+        park.radius * P.pathInnerFactor,
+        park.radius * P.pathOuterFactor,
+        P.segments
       ),
       pathMaterial
     );
@@ -42,7 +44,7 @@ export function createParks(worldData, topY) {
     path.rotation.x = -Math.PI / 2;
     path.position.set(
       park.centre.x,
-      topY + 0.35,
+      topY + P.pathYOffset,
       park.centre.z
     );
     group.add(path);
