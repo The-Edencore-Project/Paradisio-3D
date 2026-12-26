@@ -5,6 +5,10 @@ import { createBuildings } from './world/createBuildings.js';
 import { createAtmosphere } from './world/createAtmosphere.js';
 import { createWater } from './world/createWater.js';
 import { createParks } from './world/createParks.js';
+import { createHarbour } from './world/createHarbour.js';
+import { createNeon } from './world/createNeon.js';
+import { createControls } from './flight/controls.js';
+import { createHelicopter } from './flight/helicopter.js';
 
 const canvas = document.getElementById('world');
 const response = await fetch('./data/world.json');
@@ -28,7 +32,7 @@ const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
   window.innerWidth / window.innerHeight,
   0.1,
-  1000
+  900
 );
 
 const atmosphere = createAtmosphere(worldData);
@@ -52,54 +56,66 @@ scene.add(roads);
 const buildings = createBuildings(worldData, topY);
 scene.add(buildings);
 
-const target = new THREE.Vector3(
-  worldData.camera.target.x,
-  worldData.camera.target.y,
-  worldData.camera.target.z
-);
+const harbour = createHarbour(worldData, topY);
+scene.add(harbour);
 
-const startDir = new THREE.Vector3(
-  worldData.camera.start.x - target.x,
-  worldData.camera.start.y - target.y,
-  worldData.camera.start.z - target.z
-).normalize();
+const neon = createNeon(worldData, topY, buildings.userData.buildings);
+scene.add(neon.group);
 
-function frameIsland() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  const aspect = width / height;
+const controls = createControls();
+const heli = createHelicopter(worldData);
+scene.add(heli.group);
 
-  renderer.setSize(width, height);
+const lookTarget = new THREE.Vector3();
 
-  const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+function placeChaseCamera(dt, snap) {
+  const yaw = heli.group.rotation.y;
+  const hx = heli.group.position.x;
+  const hy = heli.group.position.y;
+  const hz = heli.group.position.z;
 
-  const fitRadius = worldData.island.radiusX * 0.92;
-  const distance = Math.max(
-    fitRadius / Math.sin(vFov / 2),
-    fitRadius / Math.sin(hFov / 2)
-  );
+  const desiredX = hx + Math.sin(yaw) * 17;
+  const desiredY = hy + 6.5;
+  const desiredZ = hz + Math.cos(yaw) * 17;
 
-  camera.aspect = aspect;
-  camera.far = Math.max(1000, distance * 3);
-  camera.position.copy(target).addScaledVector(startDir, distance);
-  camera.lookAt(target);
-  camera.updateProjectionMatrix();
+  if (snap) {
+    camera.position.set(desiredX, desiredY, desiredZ);
+  } else {
+    const k = 1 - Math.exp(-3.5 * dt);
+    camera.position.x += (desiredX - camera.position.x) * k;
+    camera.position.y += (desiredY - camera.position.y) * k;
+    camera.position.z += (desiredZ - camera.position.z) * k;
+  }
 
-  scene.fog.near = distance * 0.9;
-  scene.fog.far = distance * 2.4;
+  const fwdX = -Math.sin(yaw);
+  const fwdZ = -Math.cos(yaw);
+
+  lookTarget.set(hx + fwdX * 8, hy + 1.4, hz + fwdZ * 8);
+  camera.lookAt(lookTarget);
 }
 
-frameIsland();
+placeChaseCamera(0, true);
 
 const clock = new THREE.Clock();
+let elapsed = 0;
 
 function animate() {
   requestAnimationFrame(animate);
-  clock.getDelta();
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+
+  heli.update(dt, controls.state, elapsed);
+  neon.update(elapsed);
+  placeChaseCamera(dt, false);
+
   renderer.render(scene, camera);
 }
 
 animate();
 
-window.addEventListener('resize', frameIsland);
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
