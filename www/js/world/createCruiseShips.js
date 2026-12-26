@@ -170,7 +170,7 @@ export function createCruiseShips(worldData) {
   const pointPositions = [];
   const pointColors = [];
   ships.forEach((s) => {
-    for (let k = 0; k < 18; k++) {
+    for (let k = 0; k < 14; k++) {
       const lx = (rand() - 0.5) * s.width * 0.9;
       const lz = (rand() - 0.5) * s.len * 0.85;
       const y = 7.8 + rand() * 10;
@@ -183,7 +183,7 @@ export function createCruiseShips(worldData) {
   pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointPositions, 3));
   pointGeo.setAttribute('color', new THREE.Float32BufferAttribute(pointColors, 3));
   const pointMat = new THREE.PointsMaterial({
-    size: 8,
+    size: 5,
     map: glowTex,
     vertexColors: true,
     transparent: true,
@@ -237,7 +237,7 @@ export function createCruiseShips(worldData) {
       const centerZ = startZ + nz * (streakLen * 0.5 + 6);
       const width = 2.4 + rand() * 2.4;
 
-      dummy.position.set(centerX, 0.08, centerZ);
+      dummy.position.set(centerX, 0.30, centerZ);
       dummy.rotation.set(0, yawStreak, 0);
       dummy.scale.set(width, 1, streakLen);
       dummy.updateMatrix();
