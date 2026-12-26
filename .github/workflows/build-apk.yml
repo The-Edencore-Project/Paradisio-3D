@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
 
       - name: Install dependencies
         run: npm install
@@ -47,7 +48,18 @@ jobs:
 
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          set -e
+          attempt=1
+          while [ $attempt -le 3 ]; do
+            if ./gradlew assembleDebug; then
+              exit 0
+            fi
+            echo "Gradle attempt $attempt failed (likely Maven 429), retrying in 20s..."
+            attempt=$((attempt + 1))
+            sleep 20
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
