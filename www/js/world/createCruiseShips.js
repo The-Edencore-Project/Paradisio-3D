@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 const SHIP_COUNT = 10;
-const MIN_RADIUS = 260;
-const MAX_RADIUS = 360;
+const MIN_RADIUS = 570;
+const MAX_RADIUS = 780;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -24,6 +24,21 @@ function makeGlowTexture() {
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   g.addColorStop(0, 'rgba(255,255,255,1)');
   g.addColorStop(0.35, 'rgba(255,235,200,0.7)');
+  g.addColorStop(1, 'rgba(255,235,200,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function makeStreakTexture() {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,255,255,0.85)');
+  g.addColorStop(0.45, 'rgba(255,235,200,0.35)');
   g.addColorStop(1, 'rgba(255,235,200,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
@@ -55,8 +70,8 @@ export function createCruiseShips(worldData) {
       x: Math.cos(angle) * radius,
       z: Math.sin(angle) * radius,
       yaw: rand() * Math.PI * 2,
-      len: 50 + rand() * 20,
-      width: 8 + rand() * 2
+      len: 62 + rand() * 24,
+      width: 10 + rand() * 3
     });
   }
 
@@ -125,7 +140,7 @@ export function createCruiseShips(worldData) {
         const wp = localToWorld(s.x, s.z, s.yaw, lx, r.zOff);
         stripItems.push({
           x: wp.x, y: r.y, z: wp.z, yaw: s.yaw,
-          sx: 0.25, sy: 0.4, sz: s.len * r.lf,
+          sx: 0.25, sy: 0.6, sz: s.len * r.lf,
           color: tone
         });
       }
@@ -145,59 +160,4 @@ export function createCruiseShips(worldData) {
   if (strips.instanceColor) strips.instanceColor.needsUpdate = true;
   group.add(strips);
 
-  const glowTex = makeGlowTexture();
-  const pointPositions = [];
-  const pointColors = [];
-  ships.forEach((s) => {
-    for (let k = 0; k < 14; k++) {
-      const lx = (rand() - 0.5) * s.width * 0.9;
-      const lz = (rand() - 0.5) * s.len * 0.85;
-      const y = 5.2 + rand() * 7.0;
-      const wp = localToWorld(s.x, s.z, s.yaw, lx, lz);
-      pointPositions.push(wp.x, y, wp.z);
-      pointColors.push(1, 0.9, 0.68);
-    }
-  });
-  const pointGeo = new THREE.BufferGeometry();
-  pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointPositions, 3));
-  pointGeo.setAttribute('color', new THREE.Float32BufferAttribute(pointColors, 3));
-  const pointMat = new THREE.PointsMaterial({
-    size: 7,
-    map: glowTex,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.85,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    sizeAttenuation: true,
-    fog: false
-  });
-  const deckLights = new THREE.Points(pointGeo, pointMat);
-  deckLights.name = 'Cruise_Deck_Lights';
-  deckLights.frustumCulled = false;
-  group.add(deckLights);
-
-  const streakGeo = new THREE.PlaneGeometry(1, 1);
-  streakGeo.rotateX(-Math.PI / 2);
-  const streakMat = new THREE.MeshBasicMaterial({
-    color: '#ffd9a0',
-    transparent: true,
-    opacity: 0.12,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const streaks = new THREE.InstancedMesh(streakGeo, streakMat, ships.length);
-  streaks.name = 'Cruise_Water_Glow';
-  ships.forEach((s, i) => {
-    dummy.position.set(s.x, 0.07, s.z);
-    dummy.rotation.set(0, s.yaw, 0);
-    dummy.scale.set(s.width * 2.2, 1, s.len * 1.5);
-    dummy.updateMatrix();
-    streaks.setMatrixAt(i, dummy.matrix);
-  });
-  streaks.instanceMatrix.needsUpdate = true;
-  group.add(streaks);
-
-  return group;
-}
+  const glowTex =
