@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { COCKPIT } from '../cockpit.js';
 
-const WINDOW_COLORS = ['#ffd166', '#ffbe46', '#ffe9b0', '#ff9f43'];
+const B = COCKPIT.buildings;
 
 function sampleRoads(worldData) {
   return worldData.roads.map((road) => {
@@ -109,10 +110,12 @@ function buildColumnMask(cols, mode) {
 
 function addWindows(windowItems, x, z, topY, w, d, h, highDensity, ry = 0) {
   const rows = highDensity
-    ? Math.max(1, Math.floor((h - 1.2) / 2.8))
-    : Math.max(1, Math.floor(h / 3.2));
+    ? Math.max(1, Math.floor((h - 1.2) / B.highWindowRowHeight))
+    : Math.max(1, Math.floor(h / B.lowWindowRowHeight));
   const rowStep = (h - 1.2) / (rows + 0.4);
-  const sy = highDensity ? Math.min(0.4, rowStep * 0.45) : Math.min(0.32, rowStep * 0.5);
+  const sy = highDensity
+    ? Math.min(B.highWindowHeight, rowStep * B.highWindowHeightFactor)
+    : Math.min(B.lowWindowHeight, rowStep * B.lowWindowHeightFactor);
 
   const cosR = Math.cos(ry);
   const sinR = Math.sin(ry);
@@ -123,21 +126,24 @@ function addWindows(windowItems, x, z, topY, w, d, h, highDensity, ry = 0) {
     let rowMode;
     if (highDensity) {
       const r = Math.random();
-      rowMode = r < 0.18 ? 'dark' : r < 0.55 ? 'active' : 'sparse';
+      rowMode = r < B.towerDarkFloorChance ? 'dark' : r < B.towerActiveThreshold ? 'active' : 'sparse';
     } else {
-      rowMode = row === 0 && Math.random() < 0.45 ? 'full' : 'sparse';
+      rowMode = row === 0 && Math.random() < B.lowGroundLitChance ? 'full' : 'sparse';
     }
 
     if (rowMode === 'dark') continue;
 
     for (let side = 0; side < 4; side++) {
       const faceWidth = side < 2 ? w : d;
-      const cols = Math.max(1, Math.round(faceWidth / (highDensity ? 1.5 : 2.4)));
+      const cols = Math.max(
+        1,
+        Math.round(faceWidth / (highDensity ? B.highWindowColSpacing : B.lowWindowColSpacing))
+      );
       const cell = faceWidth / cols;
       const winW = highDensity
-        ? Math.max(0.2, Math.min(0.28, cell * 0.4))
-        : Math.max(0.18, Math.min(0.22, cell * 0.45));
-      const depth = highDensity ? 0.08 : 0.06;
+        ? Math.max(B.highWindowMinWidth, Math.min(B.highWindowMaxWidth, cell * B.highWindowWidthFactor))
+        : Math.max(B.lowWindowMinWidth, Math.min(B.lowWindowMaxWidth, cell * B.lowWindowWidthFactor));
+      const depth = highDensity ? B.highWindowDepth : B.lowWindowDepth;
 
       const mask = buildColumnMask(cols, rowMode);
 
@@ -165,7 +171,7 @@ function addWindows(windowItems, x, z, topY, w, d, h, highDensity, ry = 0) {
         const wz = z - lx * sinR + lz * cosR;
 
         const color = new THREE.Color(
-          WINDOW_COLORS[(Math.random() * WINDOW_COLORS.length) | 0]
+          B.windowColors[(Math.random() * B.windowColors.length) | 0]
         );
 
         windowItems.push({ x: wx, y, z: wz, sx, sy, sz, ry, color });
@@ -180,7 +186,7 @@ export function createBuildings(worldData, topY) {
 
   const roadSamples = sampleRoads(worldData);
   const parks = worldData.parks || [];
-  const maxIslandRadius = worldData.island.radiusX - 14;
+  const maxIslandRadius = worldData.island.radiusX - B.maxIslandRadiusMargin;
   const islandRadius = worldData.island.radiusX;
 
   const placed = [];
@@ -191,13 +197,12 @@ export function createBuildings(worldData, topY) {
   const dcx = downtown ? downtown.centre.x : 0;
   const dcz = downtown ? downtown.centre.z : 0;
 
-  // ---- spire landmark ----
   {
-    const h = (worldData.buildings.maxHeight || 85) + 20;
-    const w = 14;
-    const d = 14;
-    const x = dcx + 6;
-    const z = dcz - 12;
+    const h = (worldData.buildings.maxHeight || 85) + B.spireExtraHeight;
+    const w = B.spireWidth;
+    const d = B.spireDepth;
+    const x = dcx + B.spireOffsetX;
+    const z = dcz + B.spireOffsetZ;
 
     buildingItems.push({ x, z, w, h, d, ry: 0, color: new THREE.Color('#141b2d'), kind: 'tower' });
     placed.push({ x, z, r: Math.max(w, d) * 0.6 });
@@ -216,23 +221,20 @@ export function createBuildings(worldData, topY) {
     group.add(beacon);
   }
 
-  // ---- clustered towers (50 incl. spire) ----
-  const towerClusters = [
-    { cx: dcx, cz: dcz, radius: 175, count: 33, hMin: 30, hMax: 85 },
-    { cx: -150, cz: -210, radius: 95, count: 16, hMin: 24, hMax: 60 }
-  ];
-
-  for (const cluster of towerClusters) {
+  for (const cluster of B.towerClusters) {
+    const cx = cluster.useDowntown ? dcx : cluster.cx;
+    const cz = cluster.useDowntown ? dcz : cluster.cz;
     let placedHere = 0;
+
     for (let attempt = 0; attempt < cluster.count * 60 && placedHere < cluster.count; attempt++) {
       const angle = Math.random() * Math.PI * 2;
       const dist = Math.sqrt(Math.random()) * cluster.radius;
-      const x = cluster.cx + Math.cos(angle) * dist;
-      const z = cluster.cz + Math.sin(angle) * dist;
+      const x = cx + Math.cos(angle) * dist;
+      const z = cz + Math.sin(angle) * dist;
 
       if (Math.hypot(x, z) > maxIslandRadius) continue;
       if (isInsidePark(x, z, parks)) continue;
-      if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 16)) continue;
+      if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + B.towerSpacing)) continue;
 
       const w = 14 + Math.random() * 8;
       const d = 14 + Math.random() * 8;
@@ -252,15 +254,9 @@ export function createBuildings(worldData, topY) {
     }
   }
 
-  // ---- dock / harbour / industrial sheds (40) ----
-  const shedClusters = [
-    { cx: -520, cz: 80, radius: 140, count: 18, hMin: 5, hMax: 10 },
-    { cx: 860, cz: 560, radius: 85, count: 12, hMin: 4, hMax: 9 },
-    { cx: 760, cz: 260, radius: 120, count: 10, hMin: 5, hMax: 11 }
-  ];
-
-  for (const cluster of shedClusters) {
+  for (const cluster of B.shedClusters) {
     let placedHere = 0;
+
     for (let attempt = 0; attempt < cluster.count * 60 && placedHere < cluster.count; attempt++) {
       const angle = Math.random() * Math.PI * 2;
       const dist = Math.sqrt(Math.random()) * cluster.radius;
@@ -269,7 +265,7 @@ export function createBuildings(worldData, topY) {
 
       if (Math.hypot(x, z) > maxIslandRadius) continue;
       if (isInsidePark(x, z, parks)) continue;
-      if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 6)) continue;
+      if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + B.shedSpacing)) continue;
 
       const w = 10 + Math.random() * 8;
       const d = 8 + Math.random() * 6;
@@ -289,11 +285,9 @@ export function createBuildings(worldData, topY) {
     }
   }
 
-  // ---- 60 beach villas ----
-  const VILLA_COUNT = 60;
-  for (let i = 0; i < VILLA_COUNT; i++) {
-    const a = (i / VILLA_COUNT) * Math.PI * 2;
-    const r = islandRadius * (0.93 + (i % 3) * 0.015);
+  for (let i = 0; i < B.villaCount; i++) {
+    const a = (i / B.villaCount) * Math.PI * 2;
+    const r = islandRadius * (B.villaRadiusBaseFactor + (i % 3) * B.villaRadiusStepFactor);
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
 
@@ -316,9 +310,8 @@ export function createBuildings(worldData, topY) {
     addWindows(windowItems, x, z, topY, w, d, h, false, ry);
   }
 
-  // ---- terraced homes (≤180) ----
-  const streetTypes = new Set(['street', 'local']);
-  const MAX_HOMES = 180;
+  const streetTypes = new Set(B.streetTypes);
+  const MAX_HOMES = B.maxHomes;
   let homesPlaced = 0;
 
   for (const road of worldData.roads) {
@@ -328,24 +321,24 @@ export function createBuildings(worldData, topY) {
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
     const len = curve.getLength();
-    if (len < 80) continue;
+    if (len < B.homeMinLen) continue;
 
     let sideSign = 1;
 
-    for (let d = 34; d < len - 50 && homesPlaced < MAX_HOMES; d += 78) {
+    for (let d = B.homeStartD; d < len - B.homeEndMargin && homesPlaced < MAX_HOMES; d += B.homeStep) {
       sideSign = -sideSign;
-      const units = 4 + ((Math.random() * 4) | 0);
-      const unitW = 7 + Math.random() * 1.5;
-      const unitD = 6 + Math.random() * 1.2;
-      const hBase = 4 + Math.random() * 4;
-      const sidewalk = road.width / 2 + 2.6 + unitD / 2;
+      const units = B.homeUnitMin + ((Math.random() * B.homeUnitRange) | 0);
+      const unitW = B.homeUnitWidthMin + Math.random() * B.homeUnitWidthRange;
+      const unitD = B.homeUnitDepthMin + Math.random() * B.homeUnitDepthRange;
+      const hBase = B.homeHeightMin + Math.random() * B.homeHeightRange;
+      const sidewalk = road.width / 2 + B.homeSidewalkExtra + unitD / 2;
 
       const row = [];
       let ok = true;
 
       for (let u = 0; u < units; u++) {
         const along = d + (u + 0.5) * unitW;
-        if (along > len - 12) { ok = false; break; }
+        if (along > len - B.homeAlongMargin) { ok = false; break; }
 
         const t = along / len;
         const p = curve.getPointAt(t);
@@ -354,16 +347,16 @@ export function createBuildings(worldData, topY) {
         const nz = tan.x;
         const x = p.x + nx * sideSign * sidewalk;
         const z = p.z + nz * sideSign * sidewalk;
-        const footprint = Math.max(unitW, unitD) / 2 + 1.2;
+        const footprint = Math.max(unitW, unitD) / 2 + B.homeFootprintPad;
 
         if (Math.hypot(x, z) > maxIslandRadius) { ok = false; break; }
-        if (Math.hypot(x - dcx, z - dcz) < 260) { ok = false; break; }
+        if (Math.hypot(x - dcx, z - dcz) < B.homeDowntownExclusion) { ok = false; break; }
         if (isInsidePark(x, z, parks)) { ok = false; break; }
         if (isOnRoad(x, z, footprint, roadSamples)) { ok = false; break; }
         if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint)) { ok = false; break; }
 
         const ry = Math.atan2(-tan.z, tan.x);
-        const h = hBase + Math.random() * 3;
+        const h = hBase + Math.random() * B.homeHeightExtraRange;
 
         row.push({ x, z, w: unitW, d: unitD, h, ry, footprint });
       }
