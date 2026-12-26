@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 
 const LAMP_SPACING = {
-  coastal: 26,
-  arterial: 26,
-  main: 30,
-  street: 34,
-  local: 34,
-  industrial: 34,
-  back: 40
+  coastal: 52,
+  arterial: 52,
+  main: 60,
+  street: 68,
+  local: 68,
+  industrial: 68,
+  back: 80
 };
 
 const BOTH_SIDES_TYPES = new Set(['coastal', 'arterial']);
@@ -78,20 +78,19 @@ export function createStreetFurniture(worldData, topY) {
     return { road, curve, length: curve.getLength() };
   });
 
-  // ---- lamp posts along roads ----
   const lampPositions = [];
 
   curves.forEach(({ road, curve, length }) => {
-    if (length < 26) return;
+    if (length < 40) return;
 
-    const spacing = LAMP_SPACING[road.type] || 32;
+    const spacing = LAMP_SPACING[road.type] || 68;
     const bothSides = BOTH_SIDES_TYPES.has(road.type);
-    const offset = road.width / 2 + 0.9;
+    const offset = road.width / 2 + 1.2;
 
-    let dist = Math.min(14, length * 0.25);
+    let dist = Math.min(26, length * 0.25);
     let idx = 0;
 
-    while (dist < length - 8) {
+    while (dist < length - 12) {
       const t = dist / length;
       const p = curve.getPointAt(t);
       const tan = curve.getTangentAt(t);
@@ -102,8 +101,7 @@ export function createStreetFurniture(worldData, topY) {
       for (const side of sides) {
         const x = p.x + nx * offset * side;
         const z = p.z + nz * offset * side;
-
-        if (Math.hypot(x, z) < islandRadius - 3) {
+        if (Math.hypot(x, z) < islandRadius - 6) {
           lampPositions.push({ x, z });
         }
       }
@@ -114,18 +112,14 @@ export function createStreetFurniture(worldData, topY) {
   });
 
   if (lampPositions.length > 0) {
-    const poleGeo = new THREE.CylinderGeometry(0.09, 0.12, 4.6, 6);
-    const poleMat = new THREE.MeshStandardMaterial({
-      color: '#1a2230',
-      roughness: 0.8,
-      metalness: 0.2
-    });
+    const poleGeo = new THREE.CylinderGeometry(0.18, 0.24, 9.2, 6);
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#1a2230', roughness: 0.8, metalness: 0.2 });
 
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, lampPositions.length);
     poles.name = 'Street_Lamp_Poles';
     poles.frustumCulled = false;
 
-    const bulbGeo = new THREE.SphereGeometry(0.26, 8, 6);
+    const bulbGeo = new THREE.SphereGeometry(0.5, 8, 6);
     const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPositions.length);
     bulbs.name = 'Street_Lamp_Bulbs';
@@ -135,11 +129,11 @@ export function createStreetFurniture(worldData, topY) {
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
 
-      dummy.position.set(p.x, topY + 2.3, p.z);
+      dummy.position.set(p.x, topY + 4.6, p.z);
       dummy.updateMatrix();
       poles.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(p.x, topY + 4.7, p.z);
+      dummy.position.set(p.x, topY + 9.4, p.z);
       dummy.updateMatrix();
       bulbs.setMatrixAt(i, dummy.matrix);
     });
@@ -150,11 +144,10 @@ export function createStreetFurniture(worldData, topY) {
     group.add(bulbs);
   }
 
-  // ---- downtown intersections ----
   const downtown = worldData.districts.find((d) => d.id === 'downtown');
   const dcx = downtown ? downtown.centre.x : 0;
   const dcz = downtown ? downtown.centre.z : 0;
-  const FOCUS_RADIUS = 130;
+  const FOCUS_RADIUS = 380;
 
   const focusCurves = curves.filter(({ curve, length }) => {
     const pts = curve.getPoints(Math.max(12, Math.round(length / 8)));
@@ -176,7 +169,7 @@ export function createStreetFurniture(worldData, topY) {
           const hit = segIntersect(ptsA[a], ptsA[a + 1], ptsB[b], ptsB[b + 1]);
           if (!hit) continue;
           if (Math.hypot(hit.x - dcx, hit.z - dcz) > FOCUS_RADIUS) continue;
-          if (Math.hypot(hit.x, hit.z) > islandRadius - 6) continue;
+          if (Math.hypot(hit.x, hit.z) > islandRadius - 10) continue;
 
           const la = Math.hypot(hit.dirA.x, hit.dirA.z) || 1;
           const lb = Math.hypot(hit.dirB.x, hit.dirB.z) || 1;
@@ -204,18 +197,18 @@ export function createStreetFurniture(worldData, topY) {
 
   const intersections = [];
   for (const candidate of candidates) {
-    if (intersections.some((q) => Math.hypot(q.x - candidate.x, q.z - candidate.z) < 55)) {
+    if (intersections.some((q) => Math.hypot(q.x - candidate.x, q.z - candidate.z) < 95)) {
       continue;
     }
     intersections.push(candidate);
-    if (intersections.length >= 8) break;
+    if (intersections.length >= 10) break;
   }
 
   const posts = [];
 
   intersections.forEach((inter, ii) => {
-    const offA = inter.widthA / 2 + 1.2;
-    const offB = inter.widthB / 2 + 1.2;
+    const offA = inter.widthA / 2 + 2.0;
+    const offB = inter.widthB / 2 + 2.0;
     let corner = 0;
 
     for (const s1 of [-1, 1]) {
@@ -228,9 +221,7 @@ export function createStreetFurniture(worldData, topY) {
         const yaw = Math.atan2(dx, dz);
 
         posts.push({
-          x: cx,
-          z: cz,
-          yaw,
+          x: cx, z: cz, yaw,
           green: (ii + corner) % 2 === 0,
           dirA: inter.dirA,
           dirB: inter.dirB
@@ -243,30 +234,26 @@ export function createStreetFurniture(worldData, topY) {
   const signalGlowItems = [];
 
   if (posts.length > 0) {
-    const sigPoleGeo = new THREE.CylinderGeometry(0.1, 0.13, 4.4, 6);
-    const sigPoleMat = new THREE.MeshStandardMaterial({
-      color: '#1a2230',
-      roughness: 0.8,
-      metalness: 0.2
-    });
+    const sigPoleGeo = new THREE.CylinderGeometry(0.18, 0.24, 8.8, 6);
+    const sigPoleMat = new THREE.MeshStandardMaterial({ color: '#1a2230', roughness: 0.8, metalness: 0.2 });
     const sigPoles = new THREE.InstancedMesh(sigPoleGeo, sigPoleMat, posts.length);
     sigPoles.name = 'Signal_Poles';
     sigPoles.frustumCulled = false;
 
-    const housingGeo = new THREE.BoxGeometry(0.42, 1.02, 0.34);
+    const housingGeo = new THREE.BoxGeometry(0.84, 2.04, 0.68);
     const housingMat = new THREE.MeshStandardMaterial({ color: '#0d1118', roughness: 0.8 });
     const housings = new THREE.InstancedMesh(housingGeo, housingMat, posts.length);
     housings.name = 'Signal_Housings';
     housings.frustumCulled = false;
 
-    const lampGeo = new THREE.SphereGeometry(0.1, 8, 6);
+    const lampGeo = new THREE.SphereGeometry(0.2, 8, 6);
     const lampMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
     const signalLamps = new THREE.InstancedMesh(lampGeo, lampMat, posts.length * 3);
     signalLamps.name = 'Signal_Lamps';
     signalLamps.frustumCulled = false;
 
     const signTex = makeSignTexture();
-    const signGeo = new THREE.PlaneGeometry(1.8, 0.44);
+    const signGeo = new THREE.PlaneGeometry(3.6, 0.88);
     const signMat = new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide });
     const signs = new THREE.InstancedMesh(signGeo, signMat, posts.length * 2);
     signs.name = 'Street_Signs';
@@ -282,23 +269,23 @@ export function createStreetFurniture(worldData, topY) {
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
 
-      dummy.position.set(p.x, topY + 2.2, p.z);
+      dummy.position.set(p.x, topY + 4.4, p.z);
       dummy.updateMatrix();
       sigPoles.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(p.x, topY + 3.45, p.z);
+      dummy.position.set(p.x, topY + 6.9, p.z);
       dummy.rotation.set(0, p.yaw, 0);
       dummy.updateMatrix();
       housings.setMatrixAt(i, dummy.matrix);
 
-      const frontX = Math.sin(p.yaw) * 0.2;
-      const frontZ = Math.cos(p.yaw) * 0.2;
+      const frontX = Math.sin(p.yaw) * 0.4;
+      const frontZ = Math.cos(p.yaw) * 0.4;
       const lx = p.x + frontX;
       const lz = p.z + frontZ;
 
-      const yRed = topY + 3.45 + 0.3;
-      const yAmber = topY + 3.45;
-      const yGreen = topY + 3.45 - 0.3;
+      const yRed = topY + 6.9 + 0.6;
+      const yAmber = topY + 6.9;
+      const yGreen = topY + 6.9 - 0.6;
 
       dummy.rotation.set(0, 0, 0);
 
@@ -324,7 +311,7 @@ export function createStreetFurniture(worldData, topY) {
         color: p.green ? brightGreen : brightRed
       });
 
-      const signY = topY + 4.22;
+      const signY = topY + 8.44;
 
       dummy.position.set(p.x, signY, p.z);
       dummy.rotation.set(0, Math.atan2(-p.dirA.z, p.dirA.x), 0);
@@ -348,7 +335,6 @@ export function createStreetFurniture(worldData, topY) {
     group.add(signs);
   }
 
-  // ---- glow points ----
   function addGlowPoints(items, size) {
     if (items.length === 0) return;
 
@@ -387,10 +373,9 @@ export function createStreetFurniture(worldData, topY) {
   const warmGlow = new THREE.Color('#ffd9a0');
 
   addGlowPoints(
-    lampPositions.map((p) => ({ x: p.x, y: topY + 4.7, z: p.z, color: warmGlow })),
+    lampPositions.map((p) => ({ x: p.x, y: topY + 9.4, z: p.z, color: warmGlow })),
     5
   );
-
   addGlowPoints(signalGlowItems, 4);
 
   return group;
