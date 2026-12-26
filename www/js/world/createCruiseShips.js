@@ -1,9 +1,5 @@
 import * as THREE from 'three';
-
-const SHIP_COUNT = 10;
-const MIN_RADIUS = 1650;
-const MAX_RADIUS = 2350;
-const STREAKS_PER_SHIP = 11;
+import { COCKPIT } from '../cockpit.js';
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -61,6 +57,7 @@ function localToWorld(cx, cz, yaw, lx, lz) {
 }
 
 export function createCruiseShips(worldData) {
+  const S = COCKPIT.ships;
   const group = new THREE.Group();
   group.name = 'Paradisio_CruiseShips';
 
@@ -69,15 +66,15 @@ export function createCruiseShips(worldData) {
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
 
   const ships = [];
-  for (let i = 0; i < SHIP_COUNT; i++) {
-    const angle = (i / SHIP_COUNT) * Math.PI * 2 + (rand() - 0.5) * 0.45;
-    const radius = MIN_RADIUS + rand() * (MAX_RADIUS - MIN_RADIUS);
+  for (let i = 0; i < S.count; i++) {
+    const angle = (i / S.count) * Math.PI * 2 + (rand() - 0.5) * 0.45;
+    const radius = S.minRadius + rand() * (S.maxRadius - S.minRadius);
     ships.push({
       x: Math.cos(angle) * radius,
       z: Math.sin(angle) * radius,
       yaw: rand() * Math.PI * 2,
-      len: 100 + rand() * 45,
-      width: 16 + rand() * 6
+      len: S.lengthMin + rand() * S.lengthRange,
+      width: S.widthMin + rand() * S.widthRange
     });
   }
 
@@ -128,11 +125,10 @@ export function createCruiseShips(worldData) {
   funnels.instanceMatrix.needsUpdate = true;
   group.add(funnels);
 
-  const tones = ['#ffe3a8', '#ffd27a', '#fff0cc'];
   const stripMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const stripItems = [];
   ships.forEach((s) => {
-    const tone = new THREE.Color(tones[(rand() * tones.length) | 0]);
+    const tone = new THREE.Color(S.tones[(rand() * S.tones.length) | 0]);
     const rows = [
       { y: 7.6, wf: 0.86, lf: 0.66, zOff: 0 },
       { y: 9.9, wf: 0.86, lf: 0.66, zOff: 0 },
@@ -170,7 +166,7 @@ export function createCruiseShips(worldData) {
   const pointPositions = [];
   const pointColors = [];
   ships.forEach((s) => {
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < S.deckPointCount; k++) {
       const lx = (rand() - 0.5) * s.width * 0.9;
       const lz = (rand() - 0.5) * s.len * 0.85;
       const y = 7.8 + rand() * 10;
@@ -183,7 +179,7 @@ export function createCruiseShips(worldData) {
   pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointPositions, 3));
   pointGeo.setAttribute('color', new THREE.Float32BufferAttribute(pointColors, 3));
   const pointMat = new THREE.PointsMaterial({
-    size: 5,
+    size: S.deckPointSize,
     map: glowTex,
     vertexColors: true,
     transparent: true,
@@ -203,15 +199,15 @@ export function createCruiseShips(worldData) {
   reflGeo.rotateX(-Math.PI / 2);
   const reflMat = new THREE.MeshBasicMaterial({
     map: reflTex,
-    color: '#ffd9a0',
+    color: S.reflectionColor,
     transparent: true,
-    opacity: 0.55,
+    opacity: S.reflectionOpacity,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
 
-  const reflections = new THREE.InstancedMesh(reflGeo, reflMat, ships.length * STREAKS_PER_SHIP);
+  const reflections = new THREE.InstancedMesh(reflGeo, reflMat, ships.length * S.streaksPerShip);
   reflections.name = 'Cruise_Reflections';
   reflections.frustumCulled = false;
 
@@ -227,17 +223,17 @@ export function createCruiseShips(worldData) {
     const axisX = Math.sin(s.yaw);
     const axisZ = Math.cos(s.yaw);
 
-    for (let k = 0; k < STREAKS_PER_SHIP; k++) {
-      const along = ((k / (STREAKS_PER_SHIP - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 6;
+    for (let k = 0; k < S.streaksPerShip; k++) {
+      const along = ((k / (S.streaksPerShip - 1)) - 0.5) * s.len * 0.85 + (rand() - 0.5) * 6;
       const startX = s.x + axisX * along;
       const startZ = s.z + axisZ * along;
 
-      const streakLen = 40 + rand() * 40;
+      const streakLen = S.streakLengthMin + rand() * S.streakLengthRange;
       const centerX = startX + nx * (streakLen * 0.5 + 6);
       const centerZ = startZ + nz * (streakLen * 0.5 + 6);
-      const width = 2.4 + rand() * 2.4;
+      const width = S.streakWidthMin + rand() * S.streakWidthRange;
 
-      dummy.position.set(centerX, 0.30, centerZ);
+      dummy.position.set(centerX, S.reflectionY, centerZ);
       dummy.rotation.set(0, yawStreak, 0);
       dummy.scale.set(width, 1, streakLen);
       dummy.updateMatrix();
