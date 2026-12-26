@@ -59,13 +59,13 @@ export function createNeon(worldData, topY, buildings = []) {
   const edgeMat = new THREE.MeshBasicMaterial({
     color: '#ffffff',
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.72,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
 
-  const edgeItems = [];
-  const crownItems = [];
+  const frameItems = [];
+  const EDGE = 0.08;
 
   buildings
     .filter((b) => b.h >= 16)
@@ -73,42 +73,43 @@ export function createNeon(worldData, topY, buildings = []) {
       const color = new THREE.Color(NEON_COLORS[(rand() * NEON_COLORS.length) | 0]);
       const hw = b.w / 2;
       const hd = b.d / 2;
+      const topBarY = topY + b.h + 0.05;
 
       [[hw, hd], [hw, -hd], [-hw, hd], [-hw, -hd]].forEach(([ox, oz]) => {
-        edgeItems.push({
+        frameItems.push({
           x: b.x + ox,
           y: topY + b.h / 2,
           z: b.z + oz,
-          sx: 0.14,
-          sy: b.h + 0.2,
-          sz: 0.14,
+          sx: EDGE,
+          sy: b.h + 0.1,
+          sz: EDGE,
           ry: 0,
           color
         });
       });
 
-      crownItems.push({
-        x: b.x,
-        y: topY + b.h + 0.08,
-        z: b.z,
-        sx: b.w + 0.3,
-        sy: 0.16,
-        sz: b.d + 0.3,
-        ry: 0,
-        color
+      frameItems.push({
+        x: b.x, y: topBarY, z: b.z + hd,
+        sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color
+      });
+      frameItems.push({
+        x: b.x, y: topBarY, z: b.z - hd,
+        sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color
+      });
+      frameItems.push({
+        x: b.x + hw, y: topBarY, z: b.z,
+        sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color
+      });
+      frameItems.push({
+        x: b.x - hw, y: topBarY, z: b.z,
+        sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color
       });
     });
 
-  const edgeMesh = makeInstancedBoxes(unitBox, edgeItems, edgeMat);
-  if (edgeMesh) {
-    edgeMesh.name = 'Neon_Tower_Edges';
-    group.add(edgeMesh);
-  }
-
-  const crownMesh = makeInstancedBoxes(unitBox, crownItems, edgeMat);
-  if (crownMesh) {
-    crownMesh.name = 'Neon_Tower_Crowns';
-    group.add(crownMesh);
+  const frameMesh = makeInstancedBoxes(unitBox, frameItems, edgeMat);
+  if (frameMesh) {
+    frameMesh.name = 'Neon_Tower_Frames';
+    group.add(frameMesh);
   }
 
   const signMat = new THREE.MeshBasicMaterial({
@@ -163,57 +164,6 @@ export function createNeon(worldData, topY, buildings = []) {
     group.add(signMesh);
   }
 
-  const dashMat = new THREE.MeshBasicMaterial({
-    color: '#ffbe46',
-    transparent: true,
-    opacity: 0.7,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-
-  const dashItems = [];
-  const dashTypes = new Set(['coastal', 'arterial']);
-
-  (worldData.roads || []).forEach((road) => {
-    if (!dashTypes.has(road.type)) return;
-
-    const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(
-      pts,
-      Boolean(road.closed),
-      'catmullrom',
-      0.5
-    );
-
-    const len = curve.getLength();
-    const count = Math.max(6, Math.floor(len / 6));
-
-    for (let i = 0; i < count; i++) {
-      if (rand() > 0.4) continue;
-
-      const t = rand();
-      const p = curve.getPointAt(t);
-      const tan = curve.getTangentAt(t);
-
-      dashItems.push({
-        x: p.x,
-        y: topY + 0.15,
-        z: p.z,
-        sx: 0.45,
-        sy: 0.05,
-        sz: 1.5,
-        ry: Math.atan2(tan.x, tan.z),
-        color: null
-      });
-    }
-  });
-
-  const dashMesh = makeInstancedBoxes(unitBox, dashItems, dashMat);
-  if (dashMesh) {
-    dashMesh.name = 'Neon_Road_Glints';
-    group.add(dashMesh);
-  }
-
   const sparkleTex = makeSparkleTexture();
   const rX = worldData.island.radiusX;
 
@@ -255,9 +205,8 @@ export function createNeon(worldData, topY, buildings = []) {
   group.add(sparkleB);
 
   function update(time) {
-    edgeMat.opacity = 0.8 + 0.12 * Math.sin(time * 1.7);
+    edgeMat.opacity = 0.72 + 0.1 * Math.sin(time * 1.7);
     signMat.opacity = 0.78 + 0.2 * Math.sin(time * 2.6);
-    dashMat.opacity = 0.55 + 0.25 * Math.sin(time * 2.0);
     sparkleA.material.opacity = 0.38 + 0.26 * Math.sin(time * 1.5);
     sparkleB.material.opacity = 0.38 + 0.26 * Math.sin(time * 1.5 + Math.PI);
   }
