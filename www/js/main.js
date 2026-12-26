@@ -126,11 +126,13 @@ let towerCount = 0;
 let homeCount = 0;
 let villaCount = 0;
 let shedCount = 0;
+let hotelCount = 0;
 for (const b of buildingList) {
   if (b.kind === 'tower') towerCount++;
   else if (b.kind === 'home') homeCount++;
   else if (b.kind === 'villa') villaCount++;
   else if (b.kind === 'shed') shedCount++;
+  else if (b.kind === 'hotel') hotelCount++;
 }
 
 const portCount = harbour.userData.ports || 0;
@@ -182,7 +184,7 @@ function updateStats() {
   const tris = renderer.info.render.triangles;
   const pts = renderer.info.render.points;
   statsEl.textContent =
-    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Towers ${towerCount} · Villas ${villaCount} · Ports ${portCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Ports ${portCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
 
 function updateFlightHud() {
@@ -228,6 +230,7 @@ setTimeout(() => {
     palms: palmCount,
     roadDashes: dashCount,
     residentialHomes: homeCount,
+    hotels: hotelCount,
     districtTowers: towerCount,
     villas: villaCount,
     dockSheds: shedCount,
