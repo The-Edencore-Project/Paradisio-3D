@@ -58,7 +58,7 @@ export function createRoads(worldData, topY) {
 
     const samples = curve.getPoints(segments);
 
-    appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + 0.08);
+    appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + 0.35);
 
     if (NO_DASH_TYPES.has(road.type)) return;
 
@@ -112,7 +112,7 @@ export function createRoads(worldData, topY) {
     const dummy = new THREE.Object3D();
 
     dashItems.forEach((it, i) => {
-      dummy.position.set(it.x, topY + 0.105, it.z);
+      dummy.position.set(it.x, topY + 0.42, it.z);
       dummy.rotation.set(0, it.ry, 0);
       dummy.scale.set(0.42, 0.02, 2.4);
       dummy.updateMatrix();
