@@ -168,7 +168,7 @@ export function createNeon(worldData, topY, buildings = []) {
   const rX = worldData.island.radiusX;
 
   function buildSparkle(phase) {
-    const count = 340;
+    const count = 520;
     const positions = new Float32Array(count * 3);
 
     for (let i = 0; i < count; i++) {
