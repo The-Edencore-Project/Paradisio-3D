@@ -123,23 +123,28 @@ function getDimensions(district, worldData) {
   return { w, d, h };
 }
 
-function addWindows(windowItems, x, z, topY, w, d, h) {
-  const rows = Math.max(1, Math.floor(h / 3.2));
+function addWindows(windowItems, x, z, topY, w, d, h, highDensity) {
+  const rows = highDensity
+    ? Math.max(1, Math.floor((h - 1.2) / 2.8))
+    : Math.max(1, Math.floor(h / 3.2));
   const rowStep = (h - 1.2) / (rows + 0.4);
-  const sy = Math.min(0.34, rowStep * 0.5);
+  const sy = highDensity ? Math.min(0.4, rowStep * 0.45) : Math.min(0.32, rowStep * 0.5);
+  const litChance = highDensity ? 0.42 + Math.random() * 0.16 : 0.28;
 
   for (let row = 0; row < rows; row++) {
     const y = topY + 1.0 + (row + 0.5) * rowStep;
 
     for (let side = 0; side < 4; side++) {
       const faceWidth = side < 2 ? w : d;
-      const cols = Math.max(1, Math.round(faceWidth / 2.4));
+      const cols = Math.max(1, Math.round(faceWidth / (highDensity ? 1.5 : 2.4)));
       const cell = faceWidth / cols;
-      const winW = Math.max(0.18, Math.min(0.24, cell * 0.45));
-      const depth = 0.06;
+      const winW = highDensity
+        ? Math.max(0.2, Math.min(0.28, cell * 0.4))
+        : Math.max(0.18, Math.min(0.22, cell * 0.45));
+      const depth = highDensity ? 0.08 : 0.06;
 
       for (let c = 0; c < cols; c++) {
-        if (Math.random() < 0.65) continue;
+        if (Math.random() > litChance) continue;
 
         const offset = -faceWidth / 2 + cell * (c + 0.5);
 
@@ -152,7 +157,7 @@ function addWindows(windowItems, x, z, topY, w, d, h) {
           windowItems.push({
             x: x + offset,
             y,
-            z: z + dir * (d / 2 + 0.03),
+            z: z + dir * (d / 2 + 0.04),
             sx: winW,
             sy,
             sz: depth,
@@ -161,7 +166,7 @@ function addWindows(windowItems, x, z, topY, w, d, h) {
         } else {
           const dir = side === 2 ? 1 : -1;
           windowItems.push({
-            x: x + dir * (w / 2 + 0.03),
+            x: x + dir * (w / 2 + 0.04),
             y,
             z: z + offset,
             sx: depth,
@@ -204,7 +209,7 @@ export function createBuildings(worldData, topY) {
       color: new THREE.Color('#141b2d')
     });
     placed.push({ x, z, r: Math.max(w, d) * 0.6 });
-    addWindows(windowItems, x, z, topY, w, d, h);
+    addWindows(windowItems, x, z, topY, w, d, h, true);
 
     const spireMat = new THREE.MeshStandardMaterial({
       color: '#0f172a',
@@ -268,7 +273,8 @@ export function createBuildings(worldData, topY) {
       );
 
       buildingItems.push({ x, z, w, h, d, color });
-      addWindows(windowItems, x, z, topY, w, d, h);
+      const highDensity = district.type === 'commercial' || h >= 18;
+      addWindows(windowItems, x, z, topY, w, d, h, highDensity);
     }
   });
 
