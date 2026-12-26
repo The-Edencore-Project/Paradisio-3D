@@ -123,16 +123,50 @@ function getDimensions(district, worldData) {
   return { w, d, h };
 }
 
+function buildColumnMask(cols, mode) {
+  const mask = new Array(cols).fill(false);
+
+  if (mode === 'full') {
+    for (let i = 0; i < cols; i++) mask[i] = true;
+    return mask;
+  }
+
+  if (mode === 'active') {
+    const clusterCount = cols > 6 ? 2 : 1;
+    for (let k = 0; k < clusterCount; k++) {
+      const clen = Math.min(cols, 2 + ((Math.random() * 3) | 0));
+      const start = (Math.random() * Math.max(1, cols - clen + 1)) | 0;
+      for (let i = start; i < start + clen && i < cols; i++) mask[i] = true;
+    }
+    for (let i = 0; i < cols; i++) {
+      if (!mask[i] && Math.random() < 0.1) mask[i] = true;
+    }
+    return mask;
+  }
+
+  for (let i = 0; i < cols; i++) mask[i] = Math.random() < 0.16;
+  return mask;
+}
+
 function addWindows(windowItems, x, z, topY, w, d, h, highDensity) {
   const rows = highDensity
     ? Math.max(1, Math.floor((h - 1.2) / 2.8))
     : Math.max(1, Math.floor(h / 3.2));
   const rowStep = (h - 1.2) / (rows + 0.4);
   const sy = highDensity ? Math.min(0.4, rowStep * 0.45) : Math.min(0.32, rowStep * 0.5);
-  const litChance = highDensity ? 0.42 + Math.random() * 0.16 : 0.28;
 
   for (let row = 0; row < rows; row++) {
     const y = topY + 1.0 + (row + 0.5) * rowStep;
+
+    let rowMode;
+    if (highDensity) {
+      const r = Math.random();
+      rowMode = r < 0.18 ? 'dark' : r < 0.55 ? 'active' : 'sparse';
+    } else {
+      rowMode = row === 0 && Math.random() < 0.45 ? 'full' : 'sparse';
+    }
+
+    if (rowMode === 'dark') continue;
 
     for (let side = 0; side < 4; side++) {
       const faceWidth = side < 2 ? w : d;
@@ -143,8 +177,10 @@ function addWindows(windowItems, x, z, topY, w, d, h, highDensity) {
         : Math.max(0.18, Math.min(0.22, cell * 0.45));
       const depth = highDensity ? 0.08 : 0.06;
 
+      const mask = buildColumnMask(cols, rowMode);
+
       for (let c = 0; c < cols; c++) {
-        if (Math.random() > litChance) continue;
+        if (!mask[c]) continue;
 
         const offset = -faceWidth / 2 + cell * (c + 0.5);
 
