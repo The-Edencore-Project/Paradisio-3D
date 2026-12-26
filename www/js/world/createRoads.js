@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-
-const NO_DASH_TYPES = new Set(['local', 'industrial', 'back']);
+import { COCKPIT } from '../cockpit.js';
 
 function appendRibbon(positions, indices, samples, halfWidth, y) {
   const baseVertex = positions.length / 3;
@@ -41,9 +40,11 @@ function appendRibbon(positions, indices, samples, halfWidth, y) {
 }
 
 export function createRoads(worldData, topY) {
+  const R = COCKPIT.roads;
   const group = new THREE.Group();
   group.name = 'Paradisio_Roads';
 
+  const noDashTypes = new Set(R.noDashTypes);
   const roadPositions = [];
   const roadIndices = [];
   const dashItems = [];
@@ -58,17 +59,17 @@ export function createRoads(worldData, topY) {
 
     const samples = curve.getPoints(segments);
 
-    appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + 0.35);
+    appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + R.surfaceYOffset);
 
-    if (NO_DASH_TYPES.has(road.type)) return;
+    if (noDashTypes.has(road.type)) return;
 
     const len = curve.getLength();
-    const pitch = 9.5;
+    const pitch = R.dashPitch;
     const count = Math.floor(len / pitch);
 
     for (let i = 0; i < count; i++) {
       const d = (i + 0.5) * pitch;
-      if (!road.closed && (d < 3 || d > len - 3)) continue;
+      if (!road.closed && (d < R.dashLengthTrim || d > len - R.dashLengthTrim)) continue;
 
       const u = d / len;
       const p = curve.getPointAt(u);
@@ -90,10 +91,10 @@ export function createRoads(worldData, topY) {
   roadGeometry.computeBoundingSphere();
 
   const roadMaterial = new THREE.MeshStandardMaterial({
-    color: '#231a14',
-    emissive: '#2b1808',
-    emissiveIntensity: 0.55,
-    roughness: 0.85,
+    color: R.surfaceColor,
+    emissive: R.surfaceEmissive,
+    emissiveIntensity: R.surfaceEmissiveIntensity,
+    roughness: R.surfaceRoughness,
     side: THREE.DoubleSide
   });
 
@@ -104,7 +105,7 @@ export function createRoads(worldData, topY) {
 
   if (dashItems.length > 0) {
     const dashGeometry = new THREE.BoxGeometry(1, 1, 1);
-    const dashMaterial = new THREE.MeshBasicMaterial({ color: '#ffbe46' });
+    const dashMaterial = new THREE.MeshBasicMaterial({ color: R.dashColor });
     const dashes = new THREE.InstancedMesh(dashGeometry, dashMaterial, dashItems.length);
     dashes.name = 'Road_Centre_Dashes';
     dashes.frustumCulled = false;
@@ -112,9 +113,9 @@ export function createRoads(worldData, topY) {
     const dummy = new THREE.Object3D();
 
     dashItems.forEach((it, i) => {
-      dummy.position.set(it.x, topY + 0.42, it.z);
+      dummy.position.set(it.x, topY + R.dashYOffset, it.z);
       dummy.rotation.set(0, it.ry, 0);
-      dummy.scale.set(0.42, 0.02, 2.4);
+      dummy.scale.set(R.dashScaleX, R.dashScaleY, R.dashScaleZ);
       dummy.updateMatrix();
       dashes.setMatrixAt(i, dummy.matrix);
     });
