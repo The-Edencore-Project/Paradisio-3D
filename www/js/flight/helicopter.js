@@ -2,15 +2,15 @@ import * as THREE from 'three';
 
 const START_ALT = 30;
 const MIN_ALT = 10;
-const MAX_ALT = 85;
-const MAX_CLIMB = 12;
-const MAX_SPEED = 30;
-const MAX_REVERSE = 9;
-const ACCEL = 16;
-const BRAKE = 26;
+const MAX_ALT = 120;
+const MAX_CLIMB = 18;
+const MAX_SPEED = 48;
+const MAX_REVERSE = 14;
+const ACCEL = 22;
+const BRAKE = 34;
 const DRAG = 0.5;
 const YAW_RATE = 1.05;
-const BOUND_RADIUS_MARGIN = 22;
+const BOUND_RADIUS_MARGIN = 110;
 
 export function createHelicopter(worldData) {
   const group = new THREE.Group();
@@ -121,7 +121,7 @@ export function createHelicopter(worldData) {
   let yaw = 0;
   let climbSpeed = 0;
 
-  group.position.set(0, START_ALT, 78);
+  group.position.set(0, START_ALT, 234);
   group.rotation.y = 0;
 
   const maxRadius = worldData.island.radiusX + BOUND_RADIUS_MARGIN;
