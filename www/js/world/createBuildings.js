@@ -244,7 +244,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.BoxGeometry(w + 1, 1, d + 1), '#0e1626', { y: h + 0.5 });
       p(new THREE.BoxGeometry(12, 0.6, 4), '#2b3b58', { y: 4.4, z: d / 2 + 2 });
       signBox(0, 9.6, d / 2 + 0.3, 14, 1.4, 0.4, '#38bdf8');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.4, winW: 1.8, winH: 1.5, litChance: 0.45, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.4, winW: 1.8, winH: 1.5, litChance: 0.30, baseOffset: 0.9 });
       beacon(0, h + 2, 0, 0.5, '#ff3344');
       break;
     }
@@ -259,7 +259,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.BoxGeometry(12, 14, 12), '#3c3e4a', { y: h + 7 });
       p(new THREE.BoxGeometry(13, 1, 13), '#2a2c36', { y: h + 14.5 });
       signBox(0, h + 9, 6.3, 4, 4, 0.4, '#ffd166');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.8, colSpacing: 5.0, winW: 2.2, winH: 2.4, litChance: 0.45, baseOffset: 1.0 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.8, colSpacing: 5.0, winW: 2.2, winH: 2.4, litChance: 0.30, baseOffset: 1.0 });
       beacon(0, h + 16, 0, 0.5, '#ffd166');
       break;
     }
@@ -269,7 +269,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.BoxGeometry(24, 14, 18), '#d5dee7', { x: -30, y: 7 });
       p(new THREE.BoxGeometry(w + 1, 1, d + 1), '#9aa7b5', { y: h + 0.5 });
       signBox(0, h - 2, d / 2 + 0.3, 16, 1.6, 0.4, '#ff4b6b');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.5, winW: 2.0, winH: 1.8, litChance: 0.6, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.5, winW: 2.0, winH: 1.8, litChance: 0.40, baseOffset: 0.9 });
       beacon(0, h + 1.8, 0, 0.6, '#ff5566');
       break;
     }
@@ -280,7 +280,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.ConeGeometry(4.5, 16, 8), '#2a2b33', { y: 30, z: -19 });
       p(new THREE.BoxGeometry(0.4, 3, 0.4), '#ffd166', { y: 39.5, z: -19 });
       roof(0, h, 0, 17, 5, 35, '#2a2b33');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 6.0, colSpacing: 6.0, winW: 1.3, winH: 4.2, litChance: 0.55, baseOffset: 2.5 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 6.0, colSpacing: 6.0, winW: 1.3, winH: 4.2, litChance: 0.40, baseOffset: 2.5 });
       beacon(0, 38.5, -19, 0.4, '#ff3344');
       break;
     }
@@ -291,7 +291,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.BoxGeometry(18, 7, 14), '#323c4c', { x: 24, y: 3.5, z: 2 });
       p(new THREE.BoxGeometry(0.3, 9, 0.3), '#cfd4e0', { x: 16, y: 4.5, z: -8 });
       ground(0, 0.14, 24, 26, 0.1, 16, '#3a3f49');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.4, colSpacing: 4.2, winW: 2.0, winH: 1.6, litChance: 0.35, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.4, colSpacing: 4.2, winW: 2.0, winH: 1.6, litChance: 0.24, baseOffset: 0.9 });
       beacon(16, 9.8, -8, 0.3, '#ffd166');
       break;
     }
@@ -300,7 +300,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.BoxGeometry(w, h, d), '#5c2626', { y: h / 2 });
       p(new THREE.BoxGeometry(8, 16, 8), '#4a1f1f', { x: 15, y: 8, z: -2 });
       for (const bx of [-8, 0, 8]) signBox(bx, 3.5, d / 2 + 0.2, 6, 6, 0.3, '#ff7a4d');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 5.0, winW: 1.6, winH: 1.4, litChance: 0.35, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 5.0, winW: 1.6, winH: 1.4, litChance: 0.24, baseOffset: 0.9 });
       beacon(15, 16.6, -2, 0.35, '#ff3344');
       break;
     }
@@ -312,7 +312,7 @@ function addCivicLandmark(ctx, item, spot) {
         p(new THREE.BoxGeometry(1, 10, 1), '#b8c2d6', { x: cx, y: 5, z: d / 2 + 1.5 });
       }
       signBox(0, 5, d / 2 + 0.3, 28, 7, 0.4, '#7fd7ff');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.5, colSpacing: 5.5, winW: 2.0, winH: 2.0, litChance: 0.4, baseOffset: 1.2 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.5, colSpacing: 5.5, winW: 2.0, winH: 2.0, litChance: 0.27, baseOffset: 1.2 });
       break;
     }
     case 'ferry_terminal': {
@@ -321,7 +321,7 @@ function addCivicLandmark(ctx, item, spot) {
       p(new THREE.BoxGeometry(w + 4, 1, d + 6), '#1c2333', { y: h + 0.6 });
       p(new THREE.BoxGeometry(18, 2, 10), '#3a4152', { y: 1, z: -15 });
       signBox(0, h - 2, d / 2 + 0.3, 20, 1.4, 0.4, '#38bdf8');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.6, colSpacing: 5.5, winW: 2.6, winH: 2.2, litChance: 0.55, baseOffset: 0.8 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.6, colSpacing: 5.5, winW: 2.6, winH: 2.2, litChance: 0.37, baseOffset: 0.8 });
       beacon(0, h + 1.6, 0, 0.45, '#38bdf8');
       break;
     }
@@ -409,14 +409,19 @@ export function createBuildings(worldData, topY) {
 
   // ---------- adaptive frontage walker ----------
   function placeAlongRoads(cfg) {
-    const roadSet = new Set(cfg.roadIds);
+    const roadSet = cfg.roadIds ? new Set(cfg.roadIds) : null;
+    const useFilter = typeof cfg.roadFilter === 'function';
     let placedCount = 0;
     const fallback = cfg.fallbackStep;
     const gap = cfg.gap;
 
     for (const road of worldData.roads) {
       if (placedCount >= cfg.count) break;
-      if (!roadSet.has(road.id)) continue;
+      if (useFilter) {
+        if (!cfg.roadFilter(road)) continue;
+      } else if (roadSet) {
+        if (!roadSet.has(road.id)) continue;
+      }
 
       const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
       const len = curve.getLength();
@@ -428,7 +433,7 @@ export function createBuildings(worldData, topY) {
       ];
 
       let safety = 0;
-      while (placedCount < cfg.count && safety < 600) {
+      while (placedCount < cfg.count && safety < 1400) {
         safety++;
         let anyActive = false;
 
@@ -592,7 +597,7 @@ export function createBuildings(worldData, topY) {
 
       for (const c of boxCorners(x, z, w, dpt, ry)) {
         if (Math.hypot(c.x, c.z) > maxIslandRadius - 10) return null;
-        if (roadEdgeClearance(c.x, c.z, roadSamples) < 1.5) return null;
+        if (roadEdgeClearance(c.x, c.z, roadSamples) < 1.2) return null;
       }
 
       placed.push({ x, z, r: rCol });
@@ -619,98 +624,95 @@ export function createBuildings(worldData, topY) {
     }
   });
 
-  // ---------- apartments ----------
-  const aptRoadIds = new Set(B.apartmentRoadIds);
-  let apartmentsPlaced = 0;
+  // ---------- apartments (adaptive frontage) ----------
+  placeAlongRoads({
+    roadIds: B.apartmentRoadIds,
+    count: B.apartmentCount,
+    fallbackStep: B.apartmentFallbackStep,
+    gap: B.apartmentGap,
+    build: (road, side, p, tan, nx, nz) => {
+      const w = B.apartmentMinW + Math.random() * B.apartmentWRange;
+      const dpt = B.apartmentMinD + Math.random() * B.apartmentDRange;
+      const h = B.apartmentMinH + Math.random() * B.apartmentHRange;
+      const offset = road.width / 2 + B.apartmentSetback + dpt / 2;
+      const x = p.x + nx * side * offset;
+      const z = p.z + nz * side * offset;
+      const ry = Math.atan2(-tan.z, tan.x);
+      const rCol = Math.max(w, dpt) / 2;
 
-  for (const road of worldData.roads) {
-    if (apartmentsPlaced >= B.apartmentCount) break;
-    if (!aptRoadIds.has(road.id)) continue;
+      if (Math.hypot(x, z) > maxIslandRadius - 20) return null;
+      if (Math.hypot(x - dcx, z - dcz) < B.apartmentDowntownExclusion) return null;
+      if (isInsidePark(x, z, parks)) return null;
+      if (roadEdgeClearance(x, z, roadSamples) < B.apartmentClearance) return null;
+      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + rCol + 4)) return null;
 
-    const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
-    const len = curve.getLength();
-    const pitch = B.apartmentPitch;
+      for (const c of boxCorners(x, z, w, dpt, ry)) {
+        if (Math.hypot(c.x, c.z) > maxIslandRadius - 8) return null;
+        if (roadEdgeClearance(c.x, c.z, roadSamples) < (B.apartmentCornerClearance ?? 1.2)) return null;
+      }
 
-    for (let dd = pitch * 0.5; dd < len - 12 && apartmentsPlaced < B.apartmentCount; dd += pitch) {
-      const t = dd / len;
-      const p = curve.getPointAt(t);
-      const tan = curve.getTangentAt(t);
-      const nx = -tan.z, nz = tan.x;
+      placed.push({ x, z, r: rCol });
 
-      for (const side of [1, -1]) {
-        if (apartmentsPlaced >= B.apartmentCount) break;
+      const color = new THREE.Color().setHSL(0.09 + Math.random() * 0.03, 0.18, 0.16 + Math.random() * 0.06);
+      buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'apartment' });
 
-        const w = B.apartmentMinW + Math.random() * B.apartmentWRange;
-        const dpt = B.apartmentMinD + Math.random() * B.apartmentDRange;
-        const h = B.apartmentMinH + Math.random() * B.apartmentHRange;
-        const offset = road.width / 2 + B.apartmentSetback + dpt / 2;
+      addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.apartmentWindow, B.palettes.warmDim);
+      addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY);
+
+      return { ok: true, width: w };
+    }
+  });
+
+  // ---------- detached houses (snapped to roads inside Residential North) ----------
+  const northDistrict = worldData.districts.find((d) => d.id === B.houseDistrictId);
+  if (northDistrict) {
+    const houseRoadTypes = new Set(B.houseRoadTypes || []);
+    placeAlongRoads({
+      roadFilter: (road) => houseRoadTypes.has(road.type),
+      count: B.houseCount,
+      fallbackStep: B.houseFallbackStep,
+      gap: B.houseGap,
+      build: (road, side, p, tan, nx, nz) => {
+        const w = B.houseMinW + Math.random() * B.houseWRange;
+        const dpt = B.houseMinD + Math.random() * B.houseDRange;
+        const h = B.houseMinH + Math.random() * B.houseHRange;
+        const roofH = B.houseRoofMin + Math.random() * B.houseRoofRange;
+        const pad = B.houseGardenPad;
+        const offset = road.width / 2 + (B.houseSetback ?? 8) + dpt / 2;
         const x = p.x + nx * side * offset;
         const z = p.z + nz * side * offset;
 
-        if (Math.hypot(x, z) > maxIslandRadius - 20) continue;
-        if (Math.hypot(x - dcx, z - dcz) < B.apartmentDowntownExclusion) continue;
-        if (isInsidePark(x, z, parks)) continue;
-        if (roadEdgeClearance(x, z, roadSamples) < B.apartmentClearance) continue;
-        const r = Math.max(w, dpt) / 2;
-        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 4)) continue;
+        const distN = Math.hypot(x - northDistrict.centre.x, z - northDistrict.centre.z);
+        if (distN > northDistrict.radius * (B.houseDistrictRadiusFactor ?? 0.95)) return null;
+        if (Math.hypot(x, z) > maxIslandRadius) return null;
+        if (isInsidePark(x, z, parks)) return null;
+        if (roadEdgeClearance(x, z, roadSamples) < B.houseClearance) return null;
 
-        placed.push({ x, z, r });
-        apartmentsPlaced++;
+        const r = Math.max(w + pad * 2, dpt + pad * 2) / 2;
+        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r)) return null;
 
         const ry = Math.atan2(-tan.z, tan.x);
-        const color = new THREE.Color().setHSL(0.09 + Math.random() * 0.03, 0.18, 0.16 + Math.random() * 0.06);
-        buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'apartment' });
+        placed.push({ x, z, r });
 
-        addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.apartmentWindow, B.palettes.warmDim);
-        addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY);
+        buildingItems.push({
+          x, z, w, h, d: dpt, ry,
+          color: new THREE.Color().setHSL(0.58 + Math.random() * 0.05, 0.22, 0.13 + Math.random() * 0.05),
+          kind: 'house'
+        });
+        roofItems.push({
+          x, y: topY + h, z, w: w + 0.6, h: roofH, d: dpt + 0.8,
+          ry, color: new THREE.Color(B.homeRoofColor)
+        });
+        groundItems.push({
+          x, z, y: topY + 0.14,
+          sx: w + pad * 2, sy: 0.1, sz: dpt + pad * 2,
+          ry, color: B.homeGardenColor
+        });
+        addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.houseWindow, B.palettes.warmDim);
+
+        return { ok: true, width: w };
       }
-    }
-  }
-
-  // ---------- detached houses (Residential North) ----------
-  const northDistrict = worldData.districts.find((d) => d.id === B.houseDistrictId);
-  let housesPlaced = 0;
-
-  if (northDistrict) {
-    for (let attempt = 0; attempt < B.houseCount * 120 && housesPlaced < B.houseCount; attempt++) {
-      const angle = Math.random() * Math.PI * 2;
-      const dist = Math.sqrt(Math.random()) * northDistrict.radius * 0.92;
-      const x = northDistrict.centre.x + Math.cos(angle) * dist;
-      const z = northDistrict.centre.z + Math.sin(angle) * dist;
-
-      if (Math.hypot(x, z) > maxIslandRadius) continue;
-      if (isInsidePark(x, z, parks)) continue;
-
-      const w = B.houseMinW + Math.random() * B.houseWRange;
-      const d = B.houseMinD + Math.random() * B.houseDRange;
-      const h = B.houseMinH + Math.random() * B.houseHRange;
-      const roofH = B.houseRoofMin + Math.random() * B.houseRoofRange;
-      const pad = B.houseGardenPad;
-      const r = Math.max(w + pad * 2, d + pad * 2) / 2;
-
-      if (roadEdgeClearance(x, z, roadSamples) < B.houseClearance) continue;
-      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r)) continue;
-
-      placed.push({ x, z, r });
-      housesPlaced++;
-
-      const ry = Math.random() * Math.PI * 2;
-      buildingItems.push({
-        x, z, w, h, d, ry,
-        color: new THREE.Color().setHSL(0.58 + Math.random() * 0.05, 0.22, 0.13 + Math.random() * 0.05),
-        kind: 'house'
-      });
-      roofItems.push({
-        x, y: topY + h, z, w: w + 0.6, h: roofH, d: d + 0.8,
-        ry, color: new THREE.Color(B.homeRoofColor)
-      });
-      groundItems.push({
-        x, z, y: topY + 0.14,
-        sx: w + pad * 2, sy: 0.1, sz: d + pad * 2,
-        ry, color: B.homeGardenColor
-      });
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, B.houseWindow, B.palettes.warmDim);
-    }
+    });
   }
 
   // ---------- sheds ----------
