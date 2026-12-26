@@ -34,6 +34,12 @@
       </div>
     </div>
   </div>
+  <script>
+    window.addEventListener('error', (e) => {
+      const el = document.getElementById('stats');
+      if (el) el.textContent = 'ERR: ' + (e.message || e.error || e);
+    });
+  </script>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
