@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { COCKPIT } from '../cockpit.js';
 
 const PIER_DEFS = [
   { angle: 0.08, length: 100, width: 14, boats: 1, crane: false },
@@ -9,11 +10,12 @@ const PIER_DEFS = [
 ];
 
 export function createHarbour(worldData, topY) {
+  const H = COCKPIT.harbour;
   const group = new THREE.Group();
   group.name = 'Paradisio_Harbour';
 
-  const baseRadius = worldData.island.radiusX - 11;
-  const deckTopY = topY + 0.06;
+  const baseRadius = worldData.island.radiusX - H.baseRadiusOffset;
+  const deckTopY = topY + H.deckTopYOffset;
 
   const deckMat = new THREE.MeshStandardMaterial({ color: '#2c313c', roughness: 0.9 });
   const shedMat = new THREE.MeshStandardMaterial({ color: '#1d2838', roughness: 0.85 });
@@ -193,7 +195,7 @@ export function createHarbour(worldData, topY) {
 
   const buoyAngles = [0.17, 0.36, 0.56, 0.76];
   buoyAngles.forEach((a, i) => {
-    const r = baseRadius + 160;
+    const r = baseRadius + H.buoyExtraRadius;
     const buoy = new THREE.Group();
     buoy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
 
