@@ -95,34 +95,29 @@ export function createAtmosphere(worldData) {
 
   const moonLight = new THREE.DirectionalLight('#bfdbfe', 0.75);
   moonLight.name = 'Moon_Light';
-  moonLight.position.set(-240, 420, 180);
+  moonLight.position.set(-600, 900, 450);
   moonLight.castShadow = true;
   moonLight.shadow.mapSize.set(1024, 1024);
   group.add(moonLight);
 
-  const harbourGlow = new THREE.PointLight('#38bdf8', 1.4, 360);
+  const harbourGlow = new THREE.PointLight('#38bdf8', 1.4, 900);
   harbourGlow.name = 'Harbour_Glow';
-  harbourGlow.position.set(216, 54, 72);
+  harbourGlow.position.set(760, 90, 260);
   group.add(harbourGlow);
 
-  const downtownGlow = new THREE.PointLight('#ffd166', 1.8, 450);
+  const downtownGlow = new THREE.PointLight('#ffd166', 1.8, 1100);
   downtownGlow.name = 'Downtown_Glow';
-  downtownGlow.position.set(54, 66, -36);
+  downtownGlow.position.set(0, 110, -80);
   group.add(downtownGlow);
 
-  const moonPosition = new THREE.Vector3(-650, 430, -1050);
+  const moonPosition = new THREE.Vector3(-1950, 1290, -3150);
 
   const moonSprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: makeMoonTexture(),
-      transparent: true,
-      depthWrite: false,
-      fog: false
-    })
+    new THREE.SpriteMaterial({ map: makeMoonTexture(), transparent: true, depthWrite: false, fog: false })
   );
   moonSprite.name = 'Moon_Disc';
   moonSprite.position.copy(moonPosition);
-  moonSprite.scale.set(420, 420, 1);
+  moonSprite.scale.set(1260, 1260, 1);
   group.add(moonSprite);
 
   const moonHalo = new THREE.Sprite(
@@ -137,10 +132,10 @@ export function createAtmosphere(worldData) {
   );
   moonHalo.name = 'Moon_Halo';
   moonHalo.position.copy(moonPosition);
-  moonHalo.scale.set(820, 820, 1);
+  moonHalo.scale.set(2460, 2460, 1);
   group.add(moonHalo);
 
-  const horizonGeo = new THREE.CylinderGeometry(1700, 1700, 170, 48, 1, true);
+  const horizonGeo = new THREE.CylinderGeometry(4800, 4800, 400, 64, 1, true);
   const horizonMat = new THREE.MeshBasicMaterial({
     map: makeHorizonTexture(),
     transparent: true,
@@ -151,7 +146,7 @@ export function createAtmosphere(worldData) {
   });
   const horizon = new THREE.Mesh(horizonGeo, horizonMat);
   horizon.name = 'Horizon_Glow';
-  horizon.position.y = 65;
+  horizon.position.y = 150;
   group.add(horizon);
 
   const starPositions = [];
@@ -160,10 +155,10 @@ export function createAtmosphere(worldData) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (let i = 0; i < 520; i++) {
+  for (let i = 0; i < 800; i++) {
     const theta = rnd() * Math.PI * 2;
     const phi = Math.acos(0.18 + rnd() * 0.82);
-    const r = 2200;
+    const r = 5200;
     starPositions.push(
       Math.sin(phi) * Math.cos(theta) * r,
       Math.cos(phi) * r,
@@ -194,8 +189,8 @@ export function createAtmosphere(worldData) {
 
   const rX = worldData.island.radiusX;
   const startR = rX * 1.06;
-  const endR = 1180;
-  const streakCount = 110;
+  const endR = 3000;
+  const streakCount = 140;
 
   const reflGeo = new THREE.PlaneGeometry(1, 1);
   reflGeo.rotateX(-Math.PI / 2);
@@ -203,7 +198,7 @@ export function createAtmosphere(worldData) {
     map: makeMoonStreakTexture(),
     color: '#d9c8ff',
     transparent: true,
-    opacity: 0.38,
+    opacity: 0.35,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
@@ -225,12 +220,12 @@ export function createAtmosphere(worldData) {
   for (let i = 0; i < streakCount; i++) {
     const t = rr();
     const dist = startR + Math.pow(t, 0.85) * (endR - startR);
-    const spread = 26 + (dist - startR) * 0.12;
+    const spread = 40 + (dist - startR) * 0.12;
     const lat = (rr() - 0.5) * spread;
     const x = nx * dist + perpX * lat;
     const z = nz * dist + perpZ * lat;
-    const streakLen = 22 + rr() * 55;
-    const width = 1.6 + rr() * 3.2;
+    const streakLen = 30 + rr() * 80;
+    const width = 2.5 + rr() * 4;
 
     dummy.position.set(x, 0.065, z);
     dummy.rotation.set(0, streakYaw, 0);
@@ -242,12 +237,7 @@ export function createAtmosphere(worldData) {
   moonReflection.instanceMatrix.needsUpdate = true;
   group.add(moonReflection);
 
-  const fog = new THREE.Fog(
-    night.fogColour,
-    night.fogNear,
-    night.fogFar
-  );
-
+  const fog = new THREE.Fog(night.fogColour, night.fogNear, night.fogFar);
   group.userData.fog = fog;
   return group;
 }
