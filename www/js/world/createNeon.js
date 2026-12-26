@@ -164,7 +164,7 @@ export function createNeon(worldData, topY, buildings = []) {
       if (angle < 1.0 && radius < rX + 180) continue;
 
       positions[placed * 3] = Math.cos(angle) * radius;
-      positions[placed * 3 + 1] = 0.12 + rand() * 0.12;
+      positions[placed * 3 + 1] = 0.35 + rand() * 0.15;
       positions[placed * 3 + 2] = Math.sin(angle) * radius;
       placed++;
     }
