@@ -54,7 +54,7 @@ const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
   window.innerWidth / window.innerHeight,
   0.1,
-  2600
+  12000
 );
 
 const atmosphere = createAtmosphere(worldData);
@@ -78,7 +78,7 @@ scene.add(roads);
 const buildings = createBuildings(worldData, topY);
 scene.add(buildings);
 
-const palms = createPalms(worldData, topY, buildings.userData.buildings);
+const palms = createPalms(worldData, topY);
 scene.add(palms);
 
 const harbour = createHarbour(worldData, topY);
@@ -106,14 +106,18 @@ const dashCount = dashMesh ? dashMesh.count : 0;
 const buildingList = buildings.userData.buildings || [];
 let towerCount = 0;
 let homeCount = 0;
+let villaCount = 0;
+let shedCount = 0;
 for (const b of buildingList) {
-  if (b.h >= 16) towerCount++;
-  else homeCount++;
+  if (b.kind === 'tower') towerCount++;
+  else if (b.kind === 'home') homeCount++;
+  else if (b.kind === 'villa') villaCount++;
+  else if (b.kind === 'shed') shedCount++;
 }
 
 let portCount = 0;
 harbour.children.forEach((child) => {
-  if (child.name && child.name.startsWith('Pier_')) portCount++;
+  if (child.name && /^Pier_\d+$/.test(child.name)) portCount++;
 });
 
 const lookTarget = new THREE.Vector3();
@@ -124,9 +128,9 @@ function placeChaseCamera(dt, snap) {
   const hy = heli.group.position.y;
   const hz = heli.group.position.z;
 
-  const desiredX = hx + Math.sin(yaw) * 17;
-  const desiredY = hy + 6.5;
-  const desiredZ = hz + Math.cos(yaw) * 17;
+  const desiredX = hx + Math.sin(yaw) * 20;
+  const desiredY = hy + 7.5;
+  const desiredZ = hz + Math.cos(yaw) * 20;
 
   if (snap) {
     camera.position.set(desiredX, desiredY, desiredZ);
@@ -140,7 +144,7 @@ function placeChaseCamera(dt, snap) {
   const fwdX = -Math.sin(yaw);
   const fwdZ = -Math.cos(yaw);
 
-  lookTarget.set(hx + fwdX * 8, hy + 1.4, hz + fwdZ * 8);
+  lookTarget.set(hx + fwdX * 10, hy + 1.6, hz + fwdZ * 10);
   camera.lookAt(lookTarget);
 }
 
@@ -156,7 +160,7 @@ let fps = 0;
 function updateStats() {
   if (!statsEl) return;
   statsEl.textContent =
-    `P ${palmCount} · D ${dashCount} · H ${homeCount} · T ${towerCount} · Pt ${portCount} · FPS ${fps} · DC ${renderer.info.render.calls}`;
+    `P ${palmCount} · D ${dashCount} · H ${homeCount} · T ${towerCount} · V ${villaCount} · Pt ${portCount} · FPS ${fps} · DC ${renderer.info.render.calls}`;
 }
 
 updateStats();
@@ -189,7 +193,9 @@ setTimeout(() => {
     palms: palmCount,
     roadDashes: dashCount,
     residentialHomes: homeCount,
-    districtSkyscrapers: towerCount,
+    districtTowers: towerCount,
+    villas: villaCount,
+    dockSheds: shedCount,
     ports: portCount,
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles
