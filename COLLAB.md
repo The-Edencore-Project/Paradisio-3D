@@ -52,6 +52,8 @@ Rules:
 - Do not overuse emoji
 - Code files should remain clean unless agreed otherwise
 
+# There is never 2 or more options: There is only the best option. 
+
 ## Workflow
 
 1. Review the current repository
