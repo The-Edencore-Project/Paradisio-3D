@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { COCKPIT } from './cockpit.js';
 import { createIsland } from './world/createIsland.js';
 import { createRoads } from './world/createRoads.js';
 import { createBuildings } from './world/createBuildings.js';
@@ -25,7 +26,7 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: 'high-performance'
 });
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, COCKPIT.renderer.maxPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -40,7 +41,7 @@ canvas.addEventListener('webglcontextlost', (event) => {
   console.warn('WebGL context lost');
   setTimeout(() => {
     if (contextLost) window.location.reload();
-  }, 1500);
+  }, COCKPIT.renderer.contextLossReloadMs);
 }, false);
 
 canvas.addEventListener('webglcontextrestored', () => {
@@ -54,8 +55,8 @@ scene.background = new THREE.Color(worldData.night.skyColour);
 const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
   window.innerWidth / window.innerHeight,
-  4.0,
-  12000
+  COCKPIT.renderer.cameraNear,
+  COCKPIT.renderer.cameraFar
 );
 
 const atmosphere = createAtmosphere(worldData);
@@ -129,14 +130,14 @@ function placeChaseCamera(dt, snap) {
   const hy = heli.group.position.y;
   const hz = heli.group.position.z;
 
-  const desiredX = hx + Math.sin(yaw) * 20;
-  const desiredY = hy + 7.5;
-  const desiredZ = hz + Math.cos(yaw) * 20;
+  const desiredX = hx + Math.sin(yaw) * COCKPIT.camera.followBack;
+  const desiredY = hy + COCKPIT.camera.followUp;
+  const desiredZ = hz + Math.cos(yaw) * COCKPIT.camera.followBack;
 
   if (snap) {
     camera.position.set(desiredX, desiredY, desiredZ);
   } else {
-    const k = 1 - Math.exp(-3.5 * dt);
+    const k = 1 - Math.exp(-COCKPIT.camera.lerp * dt);
     camera.position.x += (desiredX - camera.position.x) * k;
     camera.position.y += (desiredY - camera.position.y) * k;
     camera.position.z += (desiredZ - camera.position.z) * k;
@@ -145,7 +146,11 @@ function placeChaseCamera(dt, snap) {
   const fwdX = -Math.sin(yaw);
   const fwdZ = -Math.cos(yaw);
 
-  lookTarget.set(hx + fwdX * 10, hy + 1.6, hz + fwdZ * 10);
+  lookTarget.set(
+    hx + fwdX * COCKPIT.camera.lookForward,
+    hy + COCKPIT.camera.lookUp,
+    hz + fwdZ * COCKPIT.camera.lookForward
+  );
   camera.lookAt(lookTarget);
 }
 
@@ -179,7 +184,7 @@ function animate(now) {
   renderer.render(scene, camera);
 
   frameCount++;
-  if (now - lastStatsTime >= 500) {
+  if (now - lastStatsTime >= COCKPIT.renderer.statsIntervalMs) {
     fps = Math.round((frameCount * 1000) / (now - lastStatsTime));
     frameCount = 0;
     lastStatsTime = now;
@@ -201,7 +206,7 @@ setTimeout(() => {
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles
   });
-}, 1200);
+}, COCKPIT.renderer.statsLogDelayMs);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
