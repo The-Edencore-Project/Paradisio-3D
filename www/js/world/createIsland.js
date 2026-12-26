@@ -40,7 +40,7 @@ export function createIsland(worldData) {
 
   const beach = new THREE.Mesh(beachGeometry, beachMaterial);
   beach.name = 'Coastal_Beach';
-  beach.position.y = topY - 0.12;
+  beach.position.y = topY - 0.35;
   beach.receiveShadow = true;
   group.add(beach);
 
