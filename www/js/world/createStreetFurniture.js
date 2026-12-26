@@ -376,7 +376,7 @@ export function createStreetFurniture(worldData, topY) {
       opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      sizeAttenuation: true
+      sizeAttenuation: false
     });
 
     const points = new THREE.Points(geo, mat);
@@ -388,10 +388,10 @@ export function createStreetFurniture(worldData, topY) {
 
   addGlowPoints(
     lampPositions.map((p) => ({ x: p.x, y: topY + 4.7, z: p.z, color: warmGlow })),
-    1.4
+    5
   );
 
-  addGlowPoints(signalGlowItems, 1.0);
+  addGlowPoints(signalGlowItems, 4);
 
   return group;
 }
