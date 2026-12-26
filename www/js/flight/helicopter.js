@@ -1,19 +1,9 @@
 import * as THREE from 'three';
-
-const START_ALT = 45;
-const MAX_ALT = 220;
-const MAX_CLIMB = 24;
-const MAX_SPEED = 75;
-const MAX_REVERSE = 22;
-const ACCEL = 32;
-const BRAKE = 48;
-const DRAG = 0.5;
-const YAW_RATE = 1.05;
-const WATER_MIN_ALT = 3.0;
-const LAND_CLEARANCE = 1.25;
-const BOUND_RADIUS_MARGIN = 1300;
+import { COCKPIT } from '../cockpit.js';
 
 export function createHelicopter(worldData) {
+  const F = COCKPIT.flight;
+
   const group = new THREE.Group();
   group.name = 'Paradisio_Helicopter';
   group.rotation.order = 'YXZ';
@@ -99,33 +89,33 @@ export function createHelicopter(worldData) {
   let yaw = 0;
   let climbSpeed = 0;
 
-  group.position.set(0, START_ALT, 760);
+  group.position.set(0, F.startAlt, F.startZ);
   group.rotation.y = 0;
 
   const islandRadius = worldData.island.radiusX;
   const topY = worldData.island.topY ?? 2.4;
-  const landMinAlt = topY + LAND_CLEARANCE;
-  const maxRadius = islandRadius + BOUND_RADIUS_MARGIN;
+  const landMinAlt = topY + F.landClearance;
+  const maxRadius = islandRadius + F.boundRadiusMargin;
 
   function update(dt, controls, time) {
     const turnInput = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
-    yaw += turnInput * YAW_RATE * dt;
+    yaw += turnInput * F.yawRate * dt;
 
     if (controls.forward) {
-      speed = Math.min(speed + ACCEL * dt, MAX_SPEED);
+      speed = Math.min(speed + F.accel * dt, F.maxSpeed);
     } else if (controls.backward) {
       if (speed > 0) {
-        speed = Math.max(0, speed - BRAKE * dt);
+        speed = Math.max(0, speed - F.brake * dt);
       } else {
-        speed = Math.max(speed - ACCEL * 0.6 * dt, -MAX_REVERSE);
+        speed = Math.max(speed - F.accel * 0.6 * dt, -F.maxReverse);
       }
     } else {
-      speed *= Math.exp(-DRAG * dt);
+      speed *= Math.exp(-F.drag * dt);
       if (Math.abs(speed) < 0.05) speed = 0;
     }
 
     const climbInput = (controls.up ? 1 : 0) - (controls.down ? 1 : 0);
-    climbSpeed += (climbInput * MAX_CLIMB - climbSpeed) * Math.min(5 * dt, 1);
+    climbSpeed += (climbInput * F.maxClimb - climbSpeed) * Math.min(5 * dt, 1);
 
     const fwdX = -Math.sin(yaw);
     const fwdZ = -Math.cos(yaw);
@@ -136,14 +126,14 @@ export function createHelicopter(worldData) {
 
     const distFromCentre = Math.hypot(group.position.x, group.position.z);
     const overLand = distFromCentre < islandRadius * 0.985;
-    const floorAlt = overLand ? landMinAlt : WATER_MIN_ALT;
+    const floorAlt = overLand ? landMinAlt : F.waterMinAlt;
 
     if (group.position.y <= floorAlt) {
       group.position.y = floorAlt;
       if (climbSpeed < 0) climbSpeed = 0;
     }
-    if (group.position.y >= MAX_ALT) {
-      group.position.y = MAX_ALT;
+    if (group.position.y >= F.maxAlt) {
+      group.position.y = F.maxAlt;
       if (climbSpeed > 0) climbSpeed = 0;
     }
 
@@ -156,16 +146,16 @@ export function createHelicopter(worldData) {
 
     group.rotation.y = yaw;
 
-    const targetRoll = turnInput * 0.36;
-    const targetPitch = -(speed / MAX_SPEED) * 0.14;
+    const targetRoll = turnInput * F.rollFactor;
+    const targetPitch = -(speed / F.maxSpeed) * F.pitchFactor;
 
-    group.rotation.z += (targetRoll - group.rotation.z) * Math.min(6 * dt, 1);
-    group.rotation.x += (targetPitch - group.rotation.x) * Math.min(6 * dt, 1);
+    group.rotation.z += (targetRoll - group.rotation.z) * Math.min(F.attitudeLerp * dt, 1);
+    group.rotation.x += (targetPitch - group.rotation.x) * Math.min(F.attitudeLerp * dt, 1);
 
-    mainRotor.rotation.y += 26 * dt;
-    tailRotor.rotation.x += 38 * dt;
+    mainRotor.rotation.y += F.mainRotorSpeed * dt;
+    tailRotor.rotation.x += F.tailRotorSpeed * dt;
 
-    strobe.visible = (time % 1.4) < 0.09;
+    strobe.visible = (time % F.strobePeriod) < F.strobeVisibleTime;
   }
 
   return { group, update };
