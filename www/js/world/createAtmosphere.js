@@ -227,7 +227,7 @@ export function createAtmosphere(worldData) {
     const streakLen = 30 + rr() * 80;
     const width = 2.5 + rr() * 4;
 
-    dummy.position.set(x, 0.065, z);
+    dummy.position.set(x, 0.30, z);
     dummy.rotation.set(0, streakYaw, 0);
     dummy.scale.set(width, 1, streakLen);
     dummy.updateMatrix();
