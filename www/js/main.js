@@ -34,7 +34,7 @@ const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
   window.innerWidth / window.innerHeight,
   0.1,
-  900
+  2600
 );
 
 const atmosphere = createAtmosphere(worldData);
