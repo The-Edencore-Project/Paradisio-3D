@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
 const BUILDING_DENSITY_DIVISOR = {
-  high: 26,
-  medium: 46,
-  low: 80
+  high: 80,
+  medium: 140,
+  low: 240
 };
 
 const WINDOW_COLORS = ['#ffd166', '#ffbe46', '#ffe9b0', '#ff9f43'];
@@ -186,6 +186,7 @@ export function createBuildings(worldData, topY) {
 
   const roadSamples = sampleRoads(worldData);
   const parks = worldData.parks || [];
+  const maxIslandRadius = worldData.island.radiusX - 13;
 
   const placed = [];
   const buildingItems = [];
@@ -233,7 +234,7 @@ export function createBuildings(worldData, topY) {
   }
 
   worldData.districts.forEach((district) => {
-    const divisor = BUILDING_DENSITY_DIVISOR[district.density] || 60;
+    const divisor = BUILDING_DENSITY_DIVISOR[district.density] || 180;
     const count = Math.max(
       4,
       Math.round((district.radius * district.radius) / divisor)
@@ -247,7 +248,7 @@ export function createBuildings(worldData, topY) {
       const x = district.centre.x + Math.cos(angle) * distance;
       const z = district.centre.z + Math.sin(angle) * distance;
 
-      if (Math.hypot(x, z) > 122) continue;
+      if (Math.hypot(x, z) > maxIslandRadius) continue;
       if (isInsidePark(x, z, parks)) continue;
 
       const { w, d, h } = getDimensions(district, worldData);
@@ -280,8 +281,8 @@ export function createBuildings(worldData, topY) {
 
   // ---- street-front low-rise pass ----
   const streetTypes = new Set(['street', 'local', 'industrial', 'back']);
-  const MAX_STREET_FRONTS = 80;
-  const MAX_PER_ROAD = 6;
+  const MAX_STREET_FRONTS = 240;
+  const MAX_PER_ROAD = 10;
   const STREET_STEP = 17;
   const dcx = downtown ? downtown.centre.x : 0;
   const dcz = downtown ? downtown.centre.z : 0;
@@ -321,8 +322,8 @@ export function createBuildings(worldData, topY) {
         const x = p.x + nx * side * offset;
         const z = p.z + nz * side * offset;
 
-        if (Math.hypot(x, z) > 122) continue;
-        if (Math.hypot(x - dcx, z - dcz) < 40) continue;
+        if (Math.hypot(x, z) > maxIslandRadius) continue;
+        if (Math.hypot(x - dcx, z - dcz) < 120) continue;
         if (isInsidePark(x, z, parks)) continue;
         if (isOnRoad(x, z, footprint, roadSamples)) continue;
         if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint)) continue;
