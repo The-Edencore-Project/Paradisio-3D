@@ -6,17 +6,28 @@ const KEY_MAP = {
   arrowup: 'forward',
   w: 'forward',
   arrowdown: 'backward',
-  s: 'backward'
+  s: 'backward',
+  ' ': 'up',
+  shift: 'down'
 };
 
 export function createControls() {
-  const state = { left: false, right: false, forward: false, backward: false };
+  const state = {
+    left: false,
+    right: false,
+    forward: false,
+    backward: false,
+    up: false,
+    down: false
+  };
 
   const buttons = {
     left: document.getElementById('btnLeft'),
     right: document.getElementById('btnRight'),
     forward: document.getElementById('btnForward'),
-    backward: document.getElementById('btnBackward')
+    backward: document.getElementById('btnBackward'),
+    up: document.getElementById('btnUp'),
+    down: document.getElementById('btnDown')
   };
 
   const set = (name, down) => {
