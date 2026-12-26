@@ -126,20 +126,20 @@ function getDimensions(district, worldData) {
 function addWindows(windowItems, x, z, topY, w, d, h) {
   const rows = Math.max(1, Math.floor(h / 3.2));
   const rowStep = (h - 1.2) / (rows + 0.4);
-  const sy = Math.min(0.9, rowStep * 0.5);
+  const sy = Math.min(0.34, rowStep * 0.5);
 
   for (let row = 0; row < rows; row++) {
     const y = topY + 1.0 + (row + 0.5) * rowStep;
 
     for (let side = 0; side < 4; side++) {
       const faceWidth = side < 2 ? w : d;
-      const cols = Math.max(2, Math.round(faceWidth / 1.6));
+      const cols = Math.max(1, Math.round(faceWidth / 2.4));
       const cell = faceWidth / cols;
-      const winW = Math.max(0.32, cell * 0.45);
-      const depth = 0.1;
+      const winW = Math.max(0.18, Math.min(0.24, cell * 0.45));
+      const depth = 0.06;
 
       for (let c = 0; c < cols; c++) {
-        if (Math.random() < 0.22) continue;
+        if (Math.random() < 0.65) continue;
 
         const offset = -faceWidth / 2 + cell * (c + 0.5);
 
@@ -152,7 +152,7 @@ function addWindows(windowItems, x, z, topY, w, d, h) {
           windowItems.push({
             x: x + offset,
             y,
-            z: z + dir * (d / 2 + 0.06),
+            z: z + dir * (d / 2 + 0.03),
             sx: winW,
             sy,
             sz: depth,
@@ -161,7 +161,7 @@ function addWindows(windowItems, x, z, topY, w, d, h) {
         } else {
           const dir = side === 2 ? 1 : -1;
           windowItems.push({
-            x: x + dir * (w / 2 + 0.06),
+            x: x + dir * (w / 2 + 0.03),
             y,
             z: z + offset,
             sx: depth,
