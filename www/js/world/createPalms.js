@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-
-const TRUNK_HEIGHT = 10;
-const FRONDS_PER_PALM = 7;
+import { COCKPIT } from '../cockpit.js';
 
 export function createPalms(worldData, topY) {
+  const P = COCKPIT.palms;
   const group = new THREE.Group();
   group.name = 'Paradisio_Palms';
 
@@ -11,14 +10,13 @@ export function createPalms(worldData, topY) {
   const palms = [];
 
   function addPalm(x, z, yaw, scale) {
-    if (palms.length >= 900) return;
-    if (Math.hypot(x, z) > islandRadius - 10) return;
+    if (palms.length >= P.maxCount) return;
+    if (Math.hypot(x, z) > islandRadius - P.islandMargin) return;
     palms.push({ x, z, yaw, scale });
   }
 
-  const bothSides = new Set(['coastal', 'arterial', 'main']);
-  const palmTypes = new Set(['coastal', 'arterial', 'main', 'street']);
-  const spacingFor = { coastal: 54, arterial: 54, main: 64, street: 76 };
+  const bothSides = new Set(P.bothSidesTypes);
+  const palmTypes = new Set(P.palmRoadTypes);
 
   (worldData.roads || []).forEach((road) => {
     if (!palmTypes.has(road.type)) return;
@@ -26,10 +24,10 @@ export function createPalms(worldData, topY) {
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
     const len = curve.getLength();
-    if (len < 60) return;
+    if (len < P.minRoadLength) return;
 
-    const spacing = spacingFor[road.type] || 64;
-    const offset = road.width / 2 + 1.4;
+    const spacing = P.spacing[road.type] || 64;
+    const offset = road.width / 2 + P.roadOffsetExtra;
     const both = bothSides.has(road.type);
     let idx = 0;
 
@@ -45,7 +43,7 @@ export function createPalms(worldData, topY) {
         const x = p.x + nx * offset * side;
         const z = p.z + nz * offset * side;
         const yaw = Math.atan2(tan.x, tan.z);
-        const scale = 0.95 + (idx % 3) * 0.07;
+        const scale = P.scaleMin + (idx % 3) * P.roadScaleStep;
         addPalm(x, z, yaw + (side > 0 ? 0 : Math.PI), scale);
       }
       idx++;
@@ -53,17 +51,16 @@ export function createPalms(worldData, topY) {
   });
 
   (worldData.parks || []).forEach((park) => {
-    const rings = [0.34, 0.72, 0.95];
-    rings.forEach((fr) => {
+    P.parkRings.forEach((fr) => {
       const r = park.radius * fr;
       const circ = Math.PI * 2 * r;
-      const count = Math.max(6, Math.round(circ / 12));
+      const count = Math.max(6, Math.round(circ / P.parkSpacing));
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2;
         const x = park.centre.x + Math.cos(a) * r;
         const z = park.centre.z + Math.sin(a) * r;
         const yaw = a + Math.PI / 2;
-        addPalm(x, z, yaw, 0.95 + (i % 3) * 0.06);
+        addPalm(x, z, yaw, P.scaleMin + (i % 3) * P.parkScaleStep);
       }
     });
   });
@@ -72,8 +69,8 @@ export function createPalms(worldData, topY) {
 
   const dummy = new THREE.Object3D();
 
-  const trunkGeo = new THREE.CylinderGeometry(0.22, 0.46, TRUNK_HEIGHT, 6);
-  trunkGeo.translate(0, TRUNK_HEIGHT / 2, 0);
+  const trunkGeo = new THREE.CylinderGeometry(0.22, 0.46, P.trunkHeight, 6);
+  trunkGeo.translate(0, P.trunkHeight / 2, 0);
   const trunkMat = new THREE.MeshStandardMaterial({ color: '#3a2c1f', roughness: 1.0 });
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, palms.length);
   trunks.name = 'Palm_Trunks';
@@ -97,7 +94,7 @@ export function createPalms(worldData, topY) {
   const frondMat = new THREE.MeshStandardMaterial({
     color: '#ffffff', roughness: 0.95, side: THREE.DoubleSide
   });
-  const fronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length * FRONDS_PER_PALM);
+  const fronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length * P.frondsPerPalm);
   fronds.name = 'Palm_Fronds';
 
   const frondColor = new THREE.Color();
@@ -109,16 +106,16 @@ export function createPalms(worldData, topY) {
     dummy.updateMatrix();
     trunks.setMatrixAt(i, dummy.matrix);
 
-    const crownY = topY + TRUNK_HEIGHT * p.scale - 0.2;
+    const crownY = topY + P.trunkHeight * p.scale - 0.2;
 
-    for (let f = 0; f < FRONDS_PER_PALM; f++) {
-      const angle = p.yaw + (f / FRONDS_PER_PALM) * Math.PI * 2;
+    for (let f = 0; f < P.frondsPerPalm; f++) {
+      const angle = p.yaw + (f / P.frondsPerPalm) * Math.PI * 2;
       const fs = p.scale;
       dummy.position.set(p.x, crownY, p.z);
       dummy.rotation.set(0, angle, 0);
       dummy.scale.set(fs, fs, fs);
       dummy.updateMatrix();
-      const fi = i * FRONDS_PER_PALM + f;
+      const fi = i * P.frondsPerPalm + f;
       fronds.setMatrixAt(fi, dummy.matrix);
 
       frondColor.setHSL(0.33 + ((f % 3) * 0.01), 0.42, 0.22 + ((i % 4) * 0.015));
