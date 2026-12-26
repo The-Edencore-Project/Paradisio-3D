@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
+import { transformGeo, paintGeo, mergeGeos } from '../world/mergeGeometry.js';
 
 export function createHelicopter(worldData) {
   const F = COCKPIT.flight;
@@ -12,64 +13,77 @@ export function createHelicopter(worldData) {
   const darkMat = new THREE.MeshStandardMaterial({ color: '#0f141d', roughness: 0.7 });
   const glassMat = new THREE.MeshStandardMaterial({ color: '#0c131e', roughness: 0.25, metalness: 0.5 });
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 4.2), bodyMat);
-  group.add(body);
+  // merged body parts
+  const bodyMesh = new THREE.Mesh(
+    mergeGeos([
+      transformGeo(new THREE.BoxGeometry(2.0, 1.0, 4.2)),
+      transformGeo(new THREE.BoxGeometry(0.5, 0.5, 3.4), { y: 0.22, z: 3.4 }),
+      transformGeo(new THREE.BoxGeometry(0.14, 1.1, 0.75), { y: 0.75, z: 5.1 })
+    ]),
+    bodyMat
+  );
+  group.add(bodyMesh);
 
-  const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 1.7), glassMat);
-  cockpit.position.set(0, 0.2, -1.9);
+  const cockpit = new THREE.Mesh(
+    transformGeo(new THREE.BoxGeometry(1.5, 0.72, 1.7), { y: 0.2, z: -1.9 }),
+    glassMat
+  );
   group.add(cockpit);
 
-  const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 3.4), bodyMat);
-  tailBoom.position.set(0, 0.22, 3.4);
-  group.add(tailBoom);
+  // merged dark static parts: mast, skids, struts
+  const darkMesh = new THREE.Mesh(
+    mergeGeos([
+      transformGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 8), { y: 0.72 }),
+      transformGeo(new THREE.BoxGeometry(0.12, 0.12, 3.4), { x: -0.95, y: -0.82, z: 0.2 }),
+      transformGeo(new THREE.BoxGeometry(0.12, 0.12, 3.4), { x: 0.95, y: -0.82, z: 0.2 }),
+      transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: -0.779, y: -0.55, z: -1.0 }),
+      transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: -0.779, y: -0.55, z: 1.2 }),
+      transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: 0.779, y: -0.55, z: -1.0 }),
+      transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: 0.779, y: -0.55, z: 1.2 })
+    ]),
+    darkMat
+  );
+  group.add(darkMesh);
 
-  const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.75), bodyMat);
-  tailFin.position.set(0, 0.75, 5.1);
-  group.add(tailFin);
-
-  const rotorMast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 8), darkMat);
-  rotorMast.position.set(0, 0.72, 0);
-  group.add(rotorMast);
-
-  const mainRotor = new THREE.Group();
+  // main rotor: 2 blades merged into 1 mesh
+  const bladeGeo = new THREE.BoxGeometry(9, 0.07, 0.45);
+  const mainRotor = new THREE.Mesh(
+    mergeGeos([
+      transformGeo(bladeGeo),
+      transformGeo(bladeGeo, { ry: Math.PI / 2 })
+    ]),
+    darkMat
+  );
   mainRotor.position.set(0, 0.98, 0);
-  for (let i = 0; i < 2; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(9, 0.07, 0.45), darkMat);
-    blade.rotation.y = (i * Math.PI) / 2;
-    mainRotor.add(blade);
-  }
   group.add(mainRotor);
 
-  const tailRotor = new THREE.Group();
+  // tail rotor: 2 blades merged
+  const tailBladeGeo = new THREE.BoxGeometry(0.06, 1.5, 0.24);
+  const tailRotor = new THREE.Mesh(
+    mergeGeos([
+      transformGeo(tailBladeGeo),
+      transformGeo(tailBladeGeo, { rx: Math.PI / 2 })
+    ]),
+    darkMat
+  );
   tailRotor.position.set(0.42, 0.78, 5.42);
-  for (let i = 0; i < 2; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.24), darkMat);
-    blade.rotation.x = (i * Math.PI) / 2;
-    tailRotor.add(blade);
-  }
   group.add(tailRotor);
 
-  for (const sx of [-0.95, 0.95]) {
-    const skid = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 3.4), darkMat);
-    skid.position.set(sx, -0.82, 0.2);
-    group.add(skid);
+  // nav lights merged (vertex colours)
+  const navMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const navMesh = new THREE.Mesh(
+    mergeGeos([
+      paintGeo(transformGeo(new THREE.SphereGeometry(0.12, 6, 6), { x: -1.05, y: 0.15, z: -0.6 }), '#ff3344'),
+      paintGeo(transformGeo(new THREE.SphereGeometry(0.12, 6, 6), { x: 1.05, y: 0.15, z: -0.6 }), '#33ff88')
+    ]),
+    navMat
+  );
+  group.add(navMesh);
 
-    for (const sz of [-1.0, 1.2]) {
-      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.1), darkMat);
-      strut.position.set(sx * 0.82, -0.55, sz);
-      group.add(strut);
-    }
-  }
-
-  const navRed = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: '#ff3344' }));
-  navRed.position.set(-1.05, 0.15, -0.6);
-  group.add(navRed);
-
-  const navGreen = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: '#33ff88' }));
-  navGreen.position.set(1.05, 0.15, -0.6);
-  group.add(navGreen);
-
-  const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+  const strobe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 6, 6),
+    new THREE.MeshBasicMaterial({ color: '#ffffff' })
+  );
   strobe.position.set(0, 1.35, 5.3);
   group.add(strobe);
 
@@ -81,7 +95,10 @@ export function createHelicopter(worldData) {
     depthWrite: false,
     side: THREE.DoubleSide
   });
-  const searchBeam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 14, 1, true), searchBeamMat);
+  const searchBeam = new THREE.Mesh(
+    new THREE.ConeGeometry(2.6, 9, 14, 1, true),
+    searchBeamMat
+  );
   searchBeam.position.set(0, -4.8, -1.6);
   group.add(searchBeam);
 
