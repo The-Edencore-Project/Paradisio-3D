@@ -161,7 +161,7 @@ export function createStreetFurniture(worldData, topY) {
     return pts.some((p) => Math.hypot(p.x - dcx, p.z - dcz) < FOCUS_RADIUS);
   });
 
-  const intersections = [];
+  const candidates = [];
 
   for (let i = 0; i < focusCurves.length; i++) {
     for (let j = i + 1; j < focusCurves.length; j++) {
@@ -186,21 +186,29 @@ export function createStreetFurniture(worldData, topY) {
           );
           if (cross < 0.4) continue;
 
-          if (intersections.some((q) => Math.hypot(q.x - hit.x, q.z - hit.z) < 7)) {
-            continue;
-          }
-
-          intersections.push({
+          candidates.push({
             x: hit.x,
             z: hit.z,
             dirA: { x: hit.dirA.x / la, z: hit.dirA.z / la },
             dirB: { x: hit.dirB.x / lb, z: hit.dirB.z / lb },
             widthA: A.road.width,
-            widthB: B.road.width
+            widthB: B.road.width,
+            dist: Math.hypot(hit.x - dcx, hit.z - dcz)
           });
         }
       }
     }
+  }
+
+  candidates.sort((a, b) => a.dist - b.dist);
+
+  const intersections = [];
+  for (const candidate of candidates) {
+    if (intersections.some((q) => Math.hypot(q.x - candidate.x, q.z - candidate.z) < 26)) {
+      continue;
+    }
+    intersections.push(candidate);
+    if (intersections.length >= 6) break;
   }
 
   const posts = [];
