@@ -1,4 +1,10 @@
 export const COCKPIT = {
+  budgets: {
+    targetTriangles: 500000,
+    softTriangles: 650000,
+    hardTriangles: 1000000
+  },
+
   renderer: {
     maxPixelRatio: 1.5,
     cameraNear: 4.0,
