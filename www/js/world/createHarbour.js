@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 const PIER_DEFS = [
-  { angle: 0.08, length: 70, width: 12, boats: 1, crane: false },
-  { angle: 0.26, length: 60, width: 10, boats: 1, crane: false },
-  { angle: 0.46, length: 98, width: 18, boats: 1, crane: true, containers: true },
-  { angle: 0.66, length: 66, width: 11, boats: 1, crane: false },
-  { angle: 0.86, length: 84, width: 13, boats: 1, crane: true }
+  { angle: 0.08, length: 100, width: 14, boats: 1, crane: false },
+  { angle: 0.26, length: 86, width: 12, boats: 1, crane: false },
+  { angle: 0.46, length: 140, width: 22, boats: 1, crane: true, containers: true },
+  { angle: 0.66, length: 95, width: 13, boats: 1, crane: false },
+  { angle: 0.86, length: 120, width: 16, boats: 1, crane: true }
 ];
 
 export function createHarbour(worldData, topY) {
@@ -47,33 +47,30 @@ export function createHarbour(worldData, topY) {
     pier.add(deck);
 
     for (const side of [-1, 1]) {
-      const strip = new THREE.Mesh(
-        new THREE.BoxGeometry(0.16, 0.08, length - 0.4),
-        glowCyan
-      );
-      strip.position.set(side * (width / 2 - 0.12), deckTopY + 0.05, 0);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, length - 0.4), glowCyan);
+      strip.position.set(side * (width / 2 - 0.16), deckTopY + 0.08, 0);
       pier.add(strip);
     }
 
     const shedCount = def.containers ? 2 : 1;
     for (let s = 0; s < shedCount; s++) {
-      const sx = shedCount === 1 ? 0 : (s === 0 ? -1 : 1) * (width / 2 - 3.2);
-      const sz = -length / 2 + 8;
+      const sx = shedCount === 1 ? 0 : (s === 0 ? -1 : 1) * (width / 2 - 4.5);
+      const sz = -length / 2 + 11;
 
-      const shed = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.2, 5.6), shedMat);
-      shed.position.set(sx, deckTopY + 1.6, sz);
+      const shed = new THREE.Mesh(new THREE.BoxGeometry(6, 4.4, 7.6), shedMat);
+      shed.position.set(sx, deckTopY + 2.2, sz);
       pier.add(shed);
 
-      const win = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 0.08), glowWarm);
-      win.position.set(sx, deckTopY + 2.1, sz + 2.84);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 0.12), glowWarm);
+      win.position.set(sx, deckTopY + 2.8, sz + 3.86);
       pier.add(win);
     }
 
     if (def.boats) {
       const side = index % 2 === 0 ? 1 : -1;
       const boat = createMooredBoat(hullMat, cabinMat, glowCyan);
-      boat.position.set(side * (width / 2 + 3.4), 0, length / 2 - 14);
-      boat.scale.setScalar(1.35);
+      boat.position.set(side * (width / 2 + 4.6), 0, length / 2 - 20);
+      boat.scale.setScalar(1.8);
       pier.add(boat);
     }
 
@@ -81,20 +78,20 @@ export function createHarbour(worldData, topY) {
       addCrane(pier, craneMat, darkMat, length, deckTopY);
     }
 
-    const lampXs = [-(width / 2 - 0.8), width / 2 - 0.8];
+    const lampXs = [-(width / 2 - 1.1), width / 2 - 1.1];
     const lampZs = [-length * 0.22, length * 0.25];
     for (const lx of lampXs) {
       for (const lz of lampZs) {
         const wp = localToWorld(px, pz, yaw, lx, lz);
-        lampPoles.push({ x: wp.x, y: deckTopY + 2.1, z: wp.z });
-        lampBulbs.push({ x: wp.x, y: deckTopY + 4.35, z: wp.z });
+        lampPoles.push({ x: wp.x, y: deckTopY + 3.2, z: wp.z });
+        lampBulbs.push({ x: wp.x, y: deckTopY + 6.6, z: wp.z });
       }
     }
 
-    const pileStep = 12;
+    const pileStep = 18;
     const half = length / 2 - 4;
     for (const side of [-1, 1]) {
-      const lx = side * (width / 2 - 0.7);
+      const lx = side * (width / 2 - 1.0);
       for (let lz = -half; lz <= half; lz += pileStep) {
         const wp = localToWorld(px, pz, yaw, lx, lz);
         pilingPositions.push({ x: wp.x, z: wp.z });
@@ -104,19 +101,15 @@ export function createHarbour(worldData, topY) {
     if (def.containers) {
       const colors = ['#b6452c', '#2f6f9f', '#d08b2e', '#3f7a52'];
       const spots = [
-        [-4.0, -22], [4.0, -22],
-        [-4.0, -8], [4.0, -8],
-        [-4.0, 6], [4.0, 6],
-        [-4.0, 20], [4.0, 20]
+        [-6, -33], [6, -33],
+        [-6, -12], [6, -12],
+        [-6, 9], [6, 9],
+        [-6, 30], [6, 30]
       ];
-
       spots.forEach(([lx, lz], i) => {
         const wp = localToWorld(px, pz, yaw, lx, lz);
         containerInstances.push({
-          x: wp.x,
-          y: deckTopY + 1.3,
-          z: wp.z,
-          yaw,
+          x: wp.x, y: deckTopY + 1.7, z: wp.z, yaw,
           color: colors[i % colors.length]
         });
       });
@@ -124,14 +117,14 @@ export function createHarbour(worldData, topY) {
   });
 
   if (pilingPositions.length > 0) {
-    const pilingGeo = new THREE.CylinderGeometry(0.34, 0.4, 3.0, 8);
+    const pilingGeo = new THREE.CylinderGeometry(0.5, 0.6, 4.5, 8);
     const pilingMat = new THREE.MeshStandardMaterial({ color: '#0e1118', roughness: 0.95 });
     const pilings = new THREE.InstancedMesh(pilingGeo, pilingMat, pilingPositions.length);
-    pilings.name = 'Pier_Pilings';
+    pilings.name = 'Harbour_Pilings';
 
     const dummy = new THREE.Object3D();
     pilingPositions.forEach((p, i) => {
-      dummy.position.set(p.x, 0.45, p.z);
+      dummy.position.set(p.x, 0.7, p.z);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
@@ -143,12 +136,12 @@ export function createHarbour(worldData, topY) {
   }
 
   if (lampPoles.length > 0) {
-    const poleGeo = new THREE.CylinderGeometry(0.11, 0.13, 4.2, 6);
+    const poleGeo = new THREE.CylinderGeometry(0.16, 0.2, 6.4, 6);
     const poleMat = new THREE.MeshStandardMaterial({ color: '#1a1f2b', roughness: 0.7 });
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, lampPoles.length);
     poles.name = 'Harbour_Lamp_Poles';
 
-    const bulbGeo = new THREE.SphereGeometry(0.3, 8, 8);
+    const bulbGeo = new THREE.SphereGeometry(0.45, 8, 8);
     const bulbs = new THREE.InstancedMesh(bulbGeo, glowWarm, lampBulbs.length);
     bulbs.name = 'Harbour_Lamp_Bulbs';
 
@@ -175,13 +168,9 @@ export function createHarbour(worldData, topY) {
   }
 
   if (containerInstances.length > 0) {
-    const containerGeo = new THREE.BoxGeometry(2.4, 2.6, 6);
+    const containerGeo = new THREE.BoxGeometry(3, 3.2, 7.2);
     const containerMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85 });
-    const containers = new THREE.InstancedMesh(
-      containerGeo,
-      containerMat,
-      containerInstances.length
-    );
+    const containers = new THREE.InstancedMesh(containerGeo, containerMat, containerInstances.length);
     containers.name = 'Harbour_Containers';
 
     const dummy = new THREE.Object3D();
@@ -204,24 +193,19 @@ export function createHarbour(worldData, topY) {
 
   const buoyAngles = [0.17, 0.36, 0.56, 0.76];
   buoyAngles.forEach((a, i) => {
-    const r = baseRadius + 110;
+    const r = baseRadius + 160;
     const buoy = new THREE.Group();
     buoy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
 
-    const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.55, 0.7, 1.6, 8),
-      darkMat
-    );
-    body.position.y = 0.3;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 2.4, 8), darkMat);
+    body.position.y = 0.45;
     buoy.add(body);
 
     const light = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 8, 8),
-      new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? '#ff4455' : '#35ff9a'
-      })
+      new THREE.SphereGeometry(0.45, 8, 8),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ff4455' : '#35ff9a' })
     );
-    light.position.y = 1.4;
+    light.position.y = 2.1;
     buoy.add(light);
 
     group.add(buoy);
@@ -266,37 +250,37 @@ function createMooredBoat(hullMat, cabinMat, glowMat) {
 
 function addCrane(pier, craneMat, darkMat, length, deckTopY) {
   const crane = new THREE.Group();
-  crane.position.set(0, 0, length / 2 - 22);
+  crane.position.set(0, 0, length / 2 - 30);
 
-  const tower = new THREE.Mesh(new THREE.BoxGeometry(1.2, 12, 1.2), craneMat);
-  tower.position.y = deckTopY + 6;
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(1.6, 16, 1.6), craneMat);
+  tower.position.y = deckTopY + 8;
   crane.add(tower);
 
-  const boom = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 21), craneMat);
-  boom.position.set(0, deckTopY + 12, 6.5);
+  const boom = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 28), craneMat);
+  boom.position.set(0, deckTopY + 16, 8.5);
   crane.add(boom);
 
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 2.6), darkMat);
-  counter.position.set(0, deckTopY + 11, -2.8);
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.7, 3.4), darkMat);
+  counter.position.set(0, deckTopY + 14.6, -3.6);
   crane.add(counter);
 
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 1.8), darkMat);
-  cabin.position.set(0, deckTopY + 11, 0.2);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), darkMat);
+  cabin.position.set(0, deckTopY + 14.6, 0.3);
   crane.add(cabin);
 
   const beacon = new THREE.Mesh(
-    new THREE.SphereGeometry(0.26, 6, 6),
+    new THREE.SphereGeometry(0.35, 6, 6),
     new THREE.MeshBasicMaterial({ color: '#ff3344' })
   );
-  beacon.position.set(0, deckTopY + 13, 0);
+  beacon.position.set(0, deckTopY + 17.2, 0);
   crane.add(beacon);
 
-  const cable = new THREE.Mesh(new THREE.BoxGeometry(0.07, 8, 0.07), darkMat);
-  cable.position.set(0, deckTopY + 8, 16.5);
+  const cable = new THREE.Mesh(new THREE.BoxGeometry(0.09, 10, 0.09), darkMat);
+  cable.position.set(0, deckTopY + 10.5, 22);
   crane.add(cable);
 
-  const spreader = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.3, 1.5), craneMat);
-  spreader.position.set(0, deckTopY + 4, 16.5);
+  const spreader = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.4, 2.0), craneMat);
+  spreader.position.set(0, deckTopY + 5.2, 22);
   crane.add(spreader);
 
   pier.add(crane);
