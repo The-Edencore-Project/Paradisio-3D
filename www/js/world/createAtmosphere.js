@@ -1,5 +1,68 @@
 import * as THREE from 'three';
 
+function makeMoonTexture() {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  const cx = size / 2;
+
+  const glow = ctx.createRadialGradient(cx, cx, size * 0.14, cx, cx, size * 0.5);
+  glow.addColorStop(0, 'rgba(255,190,235,0.5)');
+  glow.addColorStop(0.4, 'rgba(255,120,220,0.16)');
+  glow.addColorStop(1, 'rgba(255,120,220,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+
+  const r = size * 0.16;
+  const disc = ctx.createRadialGradient(cx - r * 0.3, cx - r * 0.3, r * 0.1, cx, cx, r);
+  disc.addColorStop(0, '#fff6fd');
+  disc.addColorStop(0.7, '#ffd0ef');
+  disc.addColorStop(1, '#f0a4de');
+  ctx.beginPath();
+  ctx.arc(cx, cx, r, 0, Math.PI * 2);
+  ctx.fillStyle = disc;
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(210,140,200,0.35)';
+  ctx.beginPath(); ctx.arc(cx - r * 0.35, cx + r * 0.2, r * 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + r * 0.3, cx - r * 0.35, r * 0.14, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + r * 0.25, cx + r * 0.35, r * 0.18, 0, Math.PI * 2); ctx.fill();
+
+  return new THREE.CanvasTexture(c);
+}
+
+function makeHaloTexture() {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,160,235,0.55)');
+  g.addColorStop(0.5, 'rgba(220,90,220,0.18)');
+  g.addColorStop(1, 'rgba(180,60,220,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeHorizonTexture() {
+  const c = document.createElement('canvas');
+  c.width = 8;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, 'rgba(160,90,255,0)');
+  g.addColorStop(0.55, 'rgba(150,90,255,0.12)');
+  g.addColorStop(0.85, 'rgba(190,110,255,0.34)');
+  g.addColorStop(1, 'rgba(120,200,255,0.16)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 8, 128);
+  return new THREE.CanvasTexture(c);
+}
+
 export function createAtmosphere(worldData) {
   const group = new THREE.Group();
   group.name = 'Paradisio_Atmosphere';
@@ -10,22 +73,96 @@ export function createAtmosphere(worldData) {
   ambient.name = 'Night_Ambient';
   group.add(ambient);
 
-  const moon = new THREE.DirectionalLight('#bfdbfe', 0.75);
-  moon.name = 'Moon_Light';
-  moon.position.set(-80, 140, 60);
-  moon.castShadow = true;
-  moon.shadow.mapSize.set(1024, 1024);
-  group.add(moon);
+  const moonLight = new THREE.DirectionalLight('#bfdbfe', 0.75);
+  moonLight.name = 'Moon_Light';
+  moonLight.position.set(-240, 420, 180);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(1024, 1024);
+  group.add(moonLight);
 
-  const harbourGlow = new THREE.PointLight('#38bdf8', 1.4, 120);
+  const harbourGlow = new THREE.PointLight('#38bdf8', 1.4, 360);
   harbourGlow.name = 'Harbour_Glow';
-  harbourGlow.position.set(72, 18, 24);
+  harbourGlow.position.set(216, 54, 72);
   group.add(harbourGlow);
 
-  const downtownGlow = new THREE.PointLight('#ffd166', 1.8, 150);
+  const downtownGlow = new THREE.PointLight('#ffd166', 1.8, 450);
   downtownGlow.name = 'Downtown_Glow';
-  downtownGlow.position.set(18, 22, -12);
+  downtownGlow.position.set(54, 66, -36);
   group.add(downtownGlow);
+
+  const moonSprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeMoonTexture(),
+      transparent: true,
+      depthWrite: false,
+      fog: false
+    })
+  );
+  moonSprite.name = 'Moon_Disc';
+  moonSprite.position.set(-650, 430, -1050);
+  moonSprite.scale.set(420, 420, 1);
+  group.add(moonSprite);
+
+  const moonHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeHaloTexture(),
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    })
+  );
+  moonHalo.name = 'Moon_Halo';
+  moonHalo.position.copy(moonSprite.position);
+  moonHalo.scale.set(820, 820, 1);
+  group.add(moonHalo);
+
+  const horizonGeo = new THREE.CylinderGeometry(1700, 1700, 170, 48, 1, true);
+  const horizonMat = new THREE.MeshBasicMaterial({
+    map: makeHorizonTexture(),
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false
+  });
+  const horizon = new THREE.Mesh(horizonGeo, horizonMat);
+  horizon.name = 'Horizon_Glow';
+  horizon.position.y = 65;
+  group.add(horizon);
+
+  const starPositions = [];
+  let seed = 1337;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 520; i++) {
+    const theta = rnd() * Math.PI * 2;
+    const phi = Math.acos(0.18 + rnd() * 0.82);
+    const r = 2200;
+    starPositions.push(
+      Math.sin(phi) * Math.cos(theta) * r,
+      Math.cos(phi) * r,
+      Math.sin(phi) * Math.sin(theta) * r
+    );
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  const starMat = new THREE.PointsMaterial({
+    size: 4,
+    color: '#d6e6ff',
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+    sizeAttenuation: true,
+    fog: false
+  });
+  const stars = new THREE.Points(starGeo, starMat);
+  stars.name = 'Night_Stars';
+  stars.frustumCulled = false;
+  group.add(stars);
 
   const fog = new THREE.Fog(
     night.fogColour,
