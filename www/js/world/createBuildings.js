@@ -1,68 +1,319 @@
 import * as THREE from 'three';
 
+const BUILDING_DENSITY_DIVISOR = {
+  high: 26,
+  medium: 46,
+  low: 80
+};
+
+const WINDOW_COLORS = ['#ffd166', '#ffbe46', '#ffe9b0', '#ff9f43'];
+
+function sampleRoads(worldData) {
+  return worldData.roads.map((road) => {
+    const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
+    const curve = new THREE.CatmullRomCurve3(
+      points,
+      Boolean(road.closed),
+      'catmullrom',
+      0.5
+    );
+
+    const segments = road.closed
+      ? Math.max(40, points.length * 8)
+      : Math.max(20, points.length * 8);
+
+    const pts = curve.getPoints(segments).map((v) => ({ x: v.x, z: v.z }));
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.z < minZ) minZ = p.z;
+      if (p.z > maxZ) maxZ = p.z;
+    }
+
+    return {
+      pts,
+      minX,
+      maxX,
+      minZ,
+      maxZ,
+      halfWidth: road.width / 2
+    };
+  });
+}
+
+function distToSegmentSq(px, pz, ax, az, bx, bz) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const lenSq = dx * dx + dz * dz;
+
+  if (lenSq === 0) {
+    const ex = px - ax;
+    const ez = pz - az;
+    return ex * ex + ez * ez;
+  }
+
+  let t = ((px - ax) * dx + (pz - az) * dz) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+
+  const cx = ax + t * dx;
+  const cz = az + t * dz;
+  const ex = px - cx;
+  const ez = pz - cz;
+  return ex * ex + ez * ez;
+}
+
+function isOnRoad(x, z, radius, roadSamples) {
+  for (const road of roadSamples) {
+    const margin = radius + road.halfWidth;
+
+    if (
+      x < road.minX - margin ||
+      x > road.maxX + margin ||
+      z < road.minZ - margin ||
+      z > road.maxZ + margin
+    ) {
+      continue;
+    }
+
+    for (let i = 0; i < road.pts.length - 1; i++) {
+      const a = road.pts[i];
+      const b = road.pts[i + 1];
+
+      if (distToSegmentSq(x, z, a.x, a.z, b.x, b.z) < margin * margin) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function isInsidePark(x, z, parks) {
+  return parks.some(
+    (park) => Math.hypot(x - park.centre.x, z - park.centre.z) < park.radius + 2
+  );
+}
+
+function getDimensions(district, worldData) {
+  const range =
+    district.type === 'commercial'
+      ? worldData.buildings.downtownHeightRange
+      : district.type === 'industrial'
+        ? worldData.buildings.industrialHeightRange
+        : worldData.buildings.residentialHeightRange;
+
+  const h = range[0] + Math.random() * (range[1] - range[0]);
+
+  const sizeRange =
+    district.type === 'commercial'
+      ? [4, 8]
+      : district.type === 'industrial'
+        ? [5, 9]
+        : [3, 6];
+
+  const w = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
+  const d = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
+
+  return { w, d, h };
+}
+
+function addWindows(windowItems, x, z, topY, w, d, h) {
+  const rows = Math.max(1, Math.floor(h / 3.2));
+  const rowStep = (h - 1.2) / (rows + 0.4);
+  const sy = Math.min(0.65, rowStep * 0.45);
+
+  for (let row = 0; row < rows; row++) {
+    const y = topY + 1.0 + (row + 0.5) * rowStep;
+
+    for (let side = 0; side < 4; side++) {
+      for (const sign of [-1, 1]) {
+        if (Math.random() < 0.22) continue;
+
+        const color = new THREE.Color(
+          WINDOW_COLORS[(Math.random() * WINDOW_COLORS.length) | 0]
+        );
+
+        let px = x;
+        let pz = z;
+        let sx;
+        let sz;
+
+        if (side === 0 || side === 1) {
+          const dir = side === 0 ? 1 : -1;
+          px = x + sign * w * 0.22;
+          pz = z + dir * (d / 2 + 0.06);
+          sx = w * 0.28;
+          sz = 0.1;
+        } else {
+          const dir = side === 2 ? 1 : -1;
+          px = x + dir * (w / 2 + 0.06);
+          pz = z + sign * d * 0.22;
+          sx = 0.1;
+          sz = d * 0.28;
+        }
+
+        windowItems.push({ x: px, y, z: pz, sx, sy, sz, color });
+      }
+    }
+  }
+}
+
 export function createBuildings(worldData, topY) {
   const group = new THREE.Group();
   group.name = 'Paradisio_Buildings';
 
+  const roadSamples = sampleRoads(worldData);
+  const parks = worldData.parks || [];
+
+  const placed = [];
+  const buildingItems = [];
+  const windowItems = [];
+
+  const downtown = worldData.districts.find((d) => d.id === 'downtown');
+
+  if (downtown) {
+    const h = worldData.buildings.maxHeight || 48;
+    const w = 8;
+    const d = 8;
+    const x = downtown.centre.x + 9;
+    const z = downtown.centre.z - 10;
+
+    buildingItems.push({
+      x,
+      z,
+      w,
+      h,
+      d,
+      color: new THREE.Color('#141b2d')
+    });
+    placed.push({ x, z, r: Math.max(w, d) * 0.6 });
+    addWindows(windowItems, x, z, topY, w, d, h);
+
+    const spireMat = new THREE.MeshStandardMaterial({
+      color: '#0f172a',
+      roughness: 0.6,
+      metalness: 0.4
+    });
+
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.35, 11, 6),
+      spireMat
+    );
+    spire.position.set(x, topY + h + 5.5, z);
+    group.add(spire);
+
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.45, 8, 8),
+      new THREE.MeshBasicMaterial({ color: '#ff3344' })
+    );
+    beacon.position.set(x, topY + h + 11.2, z);
+    group.add(beacon);
+  }
+
+  worldData.districts.forEach((district) => {
+    const divisor = BUILDING_DENSITY_DIVISOR[district.density] || 60;
+    const count = Math.max(
+      4,
+      Math.round((district.radius * district.radius) / divisor)
+    );
+
+    let placedCount = 0;
+
+    for (let attempt = 0; attempt < count * 24 && placedCount < count; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = Math.sqrt(Math.random()) * district.radius * 0.82;
+      const x = district.centre.x + Math.cos(angle) * distance;
+      const z = district.centre.z + Math.sin(angle) * distance;
+
+      if (Math.hypot(x, z) > 122) continue;
+      if (isInsidePark(x, z, parks)) continue;
+
+      const { w, d, h } = getDimensions(district, worldData);
+      const footprint = Math.max(w, d) / 2 + 1.4;
+
+      if (isOnRoad(x, z, footprint, roadSamples)) continue;
+
+      if (
+        placed.some(
+          (p) => Math.hypot(x - p.x, z - p.z) < p.r + footprint
+        )
+      ) {
+        continue;
+      }
+
+      placed.push({ x, z, r: footprint });
+      placedCount++;
+
+      const color = new THREE.Color().setHSL(
+        0.62 + Math.random() * 0.04,
+        0.24,
+        0.09 + Math.random() * 0.06
+      );
+
+      buildingItems.push({ x, z, w, h, d, color });
+      addWindows(windowItems, x, z, topY, w, d, h);
+    }
+  });
+
+  const dummy = new THREE.Object3D();
+
+  const buildingGeometry = new THREE.BoxGeometry(1, 1, 1);
   const buildingMaterial = new THREE.MeshStandardMaterial({
-    color: '#111827',
+    color: '#ffffff',
     roughness: 0.85,
     metalness: 0.1
   });
 
-  const windowMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffd166'
+  const buildingsMesh = new THREE.InstancedMesh(
+    buildingGeometry,
+    buildingMaterial,
+    buildingItems.length
+  );
+  buildingsMesh.name = 'City_Blocks';
+  buildingsMesh.castShadow = true;
+  buildingsMesh.receiveShadow = true;
+
+  buildingItems.forEach((b, i) => {
+    dummy.position.set(b.x, topY + b.h / 2, b.z);
+    dummy.scale.set(b.w, b.h, b.d);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    buildingsMesh.setMatrixAt(i, dummy.matrix);
+    buildingsMesh.setColorAt(i, b.color);
   });
 
-  worldData.districts.forEach((district) => {
-    const count = district.density === 'high' ? 14 : 8;
+  buildingsMesh.instanceMatrix.needsUpdate = true;
+  if (buildingsMesh.instanceColor) buildingsMesh.instanceColor.needsUpdate = true;
+  group.add(buildingsMesh);
 
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const distance = Math.random() * district.radius * 0.75;
-      const x = district.centre.x + Math.cos(angle) * distance;
-      const z = district.centre.z + Math.sin(angle) * distance;
+  const windowGeometry = new THREE.BoxGeometry(1, 1, 1);
+  const windowMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff' });
 
-      const height = getHeight(district, worldData);
-      const width = 3 + Math.random() * 5;
-      const depth = 3 + Math.random() * 5;
+  const windowsMesh = new THREE.InstancedMesh(
+    windowGeometry,
+    windowMaterial,
+    windowItems.length
+  );
+  windowsMesh.name = 'City_Windows';
 
-      const geometry = new THREE.BoxGeometry(width, height, depth);
-      const building = new THREE.Mesh(geometry, buildingMaterial);
-
-      building.position.set(x, topY + height / 2, z);
-      building.castShadow = true;
-      building.receiveShadow = true;
-      group.add(building);
-
-      addWindows(group, x, z, topY, width, depth, height, windowMaterial);
-    }
+  windowItems.forEach((w, i) => {
+    dummy.position.set(w.x, w.y, w.z);
+    dummy.scale.set(w.sx, w.sy, w.sz);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    windowsMesh.setMatrixAt(i, dummy.matrix);
+    windowsMesh.setColorAt(i, w.color);
   });
+
+  windowsMesh.instanceMatrix.needsUpdate = true;
+  if (windowsMesh.instanceColor) windowsMesh.instanceColor.needsUpdate = true;
+  group.add(windowsMesh);
 
   return group;
-}
-
-function getHeight(district, worldData) {
-  const range = district.type === 'commercial'
-    ? worldData.buildings.downtownHeightRange
-    : district.type === 'industrial'
-      ? worldData.buildings.industrialHeightRange
-      : worldData.buildings.residentialHeightRange;
-
-  return range[0] + Math.random() * (range[1] - range[0]);
-}
-
-function addWindows(group, x, z, topY, width, depth, height, material) {
-  const rows = Math.max(2, Math.floor(height / 4));
-
-  for (let row = 0; row < rows; row++) {
-    const y = topY + 1.5 + row * 3.2;
-    const window = new THREE.Mesh(
-      new THREE.BoxGeometry(width * 0.45, 0.7, 0.08),
-      material
-    );
-
-    window.position.set(x, y, z + depth / 2 + 0.05);
-    group.add(window);
-  }
 }
