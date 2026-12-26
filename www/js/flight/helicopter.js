@@ -1,37 +1,26 @@
 import * as THREE from 'three';
 
-const START_ALT = 30;
-const MAX_ALT = 160;
-const MAX_CLIMB = 20;
-const MAX_SPEED = 55;
-const MAX_REVERSE = 16;
-const ACCEL = 24;
-const BRAKE = 36;
+const START_ALT = 45;
+const MAX_ALT = 220;
+const MAX_CLIMB = 24;
+const MAX_SPEED = 75;
+const MAX_REVERSE = 22;
+const ACCEL = 32;
+const BRAKE = 48;
 const DRAG = 0.5;
 const YAW_RATE = 1.05;
-const WATER_MIN_ALT = 2.6;
+const WATER_MIN_ALT = 3.0;
 const LAND_CLEARANCE = 0.9;
-const BOUND_RADIUS_MARGIN = 465;
+const BOUND_RADIUS_MARGIN = 1300;
 
 export function createHelicopter(worldData) {
   const group = new THREE.Group();
   group.name = 'Paradisio_Helicopter';
   group.rotation.order = 'YXZ';
 
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: '#33486b',
-    roughness: 0.6,
-    metalness: 0.2
-  });
-  const darkMat = new THREE.MeshStandardMaterial({
-    color: '#0f141d',
-    roughness: 0.7
-  });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: '#0c131e',
-    roughness: 0.25,
-    metalness: 0.5
-  });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: '#33486b', roughness: 0.6, metalness: 0.2 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#0f141d', roughness: 0.7 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: '#0c131e', roughness: 0.25, metalness: 0.5 });
 
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 4.2), bodyMat);
   group.add(body);
@@ -82,24 +71,15 @@ export function createHelicopter(worldData) {
     }
   }
 
-  const navRed = new THREE.Mesh(
-    new THREE.SphereGeometry(0.12, 6, 6),
-    new THREE.MeshBasicMaterial({ color: '#ff3344' })
-  );
+  const navRed = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: '#ff3344' }));
   navRed.position.set(-1.05, 0.15, -0.6);
   group.add(navRed);
 
-  const navGreen = new THREE.Mesh(
-    new THREE.SphereGeometry(0.12, 6, 6),
-    new THREE.MeshBasicMaterial({ color: '#33ff88' })
-  );
+  const navGreen = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: '#33ff88' }));
   navGreen.position.set(1.05, 0.15, -0.6);
   group.add(navGreen);
 
-  const strobe = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 6, 6),
-    new THREE.MeshBasicMaterial({ color: '#ffffff' })
-  );
+  const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
   strobe.position.set(0, 1.35, 5.3);
   group.add(strobe);
 
@@ -111,10 +91,7 @@ export function createHelicopter(worldData) {
     depthWrite: false,
     side: THREE.DoubleSide
   });
-  const searchBeam = new THREE.Mesh(
-    new THREE.ConeGeometry(2.6, 9, 14, 1, true),
-    searchBeamMat
-  );
+  const searchBeam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 14, 1, true), searchBeamMat);
   searchBeam.position.set(0, -4.8, -1.6);
   group.add(searchBeam);
 
@@ -122,7 +99,7 @@ export function createHelicopter(worldData) {
   let yaw = 0;
   let climbSpeed = 0;
 
-  group.position.set(0, START_ALT, 234);
+  group.position.set(0, START_ALT, 760);
   group.rotation.y = 0;
 
   const islandRadius = worldData.island.radiusX;
