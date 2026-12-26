@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { COCKPIT } from '../cockpit.js';
 
 export function createIsland(worldData) {
+  const I = COCKPIT.island;
   const group = new THREE.Group();
   group.name = 'Paradisio_Island';
 
@@ -11,11 +13,11 @@ export function createIsland(worldData) {
     island.radiusX,
     island.radiusX * 1.0,
     island.height,
-    48
+    I.landSegments
   );
 
   const landMaterial = new THREE.MeshStandardMaterial({
-    color: '#173f35',
+    color: I.landColor,
     roughness: 0.95,
     metalness: 0.0
   });
@@ -26,18 +28,18 @@ export function createIsland(worldData) {
   land.receiveShadow = true;
   group.add(land);
 
-  const skirtHeight = island.height + 0.4;
+  const skirtHeight = island.height + I.skirtExtraHeight;
   const beachSkirtGeometry = new THREE.CylinderGeometry(
-    island.radiusX * 1.003,
-    island.radiusX * 1.022,
+    island.radiusX * I.skirtTopFactor,
+    island.radiusX * I.skirtBottomFactor,
     skirtHeight,
-    64,
+    I.skirtSegments,
     1,
     true
   );
 
   const beachMaterial = new THREE.MeshStandardMaterial({
-    color: '#6a6047',
+    color: I.sandColor,
     roughness: 1.0,
     side: THREE.DoubleSide
   });
@@ -48,14 +50,14 @@ export function createIsland(worldData) {
   group.add(beachSkirt);
 
   const rimGeometry = new THREE.RingGeometry(
-    island.radiusX * 0.9995,
-    island.radiusX * 1.004,
-    64
+    island.radiusX * I.rimInnerFactor,
+    island.radiusX * I.rimOuterFactor,
+    I.rimSegments
   );
   const rim = new THREE.Mesh(rimGeometry, beachMaterial);
   rim.name = 'Coastal_Beach_Rim';
   rim.rotation.x = -Math.PI / 2;
-  rim.position.y = topY + 0.10;
+  rim.position.y = topY + I.rimYOffset;
   group.add(rim);
 
   group.userData.topY = topY;
