@@ -9,6 +9,7 @@ import { createHarbour } from './world/createHarbour.js';
 import { createStreetFurniture } from './world/createStreetFurniture.js';
 import { createNeon } from './world/createNeon.js';
 import { createCruiseShips } from './world/createCruiseShips.js';
+import { createPalms } from './world/createPalms.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 
@@ -57,6 +58,9 @@ scene.add(roads);
 
 const buildings = createBuildings(worldData, topY);
 scene.add(buildings);
+
+const palms = createPalms(worldData, topY, buildings.userData.buildings);
+scene.add(palms);
 
 const harbour = createHarbour(worldData, topY);
 scene.add(harbour);
