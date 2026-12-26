@@ -168,29 +168,34 @@ export function createNeon(worldData, topY, buildings = []) {
   const rX = worldData.island.radiusX;
 
   function buildSparkle(phase) {
-    const count = 520;
+    const count = 450;
     const positions = new Float32Array(count * 3);
 
-    for (let i = 0; i < count; i++) {
-      const angle = 0.02 + rand() * 1.2;
-      const radius = rX * 1.1 + rand() * rX * 0.65;
-      positions[i * 3] = Math.cos(angle) * radius;
-      positions[i * 3 + 1] = 0.12 + rand() * 0.1;
-      positions[i * 3 + 2] = Math.sin(angle) * radius;
+    let placed = 0;
+    while (placed < count) {
+      const angle = rand() * Math.PI * 2;
+      const radius = rX * 1.03 + rand() * (rX * 0.52);
+
+      if (angle >= 0 && angle <= 1 && radius < rX + 120) continue;
+
+      positions[placed * 3] = Math.cos(angle) * radius;
+      positions[placed * 3 + 1] = 0.12 + rand() * 0.1;
+      positions[placed * 3 + 2] = Math.sin(angle) * radius;
+      placed++;
     }
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 6.5,
+      size: 4,
       map: sparkleTex,
       color: phase === 0 ? '#bfe9ff' : '#ffd9a8',
       transparent: true,
       opacity: 0.5,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      sizeAttenuation: true
+      sizeAttenuation: false
     });
 
     return new THREE.Points(geo, mat);
