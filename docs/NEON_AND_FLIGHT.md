@@ -2,7 +2,7 @@
 
 Project: Paradisio
 
-Status: Proposal
+Status: Approved
 
 ## Purpose
 
@@ -102,6 +102,7 @@ No freeze, no battery spike. Only then the next step.
 
 ## Files Expected
 
+- www/js/world/createHarbour.js
 - www/js/world/createNeon.js
 - www/js/flight/controls.js
 - www/js/flight/helicopter.js
