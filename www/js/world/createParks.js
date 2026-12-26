@@ -24,7 +24,7 @@ export function createParks(worldData, topY) {
     grass.rotation.x = -Math.PI / 2;
     grass.position.set(
       park.centre.x,
-      topY + 0.05,
+      topY + 0.25,
       park.centre.z
     );
     grass.receiveShadow = true;
@@ -42,7 +42,7 @@ export function createParks(worldData, topY) {
     path.rotation.x = -Math.PI / 2;
     path.position.set(
       park.centre.x,
-      topY + 0.07,
+      topY + 0.35,
       park.centre.z
     );
     group.add(path);
