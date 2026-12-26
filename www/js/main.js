@@ -100,7 +100,7 @@ scene.add(streetFurniture);
 const neon = createNeon(worldData, topY, buildings.userData.buildings);
 scene.add(neon.group);
 
-// ---- startup triangle budget guard ----
+// startup triangle budget guard
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
   const before = sceneTriangles;
@@ -127,14 +127,19 @@ let homeCount = 0;
 let villaCount = 0;
 let shedCount = 0;
 let hotelCount = 0;
+let apartmentCount = 0;
+let houseCount = 0;
 for (const b of buildingList) {
   if (b.kind === 'tower') towerCount++;
   else if (b.kind === 'home') homeCount++;
   else if (b.kind === 'villa') villaCount++;
   else if (b.kind === 'shed') shedCount++;
   else if (b.kind === 'hotel') hotelCount++;
+  else if (b.kind === 'apartment') apartmentCount++;
+  else if (b.kind === 'house') houseCount++;
 }
 
+const civicCount = buildings.userData.civicCount || 0;
 const portCount = harbour.userData.ports || 0;
 
 const lookTarget = new THREE.Vector3();
@@ -184,7 +189,7 @@ function updateStats() {
   const tris = renderer.info.render.triangles;
   const pts = renderer.info.render.points;
   statsEl.textContent =
-    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Ports ${portCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
 
 function updateFlightHud() {
@@ -229,10 +234,13 @@ setTimeout(() => {
   console.info('[Paradisio] asset stats', {
     palms: palmCount,
     roadDashes: dashCount,
-    residentialHomes: homeCount,
+    terracedHomes: homeCount,
+    apartments: apartmentCount,
+    houses: houseCount,
     hotels: hotelCount,
-    districtTowers: towerCount,
+    towers: towerCount,
     villas: villaCount,
+    civicLandmarks: civicCount,
     dockSheds: shedCount,
     ports: portCount,
     streetLamps: lampCount,
