@@ -44,6 +44,6 @@ Paradisio-3D/
 │   │   ├── map-loader.js
 │   │   └── route-runner.js
 │   └── index.html
-├── capacitor.config.js
+├── capacitor.config.json
 ├── package.json
 └── vite.config.js
