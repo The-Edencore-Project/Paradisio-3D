@@ -31,7 +31,7 @@ jobs:
         run: test -f www/index.html
 
       - name: Verify Capacitor config
-        run: node -e "import('./capacitor.config.js').then(m => { if (!m.default.appId) process.exit(1); })"
+        run: node -e "const c = require('./capacitor.config.json'); if (!c.appId || !c.webDir) process.exit(1);"
 
       - name: Add Android
         run: npx cap add android
@@ -48,4 +48,3 @@ jobs:
         with:
           name: paradisio-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
