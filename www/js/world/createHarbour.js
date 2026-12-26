@@ -48,7 +48,7 @@ export function createHarbour(worldData, topY) {
 
     for (const side of [-1, 1]) {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, length - 0.4), glowCyan);
-      strip.position.set(side * (width / 2 - 0.16), deckTopY + 0.08, 0);
+      strip.position.set(side * (width / 2 - 0.16), deckTopY + 0.15, 0);
       pier.add(strip);
     }
 
@@ -62,7 +62,7 @@ export function createHarbour(worldData, topY) {
       pier.add(shed);
 
       const win = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 0.12), glowWarm);
-      win.position.set(sx, deckTopY + 2.8, sz + 3.86);
+      win.position.set(sx, deckTopY + 2.8, sz + 3.95);
       pier.add(win);
     }
 
