@@ -4,7 +4,7 @@ export function createWater(worldData) {
   const group = new THREE.Group();
   group.name = 'Paradisio_Water';
 
-  const size = 900;
+  const size = 3800;
 
   const geometry = new THREE.PlaneGeometry(size, size, 1, 1);
   const material = new THREE.MeshStandardMaterial({
