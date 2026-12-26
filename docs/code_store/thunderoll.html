@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>THUNDEROLL — Harbour City Night Patrol</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #070916; }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .ui-top { position: fixed; top: 10px; left: 12px; z-index: 100; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+    h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 3px; display: flex; align-items: center; gap: 7px; }
+    .sub-tag { font-size: 0.56rem; letter-spacing: 1.2px; color: #7ce8df; opacity: 0.85; font-weight: 600; margin-top: 2px; }
+
+    .top-right {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      background: rgba(10, 14, 30, 0.85);
+      border: 1px solid rgba(78, 205, 196, 0.45);
+      color: #8ff0e8;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mini-btn:active { background: rgba(78, 205, 196, 0.25); }
+    .altitude { font-size: 1.05rem; font-weight: bold; color: #4ecdc4; text-shadow: 0 0 14px rgba(78,205,196,0.5); margin-left: 2px; }
+
+    .chase-hud {
+      position: fixed;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(10, 14, 30, 0.88);
+      border: 1px solid rgba(78, 205, 196, 0.4);
+      color: #dffcf8;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .chase-hud.locked {
+      border-color: #ffd166;
+      color: #fff4c2;
+    }
+    .chase-hud .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #4ecdc4;
+    }
+    .chase-hud.locked .dot { background: #ffd166; }
+
+    .hull-hud {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(10, 14, 30, 0.88);
+      border: 1px solid rgba(78, 205, 196, 0.3);
+      color: #bfeee9;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .hull-hud.danger { border-color: rgba(255, 95, 86, 0.8); color: #ffb0a8; }
+    .hull-bar {
+      width: 82px; height: 6px; border-radius: 4px;
+      background: rgba(255,255,255,0.12); overflow: hidden;
+    }
+    .hull-fill {
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, #4ecdc4, #7ef7c8);
+      border-radius: 4px;
+    }
+    .hull-hud.danger .hull-fill {
+      background: linear-gradient(90deg, #ff5f56, #ff9f43);
+    }
+
+    .radio-ticker {
+      position: fixed;
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      max-width: 88vw;
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: rgba(8, 10, 24, 0.85);
+      border-left: 2px solid #ffbe46;
+      color: #f4ebd0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+    }
+    .radio-ticker.show { opacity: 1; }
+
+    .damage-vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 90;
+      background: radial-gradient(ellipse at center, rgba(255,40,30,0) 40%, rgba(255,40,30,0.6) 100%);
+      opacity: 0;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 16px; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding: 0 13px; z-index: 100; pointer-events: none;
+    }
+    .btn-group { display: flex; flex-direction: column; gap: 7px; pointer-events: auto; }
+    .row { display: flex; gap: 7px; }
+
+    .btn {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(15, 18, 38, 0.88);
+      border: 2px solid rgba(78,205,196,0.45); color: #4ecdc4;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      user-select: none; line-height: 1; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .btn .icon { font-size: 20px; }
+    .btn .lbl { font-size: 7px; letter-spacing: 0.4px; opacity: 0.8; margin-top: 2px; font-weight: 700; }
+    .btn:active, .btn.active { background: rgba(78,205,196,0.3); transform: scale(0.95); }
+    .btn.big { width: 74px; height: 74px; }
+    .btn.big .icon { font-size: 24px; }
+    .btn.bomb { border-color: rgba(255, 95, 86, 0.6); color: #ff9f98; }
+    .btn.bomb:active, .btn.bomb.active { background: rgba(255, 95, 86, 0.25); }
+    .btn.bomb.cooldown { opacity: 0.42; }
+    .btn.rocket { border-color: rgba(255, 190, 70, 0.65); color: #ffd166; }
+    .btn.rocket:active, .btn.rocket.active { background: rgba(255, 190, 70, 0.25); }
+    .btn.rocket.cooldown { opacity: 0.42; }
+
+    .intermission {
+      position: fixed; inset: 0; z-index: 300;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(6, 7, 20, 0.94);
+    }
+    .intermission.open { display: flex; }
+    .story-card {
+      width: min(440px, 94vw); max-height: 88vh; overflow-y: auto;
+      padding: 18px; border-radius: 16px;
+      background: #14102c;
+      border: 1px solid rgba(255, 102, 196, 0.6);
+      color: #f3f6ff;
+    }
+    .story-kicker { font-size: 0.65rem; letter-spacing: 2.2px; color: #ff9ed8; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
+    .story-title { font-size: 1.2rem; font-weight: 800; letter-spacing: 1px; color: #fff; margin-bottom: 10px; }
+    .story-scene-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: rgba(78, 205, 196, 0.16); border: 1px solid rgba(78, 205, 196, 0.45);
+      color: #8df5ec; font-size: 0.64rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px;
+    }
+    .dialogue-line {
+      display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.78rem; line-height: 1.42;
+      padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.05);
+      border-left: 3px solid #4ecdc4;
+    }
+    .dialogue-line.copilot { border-left-color: #ffbe46; }
+    .speaker { font-weight: 800; font-size: 0.66rem; letter-spacing: 0.8px; white-space: nowrap; color: #7ef7e8; margin-top: 2px; }
+    .dialogue-line.copilot .speaker { color: #ffd166; }
+    .intermission-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .action-left { display: flex; gap: 6px; align-items: center; }
+    .resume-btn {
+      flex: 1; min-width: 120px; padding: 10px 14px; border-radius: 999px; border: none;
+      background: linear-gradient(90deg, #ff4fa8, #ff9848); color: #fff;
+      font-weight: 800; letter-spacing: 1.4px; font-size: 0.78rem; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .credits-list { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+    .credit-member {
+      display: flex; flex-direction: column; padding: 7px 10px; border-radius: 9px;
+      background: rgba(255,255,255,0.05); border-left: 3px solid #4ecdc4;
+    }
+    .credit-member.director { border-left-color: #ff9ed8; }
+    .credit-member.creative { border-left-color: #ffbe46; }
+    .credit-member.debug { border-left-color: #7ef7c8; }
+    .credit-member.strategy { border-left-color: #8ab4ff; }
+    .credit-member.coder { border-left-color: #ff6f91; }
+    .credit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+    .credit-name { font-size: 0.78rem; font-weight: 800; color: #fff; }
+    .credit-role { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; color: #8df5ec; }
+    .credit-desc { font-size: 0.7rem; line-height: 1.38; color: #cfd6ee; }
+    .credit-quote {
+      margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(78, 205, 196, 0.08); border: 1px dashed rgba(78, 205, 196, 0.35);
+      font-size: 0.7rem; color: #bfeee9; text-align: center; font-style: italic;
+    }
+  </style>
+  <script src="./three.min.js"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>');
+    }
+  </script>
+  <script>
+    window.__thunderollPaused = false;
+    window.__thunderollResetClock = false;
+    window.ThunderollPause = function () { window.__thunderollPaused = true; };
+    window.ThunderollResume = function () { window.__thunderollPaused = false; window.__thunderollResetClock = true; };
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) window.ThunderollPause(); else window.ThunderollResume();
+    });
+    window.addEventListener('blur', function () { window.ThunderollPause(); });
+    window.addEventListener('focus', function () { window.ThunderollResume(); });
+  </script>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <div class="ui-top">
+    <h1>⚡ THUNDEROLL</h1>
+    <div class="sub-tag">HARBOUR CITY NIGHT PATROL</div>
+  </div>
+
+  <div class="top-right">
+    <button class="mini-btn" id="btnAudio">🔊</button>
+    <button class="mini-btn" id="btnIntermission">🎬 INT</button>
+    <div class="altitude" id="altitude">ALT 8 m</div>
+  </div>
+
+  <div class="chase-hud" id="chaseHud">
+    <span class="dot"></span>
+    <span id="targetText">TARGET 42 m</span>
+    <span>•</span>
+    <span id="scoreText">SCORE 0</span>
+  </div>
+
+  <div class="hull-hud" id="hullHud">
+    <span>🛡 HULL</span>
+    <div class="hull-bar"><div class="hull-fill" id="hullFill"></div></div>
+    <span id="hullText">100</span>
+  </div>
+
+  <div class="radio-ticker" id="radioTicker"></div>
+  <div class="damage-vignette" id="damageVignette"></div>
+
+  <div class="intermission" id="intermission">
+    <div class="story-card">
+      <div class="story-kicker">THUNDEROLL — INTERMISSION</div>
+      <div class="story-title" id="storyTitle">Heading Home</div>
+      <div class="story-scene-pill" id="storyScene">SCENE 1 OF 4</div>
+      <div id="storyDialogue"></div>
+      <div class="intermission-actions">
+        <div class="action-left">
+          <button class="mini-btn" id="btnNextScene">NEXT ▸</button>
+          <button class="mini-btn" id="btnCredits">👥 CREW</button>
+        </div>
+        <button class="resume-btn" id="btnResumeFlight">RESUME FLIGHT ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <div class="row">
+        <button class="btn" id="btnLeft"><span class="icon">↺</span><span class="lbl">TURN</span></button>
+        <button class="btn" id="btnRight"><span class="icon">↻</span><span class="lbl">TURN</span></button>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnUp"><span class="icon">⬆️</span><span class="lbl">UP</span></button>
+        <button class="btn" id="btnDown"><span class="icon">⬇️</span><span class="lbl">DOWN</span></button>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn big" id="btnForward"><span class="icon">⏩</span><span class="lbl">THROTTLE</span></button>
+      <div class="row">
+        <button class="btn rocket" id="btnRocket"><span class="icon">🚀</span><span class="lbl">ROCKET</span></button>
+        <button class="btn bomb" id="btnBomb"><span class="icon">💣</span><span class="lbl">BOMB</span></button>
+        <button class="btn" id="btnBackward"><span class="icon">⏪</span><span class="lbl">BRAKE</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('renderCanvas');
+      const altitudeEl = document.getElementById('altitude');
+      const chaseHud = document.getElementById('chaseHud');
+      const targetText = document.getElementById('targetText');
+      const scoreText = document.getElementById('scoreText');
+      const bombBtn = document.getElementById('btnBomb');
+      const rocketBtn = document.getElementById('btnRocket');
+      const hullHud = document.getElementById('hullHud');
+      const hullFill = document.getElementById('hullFill');
+      const hullText = document.getElementById('hullText');
+      const damageVignette = document.getElementById('damageVignette');
+      const radioTicker = document.getElementById('radioTicker');
+
+      const intermissionEl = document.getElementById('intermission');
+      const storyTitleEl = document.getElementById('storyTitle');
+      const storySceneEl = document.getElementById('storyScene');
+      const storyDialogueEl = document.getElementById('storyDialogue');
+      const btnNextScene = document.getElementById('btnNextScene');
+      const btnCredits = document.getElementById('btnCredits');
+      const btnResumeFlight = document.getElementById('btnResumeFlight');
+      const btnIntermission = document.getElementById('btnIntermission');
+      const btnAudio = document.getElementById('btnAudio');
+
+      // Adaptive resolution for mobile WebView stability
+      let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: false,
+        powerPreference: 'high-performance',
+        stencil: false
+      });
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const BASE_SKY = new THREE.Color(0x070916);
+      const FLASH_SKY = new THREE.Color(0x3a4278);
+      const scene = new THREE.Scene();
+      scene.background = BASE_SKY.clone();
+      scene.fog = new THREE.FogExp2(0x070916, 0.0044);
+
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 420);
+      camera.position.set(0, 13, 294);
+
+      const hemi = new THREE.HemisphereLight(0x6a7acc, 0x191026, 0.85);
+      scene.add(hemi);
+      const moon = new THREE.DirectionalLight(0x9bb4ff, 0.9);
+      moon.position.set(40, 70, -20);
+      scene.add(moon);
+
+      const darkMetalMat = new THREE.MeshLambertMaterial({ color: 0x262638 });
+      const groundMat = new THREE.MeshLambertMaterial({ color: 0x131120 });
+      const roadMat = new THREE.MeshLambertMaterial({ color: 0x0c0b14 });
+      const quayMat = new THREE.MeshLambertMaterial({ color: 0x1b1a30 });
+      const treeTrunkMat = new THREE.MeshLambertMaterial({ color: 0x382a1c });
+      const treeOrbMat = new THREE.MeshBasicMaterial({ color: 0xff4e2a });
+      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe8a8 });
+      const gateMat = new THREE.MeshBasicMaterial({ color: 0xffaa3b });
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 800), groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.x = -30;
+      scene.add(ground);
+
+      const quay = new THREE.Mesh(new THREE.BoxGeometry(14, 1.6, 800), quayMat);
+      quay.position.set(26, -0.8, 0);
+      scene.add(quay);
+
+      const seawallStrip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.16, 790), new THREE.MeshBasicMaterial({ color: 0x18e0d8 }));
+      seawallStrip.position.set(33.1, 0.12, 0);
+      scene.add(seawallStrip);
+
+      (function createHarbourWater() {
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 64;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 64, 64);
+        grad.addColorStop(0, '#07142b');
+        grad.addColorStop(0.5, '#0b2040');
+        grad.addColorStop(1, '#051022');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 64);
+        ctx.strokeStyle = 'rgba(70,215,235,0.22)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 10; i++) {
+          const y = i * 6;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(64, y + 1); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(10, 42);
+        const waterMat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0x071a33, emissiveIntensity: 0.55 });
+        const water = new THREE.Mesh(new THREE.PlaneGeometry(270, 820), waterMat);
+        water.rotation.x = -Math.PI / 2;
+        water.position.set(168, -1.1, 0);
+        scene.add(water);
+      })();
+
+      (function createDistantSkyline() {
+        const silMat = new THREE.MeshBasicMaterial({ color: 0x11172f });
+        const winMatFar = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+        for (let z = -380; z <= 380; z += 42) {
+          const h = 28 + ((Math.abs(Math.sin(z * 0.13)) * 65) | 0);
+          const w = 14 + ((Math.abs(Math.cos(z * 0.17)) * 10) | 0);
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, 14), silMat);
+          tower.position.set(215 + (z % 3) * 4, h / 2 - 1, z);
+          scene.add(tower);
+          if (h > 42) {
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, 1.4, 0.5), winMatFar);
+            strip.position.set(215 + (z % 3) * 4, h - 6, z - 7.2);
+            scene.add(strip);
+          }
+        }
+      })();
+
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 800), roadMat);
+      road.rotation.x = -Math.PI / 2;
+      road.position.y = 0.02;
+      scene.add(road);
+
+      (function createRoadStripes() {
+        const c = document.createElement('canvas');
+        c.width = 8; c.height = 32;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffd066';
+        ctx.fillRect(2, 4, 4, 16);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 100);
+        const stripeMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.45, 760),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85 })
+        );
+        stripeMesh.rotation.x = -Math.PI / 2;
+        stripeMesh.position.set(0, 0.04, 0);
+        scene.add(stripeMesh);
+      })();
+
+      function makeWindowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#171528';
+        ctx.fillRect(0, 0, 64, 128);
+        const cols = 5, rows = 10, cw = 64 / cols, ch = 128 / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            if (Math.random() > 0.38) {
+              ctx.fillStyle = Math.random() > 0.22 ? '#ffd966' : '#ff9f43';
+              ctx.fillRect(col * cw + 2, r * ch + 2, cw - 4, ch - 4);
+            }
+          }
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      const windowTextures = [makeWindowTexture(), makeWindowTexture(), makeWindowTexture(), makeWindowTexture()];
+
+      function createBuilding(x, z, w, h, d, faceIndex) {
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const tex = windowTextures[(Math.random() * windowTextures.length) | 0];
+        const winMat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.85 });
+        const wallMat = new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(0.68, 0.25, 0.11 + Math.random() * 0.05) });
+        const mats = [wallMat, wallMat, wallMat, wallMat, wallMat, wallMat];
+        mats[faceIndex] = winMat;
+        const bldg = new THREE.Mesh(geo, mats);
+        bldg.position.set(x, h / 2, z);
+        scene.add(bldg);
+        if (h > 36) {
+          const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.35, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff3344 }));
+          beacon.position.set(x, h + 0.5, z);
+          scene.add(beacon);
+        }
+      }
+
+      for (let z = -360; z < 360; z += 36) {
+        const hL = 18 + Math.random() * 35;
+        createBuilding(-16 - Math.random() * 8, z, 7 + Math.random() * 5, hL, 11 + Math.random() * 5, 0);
+        if (Math.floor((z + 360) / 36) % 2 === 0) {
+          const hR = 12 + Math.random() * 22;
+          createBuilding(15 + Math.random() * 4, z, 6 + Math.random() * 3, hR, 8 + Math.random() * 3, 1);
+        }
+      }
+
+      const trunkGeo = new THREE.CylinderGeometry(0.04, 0.05, 2.2, 5);
+      const orbGeo = new THREE.SphereGeometry(0.85, 8, 6);
+      const quayOrbMat = new THREE.MeshBasicMaterial({ color: 0xffa63b });
+      for (let z = -350; z < 350; z += 22) {
+        const xL = -(11.5 + Math.random() * 2.5);
+        const sL = 0.75 + Math.random() * 0.4;
+        const trunkL = new THREE.Mesh(trunkGeo, treeTrunkMat);
+        trunkL.position.set(xL, 1.1 * sL, z); trunkL.scale.setScalar(sL); scene.add(trunkL);
+        const orbL = new THREE.Mesh(orbGeo, treeOrbMat);
+        orbL.position.set(xL, 3.1 * sL, z); orbL.scale.setScalar(sL); scene.add(orbL);
+        if (Math.floor((z + 350) / 22) % 2 === 0) {
+          const xR = 28 + Math.random() * 3;
+          const sR = 0.8 + Math.random() * 0.4;
+          const trunkR = new THREE.Mesh(trunkGeo, treeTrunkMat);
+          trunkR.position.set(xR, 1.1 * sR, z); trunkR.scale.setScalar(sR); scene.add(trunkR);
+          const orbR = new THREE.Mesh(orbGeo, quayOrbMat);
+          orbR.position.set(xR, 3.1 * sR, z); orbR.scale.setScalar(sR); scene.add(orbR);
+        }
+      }
+
+      const poleGeo = new THREE.CylinderGeometry(0.04, 0.04, 5.5, 5);
+      const bulbGeo = new THREE.SphereGeometry(0.18, 6, 6);
+      for (let z = -340; z < 340; z += 48) {
+        for (const x of [-7.5, 7.5, 29.5]) {
+          const pole = new THREE.Mesh(poleGeo, darkMetalMat);
+          pole.position.set(x, 2.75, z); scene.add(pole);
+          const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+          bulb.position.set(x, 5.65, z); scene.add(bulb);
+        }
+      }
+
+      const gate = new THREE.Mesh(new THREE.TorusGeometry(6, 0.35, 10, 32), gateMat);
+      gate.rotation.x = Math.PI / 2;
+      gate.position.set(0, 7, -350);
+      scene.add(gate);
+
+      const helipads = [];
+      const padRingMat = new THREE.MeshBasicMaterial({
+        color: 0x18d8cf, transparent: true, opacity: 0.82,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const padBarMat = new THREE.MeshBasicMaterial({ color: 0xffe599 });
+      const padOuterGeo = new THREE.RingGeometry(4.2, 4.8, 24);
+      const padInnerGeo = new THREE.RingGeometry(2.6, 2.9, 20);
+      const padBarGeo = new THREE.BoxGeometry(0.45, 0.04, 2.4);
+
+      function createHelipad(x, z) {
+        const group = new THREE.Group();
+        group.position.set(x, 0.06, z);
+        const outer = new THREE.Mesh(padOuterGeo, padRingMat);
+        outer.rotation.x = -Math.PI / 2; group.add(outer);
+        const inner = new THREE.Mesh(padInnerGeo, padRingMat);
+        inner.rotation.x = -Math.PI / 2; inner.position.y = 0.02; group.add(inner);
+        for (const bz of [-1.15, 1.15]) {
+          const bar = new THREE.Mesh(padBarGeo, padBarMat);
+          bar.position.set(0, 0.03, bz); group.add(bar);
+        }
+        const cross = new THREE.Mesh(padBarGeo, padBarMat);
+        cross.rotation.y = Math.PI / 2; cross.position.y = 0.03; group.add(cross);
+        scene.add(group);
+        helipads.push({ x, z, cooldown: 0 });
+      }
+      createHelipad(25.5, 255);
+      createHelipad(25.5, -20);
+      createHelipad(25.5, -230);
+
+      // === TARGET CAR ===
+      const car = new THREE.Group();
+      const carBodyMat = new THREE.MeshLambertMaterial({ color: 0x1b2236 });
+      const carTrimMat = new THREE.MeshLambertMaterial({ color: 0x0e1018 });
+      const carCabinMat = new THREE.MeshLambertMaterial({ color: 0x0b0f1a, transparent: true, opacity: 0.85 });
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.48, 4.2), carBodyMat); chassis.position.y = 0.48; car.add(chassis);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.44, 1.9), carCabinMat); cabin.position.set(0, 0.9, 0.15); car.add(cabin);
+      const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.35), carTrimMat); spoiler.position.set(0, 0.88, 2.05); car.add(spoiler);
+      const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 8);
+      for (const [wx, wz] of [[-1.05, -1.25], [1.05, -1.25], [-1.05, 1.25], [1.05, 1.25]]) {
+        const wheel = new THREE.Mesh(wheelGeo, carTrimMat);
+        wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.36, wz); car.add(wheel);
+      }
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2233 });
+      for (const tx of [-0.72, 0.72]) {
+        const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), tailMat);
+        tailLight.position.set(tx, 0.58, 2.13); car.add(tailLight);
+      }
+      const headMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8 });
+      for (const hx of [-0.72, 0.72]) {
+        const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.08), headMat);
+        headLight.position.set(hx, 0.56, -2.13); car.add(headLight);
+      }
+      const roofLightMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+      const roofLight = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.11, 0.24), roofLightMat);
+      roofLight.position.set(0, 1.16, -0.1); car.add(roofLight);
+      const underglowMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false });
+      const underglow = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 4.8), underglowMat);
+      underglow.rotation.x = -Math.PI / 2; underglow.position.y = 0.06; car.add(underglow);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const targetRing = new THREE.Mesh(new THREE.RingGeometry(2.8, 3.45, 24), ringMat);
+      targetRing.rotation.x = -Math.PI / 2; targetRing.position.y = 0.075; car.add(targetRing);
+      car.position.set(0, 0, 238);
+      scene.add(car);
+
+      // === NARCO BOATS ===
+      const boats = [];
+      const boatWakeMat = new THREE.MeshBasicMaterial({ color: 0x4ce6f5, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const boatHullMat = new THREE.MeshLambertMaterial({ color: 0x1a2c3f });
+      const boatStripeMat = new THREE.MeshBasicMaterial({ color: 0xff3366 });
+      const boatCabinMat = new THREE.MeshLambertMaterial({ color: 0x0d1622 });
+      const boatNavMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+      const boatHaloGeo = new THREE.RingGeometry(3.2, 3.7, 20);
+      const boatHullGeo = new THREE.BoxGeometry(2.4, 0.7, 5.6);
+      const boatBowGeo = new THREE.ConeGeometry(1.2, 2.1, 4);
+      const boatStripeGeo = new THREE.BoxGeometry(2.1, 0.12, 5.2);
+      const boatCabinGeo = new THREE.BoxGeometry(1.25, 0.85, 1.7);
+      const boatNavGeo = new THREE.BoxGeometry(0.65, 0.16, 0.2);
+      const boatWakeGeo = new THREE.PlaneGeometry(3.6, 12);
+
+      function createNarcoBoat(x, startZ, dirZ, speed) {
+        const group = new THREE.Group();
+        const hull = new THREE.Mesh(boatHullGeo, boatHullMat); hull.position.y = 0.2; group.add(hull);
+        const bow = new THREE.Mesh(boatBowGeo, boatHullMat); bow.rotation.x = -Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.scale.set(1, 1, 0.45); bow.position.set(0, 0.2, -3.6); group.add(bow);
+        const deckStripe = new THREE.Mesh(boatStripeGeo, boatStripeMat); deckStripe.position.y = 0.58; group.add(deckStripe);
+        const cabin = new THREE.Mesh(boatCabinGeo, boatCabinMat); cabin.position.set(0, 1.0, 0.7); group.add(cabin);
+        const navLight = new THREE.Mesh(boatNavGeo, boatNavMat); navLight.position.set(0, 1.5, 0.5); group.add(navLight);
+        const wake = new THREE.Mesh(boatWakeGeo, boatWakeMat); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.05, 7.5); group.add(wake);
+        const haloMat = new THREE.MeshBasicMaterial({ color: 0xff4b6b, transparent: true, opacity: 0.65, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+        const halo = new THREE.Mesh(boatHaloGeo, haloMat); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.08; group.add(halo);
+        group.position.set(x, -0.95, startZ);
+        scene.add(group);
+        const boat = { group, dirZ, speed, active: true, respawn: 0, x, haloMat, navMat: boatNavMat };
+        boats.push(boat);
+        return boat;
+      }
+      createNarcoBoat(46, 120, -1, 0.27);
+      createNarcoBoat(64, -90, 1, 0.31);
+
+      // === HELICOPTER ===
+      const helicopter = new THREE.Group();
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0x354766 });
+      const cockpitMat = new THREE.MeshLambertMaterial({ color: 0x101522, transparent: true, opacity: 0.72 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 2.8), bodyMat); body.position.y = 0.5; helicopter.add(body);
+      const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 1.3), cockpitMat); cockpit.position.set(0, 0.85, -0.35); helicopter.add(cockpit);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 1.6), bodyMat); tail.position.set(0, 0.5, 1.6); helicopter.add(tail);
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.5), bodyMat); fin.position.set(0, 0.85, 2.2); helicopter.add(fin);
+      for (const px of [-0.78, 0.78]) {
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.7, 6), darkMetalMat);
+        pod.rotation.x = Math.PI / 2; pod.position.set(px, 0.42, -0.1); helicopter.add(pod);
+      }
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.25, 6), darkMetalMat); mast.position.set(0, 1.12, 0.1); helicopter.add(mast);
+      const rotor = new THREE.Group(); rotor.position.set(0, 1.25, 0.1);
+      for (let i = 0; i < 2; i++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.06, 0.18), darkMetalMat);
+        blade.rotation.y = (i * Math.PI) / 2; rotor.add(blade);
+      }
+      helicopter.add(rotor);
+      const tailRotor = new THREE.Group(); tailRotor.position.set(0.24, 0.75, 2.25);
+      for (let i = 0; i < 2; i++) {
+        const tb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 0.12), darkMetalMat);
+        tb.rotation.x = (i * Math.PI) / 2; tailRotor.add(tb);
+      }
+      helicopter.add(tailRotor);
+      for (const sx of [-0.55, 0.55]) {
+        const skid = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 2.3), darkMetalMat);
+        skid.position.set(sx, 0.08, 0); helicopter.add(skid);
+      }
+      const navRed = new THREE.Mesh(new THREE.SphereGeometry(0.1, 5, 5), new THREE.MeshBasicMaterial({ color: 0xff2244 }));
+      navRed.position.set(-0.68, 0.55, 0); helicopter.add(navRed);
+      const navGreen = new THREE.Mesh(new THREE.SphereGeometry(0.1, 5, 5), new THREE.MeshBasicMaterial({ color: 0x22ff88 }));
+      navGreen.position.set(0.68, 0.55, 0); helicopter.add(navGreen);
+      helicopter.position.set(0, 8, 280);
+      helicopter.rotation.order = 'YXZ';
+      helicopter.rotation.y = 0;
+      scene.add(helicopter);
+
+      // === ENEMY GUN CARS ===
+      const enemyCars = [];
+      const enemyShots = [];
+      const enemyBodyMat = new THREE.MeshLambertMaterial({ color: 0x3a151c });
+      const enemyTrimMat = new THREE.MeshLambertMaterial({ color: 0x10080a });
+      const enemyCabinMat = new THREE.MeshLambertMaterial({ color: 0x160a0e, transparent: true, opacity: 0.88 });
+      const enemyHeadMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8 });
+      const enemyTailMat = new THREE.MeshBasicMaterial({ color: 0xff3344 });
+      const enemyWheelGeo = new THREE.CylinderGeometry(0.37, 0.37, 0.3, 8);
+      const enemyBarrelGeo = new THREE.CylinderGeometry(0.075, 0.075, 1.15, 6);
+      const enemyMuzzleGeo = new THREE.SphereGeometry(0.09, 5, 5);
+      const enemyShotCoreGeo = new THREE.SphereGeometry(0.2, 5, 5);
+      const enemyShotGlowGeo = new THREE.SphereGeometry(0.48, 5, 5);
+      const enemyTracerGeo = new THREE.CylinderGeometry(0.055, 0.055, 1.25, 5);
+      const enemyShotCoreMat = new THREE.MeshBasicMaterial({ color: 0xffdd99 });
+      const enemyShotGlowMat = new THREE.MeshBasicMaterial({ color: 0xff5522, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+      const enemyTracerMat = new THREE.MeshBasicMaterial({ color: 0xff7733, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+
+      function createEnemyCar(startZ, dirZ) {
+        const group = new THREE.Group();
+        group.rotation.order = 'YXZ';
+        const chassisE = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.5, 4.25), enemyBodyMat); chassisE.position.y = 0.5; group.add(chassisE);
+        const cabinE = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.42, 1.85), enemyCabinMat); cabinE.position.set(0, 0.92, 0.12); group.add(cabinE);
+        for (const [wx, wz] of [[-1.08, -1.25], [1.08, -1.25], [-1.08, 1.25], [1.08, 1.25]]) {
+          const wheel = new THREE.Mesh(enemyWheelGeo, darkMetalMat);
+          wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.37, wz); group.add(wheel);
+        }
+        for (const hx of [-0.72, 0.72]) {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.08), enemyHeadMat);
+          hl.position.set(hx, 0.58, -2.15); group.add(hl);
+        }
+        for (const tx of [-0.72, 0.72]) {
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 0.08), enemyTailMat);
+          tl.position.set(tx, 0.58, 2.15); group.add(tl);
+        }
+        const underMatE = new THREE.MeshBasicMaterial({ color: 0xff3344, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+        const under = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 4.9), underMatE);
+        under.rotation.x = -Math.PI / 2; under.position.y = 0.06; group.add(under);
+        const lightMat = new THREE.MeshBasicMaterial({ color: 0xff3344 });
+        const warning = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.11, 0.24), lightMat); warning.position.set(0, 1.22, 0.1); group.add(warning);
+        const turret = new THREE.Group(); turret.position.set(0, 1.12, 0); turret.rotation.order = 'YXZ';
+        const turretBase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.28, 0.7), enemyTrimMat); turretBase.position.y = 0.16; turret.add(turretBase);
+        const barrel = new THREE.Mesh(enemyBarrelGeo, darkMetalMat); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.22, -0.62); turret.add(barrel);
+        const muzzle = new THREE.Mesh(enemyMuzzleGeo, lightMat); muzzle.position.set(0, 0.22, -1.22); turret.add(muzzle);
+        group.add(turret);
+        group.position.set(0, 0, startZ);
+        scene.add(group);
+        const e = { group, turret, lightMat, underMat: underMatE, dirZ, fireTimer: 0.8 + Math.random() * 1.8, stun: 0, weavePhase: Math.random() * 10, flash: 0 };
+        enemyCars.push(e);
+        return e;
+      }
+      createEnemyCar(165, -1);
+      createEnemyCar(35, -1);
+      createEnemyCar(-190, 1);
+
+      // === STORY & CREDITS ===
+      const INTERMISSION_SCENES = [
+        { title: 'Heading Home', lines: [
+          { who: 'PILOT', text: 'Another night over Harbour City. Rotors still humming in my teeth.' },
+          { who: 'CO-PILOT', text: 'Relax. We stopped the bank crew, the boats, and only broke one streetlight.' },
+          { who: 'PILOT', text: 'Two streetlights. And the wives are going to ask why we are late again.' },
+          { who: 'CO-PILOT', text: 'Tell them we were defending the coastline. Technically true.' }
+        ]},
+        { title: 'At the Precinct', lines: [
+          { who: 'CHIEF', text: 'You two dropped a bomb twelve feet from a patrol car.' },
+          { who: 'CO-PILOT', text: 'Twelve feet is basically a compliment. We were aiming for the bad guys.' },
+          { who: 'PILOT', text: 'The evidence is in the harbour. The bad guys are in holding.' },
+          { who: 'CHIEF', text: 'Next time, try not to make the skyline part of the arrest.' }
+        ]},
+        { title: 'Powerboat Nights', lines: [
+          { who: 'CO-PILOT', text: 'I love the bay at night. Neon water, fast boats, nobody honking.' },
+          { who: 'PILOT', text: 'You just like it because you are not driving.' },
+          { who: 'CO-PILOT', text: 'Last time you drove, we ended up on a jetty. So yeah. Keep flying.' },
+          { who: 'PILOT', text: 'Fair. Coffee is on you tonight.' }
+        ]},
+        { title: 'The Bickering', lines: [
+          { who: 'CO-PILOT', text: 'Why does our gunship have a fridge? We never have time to eat.' },
+          { who: 'PILOT', text: 'Because your coffee needed somewhere to live.' },
+          { who: 'CO-PILOT', text: 'My coffee is stronger than yours. That is why you missed that rocket shot.' },
+          { who: 'PILOT', text: 'I did not miss. I was creating space. Now strap in — engines roaring.' }
+        ]}
+      ];
+
+      const CREW_CREDITS = [
+        { name: 'Director@thunderoll (Dan)', role: 'Director / Creator', cls: 'director', desc: 'The visionary who imagined Thunderoll from the very beginning. Sets the creative direction, story, heart, and makes the final calls.' },
+        { name: 'Deepseek@thunderoll', role: 'Lead Coder', cls: 'coder', desc: 'Builds the core game, flight mechanics, city environments, controls, and all underlying technical foundations.' },
+        { name: 'Mico@thunderoll', role: 'Strategist / Advisor', cls: 'strategy', desc: 'Guides the big picture, checks for market gaps, advises on design philosophy, and keeps the project grounded.' },
+        { name: 'Claude@thunderoll', role: 'Debugger', cls: 'debug', desc: 'Polishes, troubleshoots, finds the bugs, refines the code, and smooths out every rough edge.' },
+        { name: 'Dola@thunderoll', role: 'Creative Director', cls: 'creative', desc: 'Shapes the story, characters, dialogue, atmosphere, READMEs, and all the creative flavour.' }
+      ];
+
+      let intermissionIndex = 0;
+      let intermissionOpen = false;
+      let intermissionTimer = 600;
+      let radioTimeout = null;
+
+      function renderIntermissionScene(idx) {
+        const sceneData = INTERMISSION_SCENES[idx % INTERMISSION_SCENES.length];
+        storyTitleEl.textContent = sceneData.title;
+        storySceneEl.textContent = `SCENE ${(idx % INTERMISSION_SCENES.length) + 1} OF ${INTERMISSION_SCENES.length}`;
+        storyDialogueEl.innerHTML = '';
+        for (const line of sceneData.lines) {
+          const div = document.createElement('div');
+          div.className = 'dialogue-line' + (line.who === 'CO-PILOT' ? ' copilot' : '');
+          div.innerHTML = `<span class="speaker">${line.who}:</span><span>${line.text}</span>`;
+          storyDialogueEl.appendChild(div);
+        }
+      }
+
+      function renderCredits() {
+        storyTitleEl.textContent = 'The Thunderoll Crew';
+        storySceneEl.textContent = 'COLLABORATION FILE';
+        storyDialogueEl.innerHTML = '';
+        const list = document.createElement('div');
+        list.className = 'credits-list';
+        for (const member of CREW_CREDITS) {
+          const card = document.createElement('div');
+          card.className = 'credit-member ' + member.cls;
+          card.innerHTML = `<div class="credit-top"><span class="credit-name">${member.name}</span><span class="credit-role">${member.role}</span></div><div class="credit-desc">${member.desc}</div>`;
+          list.appendChild(card);
+        }
+        const quote = document.createElement('div');
+        quote.className = 'credit-quote';
+        quote.textContent = '“We are a small, collaborative team. Every voice matters, but the Director always has the final word.”';
+        list.appendChild(quote);
+        storyDialogueEl.appendChild(list);
+      }
+
+      function openIntermission() {
+        if (intermissionOpen) return;
+        intermissionOpen = true;
+        intermissionTimer = 600;
+        renderIntermissionScene(intermissionIndex);
+        intermissionEl.classList.add('open');
+      }
+      function closeIntermission() {
+        if (!intermissionOpen) return;
+        intermissionOpen = false;
+        intermissionEl.classList.remove('open');
+        showRadio('PILOT: Rotors up. Back to business.');
+      }
+      window.ThunderollHandleBack = function () {
+        if (intermissionOpen) { closeIntermission(); return true; }
+        return false;
+      };
+
+      btnNextScene.addEventListener('click', () => {
+        intermissionIndex = (intermissionIndex + 1) % INTERMISSION_SCENES.length;
+        renderIntermissionScene(intermissionIndex);
+      });
+      btnCredits.addEventListener('click', renderCredits);
+      btnResumeFlight.addEventListener('click', closeIntermission);
+      btnIntermission.addEventListener('click', openIntermission);
+
+      function showRadio(text) {
+        radioTicker.textContent = text;
+        radioTicker.classList.add('show');
+        if (radioTimeout) clearTimeout(radioTimeout);
+        radioTimeout = setTimeout(() => radioTicker.classList.remove('show'), 3400);
+      }
+
+      let audioCtx = null, synthGain = null, audioOn = false, audioNodes = null;
+      function toggleAudio() {
+        audioOn = !audioOn;
+        btnAudio.textContent = audioOn ? '🔊' : '🔇';
+        if (audioOn) {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (!audioNodes) {
+            synthGain = audioCtx.createGain();
+            synthGain.gain.value = 0.04;
+            synthGain.connect(audioCtx.destination);
+            const osc1 = audioCtx.createOscillator(); osc1.type = 'sawtooth'; osc1.frequency.value = 55;
+            const osc2 = audioCtx.createOscillator(); osc2.type = 'triangle'; osc2.frequency.value = 82.5;
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 260;
+            osc1.connect(filter); osc2.connect(filter); filter.connect(synthGain);
+            osc1.start(); osc2.start();
+            audioNodes = { osc1, osc2, filter };
+          }
+        } else if (synthGain && audioCtx) {
+          synthGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.1);
+        }
+      }
+      btnAudio.addEventListener('click', toggleAudio);
+
+      // === FLIGHT STATE ===
+      let speed = 0, lift = 0, steering = 0;
+      const maxSpeed = 0.28, maxLift = 0.2, accel = 0.0065, liftAccel = 0.0045, brake = 0.014;
+      const friction = 0.986, liftFriction = 0.99, steerSpeed = 0.035, steerReturn = 0.92;
+      const MIN_Y = 1.6, MAX_Y = 120, MIN_X = -55, MAX_X = 150, MIN_Z = -420, MAX_Z = 400;
+
+      let score = 0, isLocked = false, carEvasion = 0, carDirZ = -1, carStun = 0, carHits = 0, cameraShake = 0;
+      let hull = 100, hullRegenDelay = 0, hitFlash = 0, invulnTimer = 0;
+      let heliVelX = 0, heliVelY = 0, heliVelZ = 0;
+
+      let bombCooldown = 0;
+      const BOMB_COOLDOWN = 0.85;
+      const bombs = [];
+      const explosions = [];
+
+      let rocketCooldown = 0;
+      const ROCKET_COOLDOWN = 0.7;
+      const rockets = [];
+
+      const keys = { forward: false, backward: false, up: false, down: false, left: false, right: false, bomb: false, rocket: false };
+      const buttonMap = {
+        forward: document.getElementById('btnForward'),
+        backward: document.getElementById('btnBackward'),
+        up: document.getElementById('btnUp'),
+        down: document.getElementById('btnDown'),
+        left: document.getElementById('btnLeft'),
+        right: document.getElementById('btnRight'),
+        bomb: bombBtn,
+        rocket: rocketBtn
+      };
+
+      function setKeyState(keyName, isDown) {
+        if (intermissionOpen) return;
+        if (keyName === 'bomb') {
+          if (isDown && !keys.bomb) dropBomb();
+          keys.bomb = isDown;
+          bombBtn.classList.toggle('active', isDown);
+          return;
+        }
+        if (keyName === 'rocket') {
+          if (isDown && !keys.rocket) fireRocket();
+          keys.rocket = isDown;
+          rocketBtn.classList.toggle('active', isDown);
+          return;
+        }
+        keys[keyName] = isDown;
+        const btn = buttonMap[keyName];
+        if (btn) btn.classList.toggle('active', isDown);
+      }
+
+      function bindButton(id, keyName) {
+        const btn = document.getElementById(id);
+        let pointerActive = false;
+        const press = (e) => { if (e) e.preventDefault(); pointerActive = true; setKeyState(keyName, true); };
+        const release = (e) => {
+          if (e) e.preventDefault();
+          if (!pointerActive && !keys[keyName]) return;
+          pointerActive = false;
+          setKeyState(keyName, false);
+        };
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+        btn.addEventListener('touchcancel', release, { passive: false });
+        btn.addEventListener('mousedown', press);
+        window.addEventListener('mouseup', () => {
+          if (pointerActive || keys[keyName]) { pointerActive = false; setKeyState(keyName, false); }
+        });
+      }
+
+      bindButton('btnForward', 'forward');
+      bindButton('btnBackward', 'backward');
+      bindButton('btnUp', 'up');
+      bindButton('btnDown', 'down');
+      bindButton('btnLeft', 'left');
+      bindButton('btnRight', 'right');
+      bindButton('btnBomb', 'bomb');
+      bindButton('btnRocket', 'rocket');
+
+      window.addEventListener('keydown', (e) => {
+        switch (e.key.toLowerCase()) {
+          case 'arrowup': case 'w': setKeyState('up', true); break;
+          case 'arrowdown': case 's': setKeyState('down', true); break;
+          case 'arrowleft': case 'a': setKeyState('left', true); break;
+          case 'arrowright': case 'd': setKeyState('right', true); break;
+          case 'f': setKeyState('forward', true); break;
+          case 'r': setKeyState('backward', true); break;
+          case ' ': e.preventDefault(); setKeyState('rocket', true); break;
+          case 'x': case 'b': e.preventDefault(); setKeyState('bomb', true); break;
+          case 'i': openIntermission(); break;
+          case 'escape': closeIntermission(); break;
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        switch (e.key.toLowerCase()) {
+          case 'arrowup': case 'w': setKeyState('up', false); break;
+          case 'arrowdown': case 's': setKeyState('down', false); break;
+          case 'arrowleft': case 'a': setKeyState('left', false); break;
+          case 'arrowright': case 'd': setKeyState('right', false); break;
+          case 'f': setKeyState('forward', false); break;
+          case 'r': setKeyState('backward', false); break;
+          case ' ': setKeyState('rocket', false); break;
+          case 'x': case 'b': setKeyState('bomb', false); break;
+        }
+      });
+
+      // Shared weapon/explosion assets
+      const bombGeoBody = new THREE.CylinderGeometry(0.16, 0.2, 0.55, 6);
+      const bombGeoNose = new THREE.ConeGeometry(0.2, 0.35, 6);
+      const bombGlowGeo = new THREE.SphereGeometry(0.12, 5, 5);
+      const bombBodyMat = new THREE.MeshLambertMaterial({ color: 0x22242e });
+      const bombNoseMat = new THREE.MeshBasicMaterial({ color: 0xff4433 });
+      const bombGlowMat = new THREE.MeshBasicMaterial({ color: 0xffaa55 });
+
+      function dropBomb() {
+        if (bombCooldown > 0) return;
+        bombCooldown = BOMB_COOLDOWN;
+        const yaw = helicopter.rotation.y;
+        const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+        const group = new THREE.Group();
+        group.add(new THREE.Mesh(bombGeoBody, bombBodyMat));
+        const noseMesh = new THREE.Mesh(bombGeoNose, bombNoseMat);
+        noseMesh.position.y = -0.42; noseMesh.rotation.x = Math.PI; group.add(noseMesh);
+        const glow = new THREE.Mesh(bombGlowGeo, bombGlowMat); glow.position.y = 0.32; group.add(glow);
+        group.position.set(helicopter.position.x + fwdX * 1.2, Math.max(helicopter.position.y - 1.0, 1.2), helicopter.position.z + fwdZ * 1.2);
+        scene.add(group);
+        bombs.push({ mesh: group, vx: fwdX * (0.08 + speed * 0.75), vy: -0.12, vz: fwdZ * (0.08 + speed * 0.75), spin: 0.16 });
+        cameraShake = Math.max(cameraShake, 0.12);
+      }
+
+      const rocketBodyGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.85, 6);
+      const rocketNoseGeo = new THREE.ConeGeometry(0.11, 0.34, 6);
+      const rocketFlameGeo = new THREE.ConeGeometry(0.14, 0.75, 6);
+      const rocketGlowGeo = new THREE.SphereGeometry(0.32, 6, 6);
+      const rocketBodyMat = new THREE.MeshLambertMaterial({ color: 0xc8ccd8 });
+      const rocketNoseMat = new THREE.MeshBasicMaterial({ color: 0xff5533 });
+      const rocketFlameMat = new THREE.MeshBasicMaterial({ color: 0xffcc55, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+      const rocketGlowMat = new THREE.MeshBasicMaterial({ color: 0xffaa33, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
+
+      function fireRocket() {
+        if (rocketCooldown > 0) return;
+        rocketCooldown = ROCKET_COOLDOWN;
+        const yaw = helicopter.rotation.y;
+        const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+        const group = new THREE.Group();
+        const bodyMesh = new THREE.Mesh(rocketBodyGeo, rocketBodyMat); bodyMesh.rotation.x = Math.PI / 2; group.add(bodyMesh);
+        const noseMesh = new THREE.Mesh(rocketNoseGeo, rocketNoseMat); noseMesh.rotation.x = -Math.PI / 2; noseMesh.position.z = -0.58; group.add(noseMesh);
+        const flame = new THREE.Mesh(rocketFlameGeo, rocketFlameMat); flame.rotation.x = -Math.PI / 2; flame.position.z = 0.78; group.add(flame);
+        const glow = new THREE.Mesh(rocketGlowGeo, rocketGlowMat); glow.position.z = 0.55; group.add(glow);
+        const sideOffset = (rockets.length % 2 === 0 ? -1 : 1) * 0.55;
+        const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+        group.position.set(
+          helicopter.position.x + fwdX * 2.1 + rightX * sideOffset,
+          helicopter.position.y - 0.35,
+          helicopter.position.z + fwdZ * 2.1 + rightZ * sideOffset
+        );
+        group.rotation.order = 'YXZ'; group.rotation.y = yaw;
+        scene.add(group);
+        const rocketSpeed = 1.65;
+        rockets.push({ mesh: group, flame, vx: fwdX * rocketSpeed, vz: fwdZ * rocketSpeed, vy: -0.015, age: 0, maxAge: 2.6 });
+        cameraShake = Math.max(cameraShake, 0.18);
+      }
+
+      // Lightweight pooled-style explosions: only flash sphere + shock ring, shared materials/geometry
+      const expFlashGeoBig = new THREE.SphereGeometry(2.2, 8, 6);
+      const expFlashGeoSmall = new THREE.SphereGeometry(1.3, 8, 6);
+      const expRingGeo = new THREE.RingGeometry(0.6, 1.0, 18);
+      const expFlashMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+      const expRingMat = new THREE.MeshBasicMaterial({ color: 0xff8c42, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+
+      function spawnExplosion(x, y, z, big = false, groundRing = true) {
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+        const flashMat = expFlashMat.clone();
+        const flash = new THREE.Mesh(big ? expFlashGeoBig : expFlashGeoSmall, flashMat);
+        group.add(flash);
+        let shockRing = null;
+        if (groundRing) {
+          const ringMatExp = expRingMat.clone();
+          shockRing = new THREE.Mesh(expRingGeo, ringMatExp);
+          shockRing.rotation.x = -Math.PI / 2;
+          shockRing.position.y = -y + 0.08;
+          group.add(shockRing);
+        }
+        scene.add(group);
+        explosions.push({ group, flash, shockRing, age: 0, life: big ? 0.62 : 0.46, big });
+      }
+
+      function applyCarDamage(dmg, points, stunTime, isBig) {
+        carHits += dmg;
+        carStun = Math.max(carStun, stunTime);
+        score += points;
+        cameraShake = Math.max(cameraShake, isBig ? 0.85 : 0.6);
+        spawnExplosion(car.position.x, 1.25, car.position.z, true);
+        if (carHits >= 3) {
+          score += 1000; carHits = 0; carStun = 0;
+          showRadio('CO-PILOT: Bank crew is boxed in. Nice flying.');
+          if (Math.abs(car.position.z + carDirZ * 95) > 360) carDirZ = -carDirZ;
+          car.position.z += carDirZ * 95;
+        }
+      }
+
+      function damageEnemyCar(e, points, stunTime) {
+        if (e.stun > 0) return false;
+        e.stun = stunTime; e.flash = 0; score += points;
+        spawnExplosion(e.group.position.x, 1.25, e.group.position.z, true, true);
+        showRadio('PILOT: Gun car disabled. Keep your eyes on the road.');
+        return true;
+      }
+
+      function explodeBomb(bomb) {
+        const { x, y, z } = bomb.mesh.position;
+        scene.remove(bomb.mesh);
+        spawnExplosion(x, Math.max(y, 0.6), z, false, true);
+        cameraShake = Math.max(cameraShake, 0.42);
+        const distToCar = Math.hypot(x - car.position.x, z - car.position.z);
+        const direct = distToCar < 4.6;
+        if (distToCar < 9.8) applyCarDamage(direct ? 2 : 1, direct ? 500 : 250, direct ? 2.6 : 1.9, direct);
+        for (const e of enemyCars) {
+          const d = Math.hypot(x - e.group.position.x, z - e.group.position.z);
+          if (d < 9.2) damageEnemyCar(e, d < 5.2 ? 250 : 150, d < 5.2 ? 5.2 : 3.6);
+        }
+        for (const b of boats) {
+          if (!b.active) continue;
+          if (Math.hypot(x - b.group.position.x, z - b.group.position.z) < 8.5) disableBoat(b);
+        }
+      }
+
+      function explodeRocket(rocket, hitCar) {
+        const { x, y, z } = rocket.mesh.position;
+        scene.remove(rocket.mesh);
+        if (hitCar) { spawnExplosion(x, Math.max(y, 1.0), z, true, true); applyCarDamage(2, 600, 2.8, true); }
+        else { spawnExplosion(x, Math.max(y, 0.6), z, false, true); cameraShake = Math.max(cameraShake, 0.3); }
+      }
+
+      function disableBoat(boat) {
+        if (!boat.active) return;
+        boat.active = false; boat.respawn = 14; score += 700;
+        cameraShake = Math.max(cameraShake, 0.6);
+        spawnExplosion(boat.group.position.x, 0.8, boat.group.position.z, true, true);
+        boat.group.visible = false;
+        showRadio('CO-PILOT: Narco boat dead in the water! +700');
+      }
+
+      function fireEnemyShot(e, horizDist) {
+        const carYaw = e.group.rotation.y;
+        const fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
+        const ox = e.group.position.x + fx * 1.2, oy = e.group.position.y + 1.45, oz = e.group.position.z + fz * 1.2;
+        const shotSpeedPerFrame = 0.72, speedPerSec = shotSpeedPerFrame * 60;
+        const dxH = helicopter.position.x - ox, dyH = helicopter.position.y + 0.4 - oy, dzH = helicopter.position.z - oz;
+        const dist3D = Math.hypot(dxH, dyH, dzH) || 1;
+        const leadTime = Math.min(dist3D / speedPerSec, 1.4) * 0.55;
+        const spread = horizDist < 26 ? 1.5 : 2.8;
+        const tx = helicopter.position.x + heliVelX * leadTime + (Math.random() - 0.5) * spread;
+        const ty = Math.max(0.8, helicopter.position.y + 0.4 + heliVelY * leadTime + (Math.random() - 0.5) * spread * 0.7);
+        const tz = helicopter.position.z + heliVelZ * leadTime + (Math.random() - 0.5) * spread;
+        let dx = tx - ox, dy = ty - oy, dz = tz - oz;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        dx /= len; dy /= len; dz /= len;
+        const dirVec = new THREE.Vector3(dx, dy, dz);
+        const group = new THREE.Group();
+        const tracer = new THREE.Mesh(enemyTracerGeo, enemyTracerMat);
+        tracer.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirVec);
+        group.add(tracer);
+        const core = new THREE.Mesh(enemyShotCoreGeo, enemyShotCoreMat);
+        core.position.copy(dirVec).multiplyScalar(0.55); group.add(core);
+        const glow = new THREE.Mesh(enemyShotGlowGeo, enemyShotGlowMat);
+        glow.position.copy(dirVec).multiplyScalar(0.45); group.add(glow);
+        group.position.set(ox, oy, oz);
+        scene.add(group);
+        enemyShots.push({ mesh: group, vx: dx * shotSpeedPerFrame, vy: dy * shotSpeedPerFrame, vz: dz * shotSpeedPerFrame, age: 0, maxAge: 3.2 });
+        e.flash = 0.12;
+      }
+
+      function takeDamage(amount) {
+        if (invulnTimer > 0) return;
+        hull = Math.max(0, hull - amount);
+        hullRegenDelay = 2.8; hitFlash = 1; invulnTimer = 0.45;
+        cameraShake = Math.max(cameraShake, 0.55);
+        showRadio('PILOT: Taking fire! Keep us above the street!');
+        if (hull <= 0) {
+          score = Math.max(0, score - 250);
+          hull = 100; invulnTimer = 2.4; hullRegenDelay = 0;
+          speed = 0; lift = 0; steering = 0;
+          helicopter.position.set(0, 12, Math.max(MIN_Z + 30, Math.min(MAX_Z - 30, helicopter.position.z)));
+          cameraShake = 1.1;
+          spawnExplosion(helicopter.position.x, helicopter.position.y, helicopter.position.z, true, false);
+          showRadio('CO-PILOT: Hard reset! We are back in the air.');
+        }
+      }
+
+      let nextLightning = 2 + Math.random() * 5;
+      let flashTimer = 0;
+
+      const camTargetPos = new THREE.Vector3();
+      const lookTarget = new THREE.Vector3();
+      const ringColorNormal = new THREE.Color(0x00f5ff);
+      const ringColorLocked = new THREE.Color(0xffd166);
+      const ringColorStun = new THREE.Color(0xff5f56);
+      const carBodyBaseColor = new THREE.Color(0x1b2236);
+      const carBodyStunColor = new THREE.Color(0xff5533);
+
+      let lastTime = performance.now();
+      let lastHudUpdate = 0;
+      let slowFrames = 0;
+      let lastFpsCheck = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        if (window.__thunderollPaused) {
+          lastTime = now;
+          return;
+        }
+        if (window.__thunderollResetClock) {
+          window.__thunderollResetClock = false;
+          lastTime = now;
+        }
+
+        const dtRaw = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        // Adaptive quality: if sustained slow frames, reduce render resolution
+        if (now - lastFpsCheck > 1200) {
+          lastFpsCheck = now;
+          if (dtRaw > 0.034) {
+            slowFrames++;
+            if (slowFrames >= 2 && pixelRatio > 0.8) {
+              pixelRatio = Math.max(0.8, pixelRatio - 0.2);
+              renderer.setPixelRatio(pixelRatio);
+              renderer.setSize(window.innerWidth, window.innerHeight);
+              slowFrames = 0;
+            }
+          } else {
+            slowFrames = 0;
+          }
+        }
+
+        if (intermissionOpen) {
+          renderer.render(scene, camera);
+          return;
+        }
+
+        const dt = Math.min(dtRaw * 60, 2.2);
+
+        intermissionTimer -= dtRaw;
+        if (intermissionTimer <= 0) {
+          intermissionIndex = (intermissionIndex + 1) % INTERMISSION_SCENES.length;
+          openIntermission();
+          renderer.render(scene, camera);
+          return;
+        }
+
+        nextLightning -= dtRaw;
+        if (nextLightning <= 0) { flashTimer = 0.14; nextLightning = 4 + Math.random() * 7; }
+        if (flashTimer > 0) {
+          flashTimer -= dtRaw;
+          const t = Math.max(flashTimer / 0.14, 0);
+          const intensity = Math.sin(t * Math.PI);
+          hemi.intensity = 0.85 + intensity * 1.4;
+          moon.intensity = 0.9 + intensity * 1.8;
+          scene.background.copy(BASE_SKY).lerp(FLASH_SKY, intensity * 0.75);
+          scene.fog.color.copy(scene.background);
+        } else {
+          hemi.intensity = 0.85; moon.intensity = 0.9;
+          scene.background.copy(BASE_SKY); scene.fog.color.copy(BASE_SKY);
+        }
+
+        rotor.rotation.y += 0.42 * dt;
+        tailRotor.rotation.x += 0.6 * dt;
+
+        if (keys.forward) speed = Math.min(speed + accel * dt, maxSpeed);
+        else if (keys.backward) speed = Math.max(speed - brake * dt, -maxSpeed * 0.45);
+        else speed *= Math.pow(friction, dt);
+
+        if (keys.up) lift = Math.min(lift + liftAccel * dt, maxLift);
+        else if (keys.down) lift = Math.max(lift - liftAccel * dt, -maxLift * 0.5);
+        else lift *= Math.pow(liftFriction, dt);
+
+        if (keys.left) steering = Math.max(steering - steerSpeed * dt, -1);
+        else if (keys.right) steering = Math.min(steering + steerSpeed * dt, 1);
+        else steering *= Math.pow(steerReturn, dt);
+
+        helicopter.rotation.y -= steering * 0.032 * dt;
+        const yaw = helicopter.rotation.y;
+        const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+
+        helicopter.position.x += fwdX * speed * dt;
+        helicopter.position.z += fwdZ * speed * dt;
+        helicopter.position.y += lift * dt;
+
+        const targetRoll = -steering * 0.38;
+        const targetPitch = -speed * 1.35;
+        helicopter.rotation.z += (targetRoll - helicopter.rotation.z) * Math.min(0.14 * dt, 1);
+        helicopter.rotation.x += (targetPitch - helicopter.rotation.x) * Math.min(0.14 * dt, 1);
+
+        if (helicopter.position.y < MIN_Y) { helicopter.position.y = MIN_Y; lift = 0; }
+        if (helicopter.position.y > MAX_Y) { helicopter.position.y = MAX_Y; lift = 0; }
+        if (helicopter.position.x < MIN_X) { helicopter.position.x = MIN_X; speed *= 0.6; }
+        if (helicopter.position.x > MAX_X) { helicopter.position.x = MAX_X; speed *= 0.6; }
+        if (helicopter.position.z < MIN_Z) { helicopter.position.z = MIN_Z; speed *= 0.6; }
+        if (helicopter.position.z > MAX_Z) { helicopter.position.z = MAX_Z; speed *= 0.6; }
+
+        heliVelX = fwdX * speed * 60; heliVelY = lift * 60; heliVelZ = fwdZ * speed * 60;
+
+        for (const pad of helipads) {
+          if (pad.cooldown > 0) pad.cooldown -= dtRaw;
+          const d = Math.hypot(helicopter.position.x - pad.x, helicopter.position.z - pad.z);
+          const near = d < 4.6 && helicopter.position.y < 4.2 && Math.abs(speed) < 0.05;
+          if (near && pad.cooldown <= 0 && hull < 98) {
+            hull = 100; pad.cooldown = 12; score += 100;
+            cameraShake = Math.max(cameraShake, 0.15);
+            spawnExplosion(pad.x, 0.5, pad.z, false, true);
+            showRadio('CO-PILOT: Refueled and coffee acquired. Back to the night.');
+          }
+        }
+
+        if (carStun > 0) carStun -= dtRaw;
+        const horizDist = Math.hypot(car.position.x - helicopter.position.x, car.position.z - helicopter.position.z);
+        const vertDist = Math.abs(car.position.y + 1 - helicopter.position.y);
+        const targetEvasion = (horizDist < 24 || carStun > 0) ? 1 : 0;
+        carEvasion += (targetEvasion - carEvasion) * Math.min(2.2 * dtRaw, 1);
+
+        let carSpeed = horizDist > 60 ? 0.09 : 0.15 + carEvasion * 0.07;
+        if (carStun > 0) carSpeed *= 0.32;
+        car.position.z += carDirZ * carSpeed * dt;
+        if (Math.abs(car.position.z) > 360) {
+          carDirZ = -Math.sign(car.position.z);
+          car.position.z = Math.sign(car.position.z) * 360;
+        }
+
+        const weaveAmp = (1.6 + carEvasion * 1.2) * (carStun > 0 ? 1.5 : 1);
+        const weaveFreq = 0.022 + carEvasion * 0.012;
+        const targetX = Math.sin(car.position.z * weaveFreq) * weaveAmp;
+        car.position.x += (targetX - car.position.x) * Math.min(5 * dtRaw, 1);
+        car.position.x = Math.max(-4.2, Math.min(4.2, car.position.x));
+
+        const targetCarYaw = carDirZ < 0 ? 0 : Math.PI;
+        let yawDiff = targetCarYaw - car.rotation.y;
+        while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+        while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+        car.rotation.y += yawDiff * Math.min(6 * dtRaw, 1);
+
+        isLocked = (horizDist < 9.5 && vertDist < 28 && carStun <= 0);
+        if (isLocked) score += 30 * dtRaw;
+
+        const damagePulse = carStun > 0 ? (0.5 + 0.5 * Math.sin(now * 0.02)) : 0;
+        carBodyMat.color.copy(carBodyBaseColor).lerp(carBodyStunColor, damagePulse * 0.85);
+        tailMat.color.setHex(carStun > 0 ? 0xffaa33 : 0xff2233);
+
+        if (carStun > 0) { ringMat.color.copy(ringColorStun); roofLightMat.color.copy(ringColorStun); ringMat.opacity = 0.95; }
+        else if (isLocked) { ringMat.color.copy(ringColorLocked); roofLightMat.color.copy(ringColorLocked); ringMat.opacity = 0.95; }
+        else { ringMat.color.copy(ringColorNormal); roofLightMat.color.copy(ringColorNormal); ringMat.opacity = 0.72; }
+
+        for (const b of boats) {
+          if (!b.active) {
+            b.respawn -= dtRaw;
+            if (b.respawn <= 0) {
+              b.active = true; b.group.visible = true;
+              b.group.position.z = (Math.random() > 0.5 ? 1 : -1) * (250 + Math.random() * 80);
+              b.dirZ = -Math.sign(b.group.position.z);
+            }
+            continue;
+          }
+          b.group.position.z += b.dirZ * b.speed * dt;
+          if (Math.abs(b.group.position.z) > 360) {
+            b.dirZ = -Math.sign(b.group.position.z);
+            b.group.position.z = Math.sign(b.group.position.z) * 360;
+          }
+          const boatYaw = b.dirZ < 0 ? 0 : Math.PI;
+          let bYawDiff = boatYaw - b.group.rotation.y;
+          while (bYawDiff > Math.PI) bYawDiff -= Math.PI * 2;
+          while (bYawDiff < -Math.PI) bYawDiff += Math.PI * 2;
+          b.group.rotation.y += bYawDiff * Math.min(4 * dtRaw, 1);
+          b.group.position.y = -0.95 + Math.sin(now * 0.004 + b.x) * 0.12;
+          b.haloMat.opacity = 0.55 + 0.2 * (0.5 + 0.5 * Math.sin(now * 0.008 + b.x));
+        }
+
+        for (const e of enemyCars) {
+          if (e.stun > 0) e.stun -= dtRaw;
+          const disabled = e.stun > 0;
+          const eSpeed = (disabled ? 0.035 : 0.115) * dt;
+          e.group.position.z += e.dirZ * eSpeed;
+          if (Math.abs(e.group.position.z) > 350) {
+            e.dirZ = -Math.sign(e.group.position.z);
+            e.group.position.z = Math.sign(e.group.position.z) * 350;
+          }
+          const targetEX = Math.max(-3.8, Math.min(3.8, Math.sin(now * 0.0011 + e.weavePhase) * 2.8));
+          e.group.position.x += (targetEX - e.group.position.x) * Math.min(3 * dtRaw, 1);
+
+          const baseEnemyYaw = e.dirZ < 0 ? 0 : Math.PI;
+          let eYawDiff = baseEnemyYaw - e.group.rotation.y;
+          while (eYawDiff > Math.PI) eYawDiff -= Math.PI * 2;
+          while (eYawDiff < -Math.PI) eYawDiff += Math.PI * 2;
+          e.group.rotation.y += eYawDiff * Math.min(5 * dtRaw, 1);
+
+          if (!disabled) {
+            const dx = helicopter.position.x - e.group.position.x;
+            const dz = helicopter.position.z - e.group.position.z;
+            const dy = (helicopter.position.y + 0.4) - (e.group.position.y + 1.32);
+            const hDist = Math.hypot(dx, dz) || 1;
+            const worldYaw = Math.atan2(-dx, -dz);
+            let localYaw = worldYaw - e.group.rotation.y;
+            while (localYaw > Math.PI) localYaw -= Math.PI * 2;
+            while (localYaw < -Math.PI) localYaw += Math.PI * 2;
+            e.turret.rotation.y += (localYaw - e.turret.rotation.y) * Math.min(8 * dtRaw, 1);
+            const targetPitch = Math.max(-0.1, Math.min(1.1, Math.atan2(dy, hDist)));
+            e.turret.rotation.x += (targetPitch - e.turret.rotation.x) * Math.min(8 * dtRaw, 1);
+          }
+
+          if (e.flash > 0) { e.flash -= dtRaw; e.lightMat.color.setHex(0xffdd88); e.underMat.opacity = 0.34; }
+          else if (disabled) { e.lightMat.color.setHex(0x441a1a); e.underMat.opacity = 0.08; }
+          else { e.lightMat.color.setHex(0xff3344); e.underMat.opacity = 0.22; }
+
+          if (!disabled) {
+            const hDist = Math.hypot(helicopter.position.x - e.group.position.x, helicopter.position.z - e.group.position.z);
+            const heliY = helicopter.position.y;
+            if (hDist < 64 && heliY > 2 && heliY < 60) {
+              e.fireTimer -= dtRaw;
+              if (e.fireTimer <= 0) {
+                fireEnemyShot(e, hDist);
+                e.fireTimer = (hDist < 26 ? 1.1 : 1.6) + Math.random() * 0.9;
+              }
+            } else {
+              e.fireTimer = Math.max(e.fireTimer - dtRaw * 0.25, 0.35);
+            }
+          } else {
+            e.fireTimer = Math.max(e.fireTimer, 0.9);
+          }
+        }
+
+        for (let i = enemyShots.length - 1; i >= 0; i--) {
+          const s = enemyShots[i];
+          s.age += dtRaw;
+          s.mesh.position.x += s.vx * dt;
+          s.mesh.position.y += s.vy * dt;
+          s.mesh.position.z += s.vz * dt;
+          if (invulnTimer <= 0) {
+            const hx = s.mesh.position.x - helicopter.position.x;
+            const hy = s.mesh.position.y - (helicopter.position.y + 0.5);
+            const hz = s.mesh.position.z - helicopter.position.z;
+            if (hx * hx + hy * hy + hz * hz < 2.05 * 2.05) {
+              takeDamage(11);
+              spawnExplosion(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, false, false);
+              scene.remove(s.mesh);
+              enemyShots.splice(i, 1);
+              continue;
+            }
+          }
+          if (s.mesh.position.y <= 0.4 || s.age >= s.maxAge) {
+            scene.remove(s.mesh);
+            enemyShots.splice(i, 1);
+          }
+        }
+
+        if (bombCooldown > 0) bombCooldown = Math.max(0, bombCooldown - dtRaw);
+        for (let i = bombs.length - 1; i >= 0; i--) {
+          const b = bombs[i];
+          b.vy -= 0.115 * dt;
+          b.mesh.position.x += b.vx * dt;
+          b.mesh.position.y += b.vy * dt;
+          b.mesh.position.z += b.vz * dt;
+          b.mesh.rotation.x += b.spin * dt;
+          const hitCar = Math.hypot(b.mesh.position.x - car.position.x, b.mesh.position.z - car.position.z) < 3.4 && b.mesh.position.y < 3.2;
+          if (hitCar || b.mesh.position.y <= 0.55) {
+            explodeBomb(b);
+            bombs.splice(i, 1);
+          }
+        }
+
+        if (rocketCooldown > 0) rocketCooldown = Math.max(0, rocketCooldown - dtRaw);
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.age += dtRaw;
+          let targetX = car.position.x, targetY = 0.9, targetZ = car.position.z;
+          if (r.mesh.position.x > 35) {
+            let nearestBoat = null, bestDist = 999;
+            for (const b of boats) {
+              if (!b.active) continue;
+              const d = Math.hypot(b.group.position.x - r.mesh.position.x, b.group.position.z - r.mesh.position.z);
+              if (d < bestDist) { bestDist = d; nearestBoat = b; }
+            }
+            if (nearestBoat) { targetX = nearestBoat.group.position.x; targetY = 0.6; targetZ = nearestBoat.group.position.z; }
+          }
+          const tx = targetX - r.mesh.position.x, ty = targetY - r.mesh.position.y, tz = targetZ - r.mesh.position.z;
+          const dist3D = Math.hypot(tx, ty, tz);
+          if (dist3D < 78 && dist3D > 3) {
+            const curSpeed = Math.hypot(r.vx, r.vz) || 1.65;
+            const nx = tx / dist3D, nz = tz / dist3D;
+            const dot = (r.vx / curSpeed) * nx + (r.vz / curSpeed) * nz;
+            if (dot > 0.35) {
+              const steer = Math.min(3.2 * dtRaw, 1);
+              let dirX = r.vx / curSpeed, dirZ = r.vz / curSpeed;
+              dirX += (nx - dirX) * steer; dirZ += (nz - dirZ) * steer;
+              const len = Math.hypot(dirX, dirZ) || 1;
+              r.vx = (dirX / len) * curSpeed; r.vz = (dirZ / len) * curSpeed;
+              if (dist3D < 35) r.vy += (Math.max(-0.5, Math.min(0.5, ty * 0.08)) - r.vy) * Math.min(4 * dtRaw, 1);
+            }
+          }
+          r.mesh.position.x += r.vx * dt;
+          r.mesh.position.y += r.vy * dt;
+          r.mesh.position.z += r.vz * dt;
+          const flatSpeed = Math.hypot(r.vx, r.vz) || 1;
+          r.mesh.rotation.y = Math.atan2(-r.vx, -r.vz);
+          r.mesh.rotation.x = Math.max(-0.5, Math.min(0.5, r.vy / flatSpeed));
+          r.flame.scale.set(1, 0.75 + Math.random() * 0.4, 1);
+
+          let hitBoat = false;
+          for (const b of boats) {
+            if (!b.active) continue;
+            if (Math.hypot(r.mesh.position.x - b.group.position.x, r.mesh.position.z - b.group.position.z) < 4.6 && r.mesh.position.y < 4.8) {
+              disableBoat(b); scene.remove(r.mesh); rockets.splice(i, 1); hitBoat = true; break;
+            }
+          }
+          if (hitBoat) continue;
+
+          let hitEnemy = null;
+          for (const e of enemyCars) {
+            if (e.stun > 0) continue;
+            if (Math.hypot(r.mesh.position.x - e.group.position.x, r.mesh.position.z - e.group.position.z) < 3.9 && r.mesh.position.y < 5.5) {
+              hitEnemy = e; break;
+            }
+          }
+          if (hitEnemy) { damageEnemyCar(hitEnemy, 350, 6.0); scene.remove(r.mesh); rockets.splice(i, 1); continue; }
+
+          const hitCar = Math.hypot(r.mesh.position.x - car.position.x, r.mesh.position.z - car.position.z) < 4.2 && r.mesh.position.y < 5.5;
+          if (hitCar) { explodeRocket(r, true); rockets.splice(i, 1); }
+          else if (r.mesh.position.y <= 0.5 || r.age >= r.maxAge) { explodeRocket(r, false); rockets.splice(i, 1); }
+        }
+
+        for (let i = explosions.length - 1; i >= 0; i--) {
+          const ex = explosions[i];
+          ex.age += dtRaw;
+          const t = Math.min(ex.age / ex.life, 1);
+          ex.flash.scale.setScalar(0.6 + t * (ex.big ? 3.0 : 2.0));
+          ex.flash.material.opacity = (1 - t) * 0.95;
+          if (ex.shockRing) {
+            ex.shockRing.scale.setScalar(1 + t * (ex.big ? 8.5 : 5.5));
+            ex.shockRing.material.opacity = (1 - t) * 0.85;
+          }
+          if (t >= 1) {
+            scene.remove(ex.group);
+            ex.flash.material.dispose();
+            if (ex.shockRing) ex.shockRing.material.dispose();
+            explosions.splice(i, 1);
+          }
+        }
+
+        if (invulnTimer > 0) invulnTimer -= dtRaw;
+        if (hullRegenDelay > 0) hullRegenDelay -= dtRaw;
+        else if (hull < 100) hull = Math.min(100, hull + 4.5 * dtRaw);
+        hitFlash = Math.max(0, hitFlash - dtRaw * 2.2);
+
+        // Throttled DOM HUD updates (prevents WebView compositing stalls)
+        if (now - lastHudUpdate > 120) {
+          lastHudUpdate = now;
+          chaseHud.classList.toggle('locked', isLocked);
+          if (carStun > 0) targetText.textContent = `💥 STUNNED ${carStun.toFixed(1)}s`;
+          else if (isLocked) targetText.textContent = '🎯 LOCKED';
+          else targetText.textContent = `TARGET ${Math.round(horizDist)} m`;
+          scoreText.textContent = `SCORE ${Math.floor(score)}`;
+          altitudeEl.textContent = `ALT ${Math.round(helicopter.position.y)} m`;
+          hullFill.style.width = `${Math.max(0, Math.min(100, hull))}%`;
+          hullText.textContent = Math.max(0, Math.round(hull));
+          hullHud.classList.toggle('danger', hull < 40);
+          damageVignette.style.opacity = Math.min(1, hitFlash * 0.9).toFixed(2);
+          bombBtn.classList.toggle('cooldown', bombCooldown > 0);
+          rocketBtn.classList.toggle('cooldown', rocketCooldown > 0);
+        }
+
+        const backDist = 13.5, heightDist = 4.8;
+        camTargetPos.set(
+          helicopter.position.x + Math.sin(yaw) * backDist,
+          helicopter.position.y + heightDist,
+          helicopter.position.z + Math.cos(yaw) * backDist
+        );
+        camera.position.lerp(camTargetPos, Math.min(0.11 * dt, 1));
+        if (cameraShake > 0.005) {
+          cameraShake *= Math.pow(0.86, dt);
+          camera.position.x += (Math.random() - 0.5) * cameraShake;
+          camera.position.y += (Math.random() - 0.5) * cameraShake;
+        }
+        lookTarget.set(helicopter.position.x + fwdX * 5, helicopter.position.y + 1.2, helicopter.position.z + fwdZ * 5);
+        camera.lookAt(lookTarget);
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      setTimeout(() => showRadio('PILOT: Sunset. Rotors spinning. Another night in Harbour City.'), 600);
+    });
+  </script>
+</body>
+</html>
