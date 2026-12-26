@@ -29,11 +29,9 @@ function makeSparkleTexture() {
 
 function makeInstancedBoxes(geometry, items, material) {
   if (!items || items.length === 0) return null;
-
   const mesh = new THREE.InstancedMesh(geometry, material, items.length);
   const dummy = new THREE.Object3D();
   const useColor = Boolean(items[0].color);
-
   items.forEach((it, i) => {
     dummy.position.set(it.x, it.y, it.z);
     dummy.rotation.set(0, it.ry || 0, 0);
@@ -42,7 +40,6 @@ function makeInstancedBoxes(geometry, items, material) {
     mesh.setMatrixAt(i, dummy.matrix);
     if (useColor) mesh.setColorAt(i, it.color);
   });
-
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   return mesh;
@@ -68,30 +65,32 @@ export function createNeon(worldData, topY, buildings = []) {
   const EDGE = N.edgeWidth;
 
   buildings
-    .filter((b) => b.h >= 16)
+    .filter((b) => b.kind === 'tower')
     .forEach((b) => {
       const color = new THREE.Color(N.colors[(rand() * N.colors.length) | 0]);
+      const ry = b.ry || 0;
+      const cos = Math.cos(ry);
+      const sin = Math.sin(ry);
       const hw = b.w / 2;
       const hd = b.d / 2;
       const topBarY = topY + b.h + 0.08;
 
       [[hw, hd], [hw, -hd], [-hw, hd], [-hw, -hd]].forEach(([ox, oz]) => {
-        frameItems.push({
-          x: b.x + ox,
-          y: topY + b.h / 2,
-          z: b.z + oz,
-          sx: EDGE,
-          sy: b.h + 0.2,
-          sz: EDGE,
-          ry: 0,
-          color
-        });
+        const wx = b.x + ox * cos + oz * sin;
+        const wz = b.z - ox * sin + oz * cos;
+        frameItems.push({ x: wx, y: topY + b.h / 2, z: wz, sx: EDGE, sy: b.h + 0.2, sz: EDGE, ry, color });
       });
 
-      frameItems.push({ x: b.x, y: topBarY, z: b.z + hd, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color });
-      frameItems.push({ x: b.x, y: topBarY, z: b.z - hd, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry: 0, color });
-      frameItems.push({ x: b.x + hw, y: topBarY, z: b.z, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color });
-      frameItems.push({ x: b.x - hw, y: topBarY, z: b.z, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry: 0, color });
+      for (const oz of [hd, -hd]) {
+        const wx = b.x + oz * sin;
+        const wz = b.z + oz * cos;
+        frameItems.push({ x: wx, y: topBarY, z: wz, sx: b.w + EDGE, sy: EDGE, sz: EDGE, ry, color });
+      }
+      for (const ox of [hw, -hw]) {
+        const wx = b.x + ox * cos;
+        const wz = b.z - ox * sin;
+        frameItems.push({ x: wx, y: topBarY, z: wz, sx: EDGE, sy: EDGE, sz: b.d + EDGE, ry, color });
+      }
     });
 
   const frameMesh = makeInstancedBoxes(unitBox, frameItems, edgeMat);
@@ -111,34 +110,41 @@ export function createNeon(worldData, topY, buildings = []) {
   const signItems = [];
 
   buildings.forEach((b) => {
-    if (b.h < 4) return;
+    if (b.kind !== 'tower' && b.kind !== 'hotel' && b.kind !== 'home') return;
+    if (b.h < 5) return;
     if (rand() > N.signSkipChance) return;
 
     const color = new THREE.Color(N.colors[(rand() * N.colors.length) | 0]);
     const side = (rand() * 4) | 0;
-    const width = Math.min(b.w * 0.55, N.signMaxWidth);
-    const y = topY + 3.0 + rand() * Math.max(0.8, Math.min(4.5, b.h - 4.0));
+    const width = Math.min(b.w * 0.45, N.signMaxWidth);
+    const maxY = Math.max(3.2, b.h - 1.8);
+    const y = topY + Math.min(4.2 + rand() * 3, maxY);
     const ry = b.ry || 0;
+    const cos = Math.cos(ry);
+    const sin = Math.sin(ry);
 
-    if (side < 2) {
-      const dir = side === 0 ? 1 : -1;
-      signItems.push({
-        x: b.x, y,
-        z: b.z + dir * (b.d / 2 + 0.18),
-        sx: width, sy: 0.7, sz: 0.2,
-        ry,
-        color
-      });
+    let lx, lz, sx, sz;
+    if (side === 0) {
+      lx = (rand() - 0.5) * b.w * 0.4;
+      lz = b.d / 2 + N.signDepth;
+      sx = width; sz = N.signDepth;
+    } else if (side === 1) {
+      lx = (rand() - 0.5) * b.w * 0.4;
+      lz = -b.d / 2 - N.signDepth;
+      sx = width; sz = N.signDepth;
+    } else if (side === 2) {
+      lx = b.w / 2 + N.signDepth;
+      lz = (rand() - 0.5) * b.d * 0.4;
+      sx = N.signDepth; sz = width;
     } else {
-      const dir = side === 2 ? 1 : -1;
-      signItems.push({
-        x: b.x + dir * (b.w / 2 + 0.18), y,
-        z: b.z,
-        sx: 0.2, sy: 0.7, sz: width,
-        ry,
-        color
-      });
+      lx = -b.w / 2 - N.signDepth;
+      lz = (rand() - 0.5) * b.d * 0.4;
+      sx = N.signDepth; sz = width;
     }
+
+    const wx = b.x + lx * cos + lz * sin;
+    const wz = b.z - lx * sin + lz * cos;
+    signItems.push({ x: wx, y, z: wz, sx, sy: N.signHeight, sz, ry, color });
   });
 
   const signMesh = makeInstancedBoxes(unitBox, signItems, signMat);
