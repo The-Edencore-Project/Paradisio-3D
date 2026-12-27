@@ -1,34 +1,83 @@
 import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
 
-function appendRibbon(positions, indices, samples, halfWidth, y) {
+function appendRibbonMitered(positions, indices, samples, halfWidth, y) {
+  if (samples.length < 2) return;
   const baseVertex = positions.length / 3;
+  const n = samples.length;
 
-  for (let i = 0; i < samples.length; i++) {
-    const p = samples[i];
-    const prev = samples[i === 0 ? 0 : i - 1];
-    const next = samples[i === samples.length - 1 ? i : i + 1];
-
-    let dx = next.x - prev.x;
-    let dz = next.z - prev.z;
-    const len = Math.hypot(dx, dz);
-
-    if (len < 1e-6) {
-      dx = 1;
-      dz = 0;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const s = samples[i];
+    if (pts.length === 0) {
+      pts.push({ x: s.x, z: s.z });
     } else {
-      dx /= len;
-      dz /= len;
+      const last = pts[pts.length - 1];
+      if (Math.hypot(s.x - last.x, s.z - last.z) > 0.05) {
+        pts.push({ x: s.x, z: s.z });
+      }
     }
+  }
+  const m = pts.length;
+  if (m < 2) return;
 
-    const nx = -dz;
-    const nz = dx;
-
-    positions.push(p.x + nx * halfWidth, y, p.z + nz * halfWidth);
-    positions.push(p.x - nx * halfWidth, y, p.z - nz * halfWidth);
+  // Precompute segment normals
+  const segNx = new Float32Array(m - 1);
+  const segNz = new Float32Array(m - 1);
+  for (let i = 0; i < m - 1; i++) {
+    const dx = pts[i + 1].x - pts[i].x;
+    const dz = pts[i + 1].z - pts[i].z;
+    const len = Math.hypot(dx, dz) || 1;
+    segNx[i] = -dz / len;
+    segNz[i] = dx / len;
   }
 
-  for (let i = 0; i < samples.length - 1; i++) {
+  const maxMiter = 1.45;
+
+  for (let i = 0; i < m; i++) {
+    let nx, nz, miter;
+
+    if (i === 0) {
+      nx = segNx[0];
+      nz = segNz[0];
+      miter = 1;
+    } else if (i === m - 1) {
+      nx = segNx[m - 2];
+      nz = segNz[m - 2];
+      miter = 1;
+    } else {
+      const ax = segNx[i - 1];
+      const az = segNz[i - 1];
+      const bx = segNx[i];
+      const bz = segNz[i];
+
+      let mx = ax + bx;
+      let mz = az + bz;
+      const mlen = Math.hypot(mx, mz);
+
+      if (mlen < 0.05) {
+        // Hairpin bend — clamp to outgoing normal without extending
+        nx = bx;
+        nz = bz;
+        miter = 1;
+      } else {
+        nx = mx / mlen;
+        nz = mz / mlen;
+        const dot = Math.max(0.25, nx * bx + nz * bz);
+        miter = Math.min(maxMiter, 1 / dot);
+      }
+    }
+
+    const ox = nx * halfWidth * miter;
+    const oz = nz * halfWidth * miter;
+
+    // Left edge
+    positions.push(pts[i].x + ox, y, pts[i].z + oz);
+    // Right edge
+    positions.push(pts[i].x - ox, y, pts[i].z - oz);
+  }
+
+  for (let i = 0; i < m - 1; i++) {
     const l0 = baseVertex + i * 2;
     const r0 = l0 + 1;
     const l1 = l0 + 2;
@@ -52,21 +101,26 @@ export function createRoads(worldData, topY) {
   worldData.roads.forEach((road) => {
     const width = R.widths[road.type] || road.width;
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
+    const curve = new THREE.CatmullRomCurve3(
+      points,
+      Boolean(road.closed),
+      'centripetal'
+    );
 
     const segments = road.closed
-      ? Math.max(48, points.length * 10)
-      : Math.max(24, points.length * 12);
+      ? Math.max(64, points.length * 14)
+      : Math.max(32, points.length * 14);
 
     const samples = curve.getPoints(segments);
 
-    appendRibbon(roadPositions, roadIndices, samples, width / 2, topY + R.surfaceYOffset);
+    appendRibbonMitered(roadPositions, roadIndices, samples, width / 2, topY + R.surfaceYOffset);
 
     if (noDashTypes.has(road.type)) return;
 
     const len = curve.getLength();
     const pitch = R.dashPitch;
     const count = Math.floor(len / pitch);
+    if (count <= 0) return;
 
     for (let i = 0; i < count; i++) {
       const d = (i + 0.5) * pitch;
