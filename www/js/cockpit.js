@@ -16,8 +16,8 @@ export const COCKPIT = {
   },
 
   camera: {
-    followBack: 30,
-    followUp: 10,
+    followBack: 36,
+    followUp: 12,
     lerp: 3.5,
     lookForward: 14,
     lookUp: 2.0
@@ -26,14 +26,18 @@ export const COCKPIT = {
   flight: {
     startAlt: 60,
     startZ: 1095,
-    maxAlt: 450,
-    maxClimb: 24,
-    maxSpeed: 75,
+    maxAlt: 550,
+    maxClimb: 38,
+    maxDescend: 52,
+    climbResponse: 9,
+    descentResponse: 11,
+    ceilingSoftZone: 50,
+    maxSpeed: 105,
     maxReverse: 22,
-    accel: 32,
-    brake: 48,
-    drag: 0.5,
-    yawRate: 1.05,
+    accel: 42,
+    brake: 56,
+    drag: 0.42,
+    yawRate: 1.25,
     waterMinAlt: 4.0,
     landClearance: 1.7,
     boundRadiusMargin: 1300,
@@ -71,14 +75,14 @@ export const COCKPIT = {
   },
 
   roads: {
-    noDashTypes: ['local', 'industrial', 'back', 'street'],
+    noDashTypes: ['industrial', 'back'],
     surfaceYOffset: 0.35,
     dashYOffset: 0.42,
-    dashPitch: 16,
+    dashPitch: 12,
     dashLengthTrim: 3,
     dashScaleX: 0.5,
     dashScaleY: 0.02,
-    dashScaleZ: 3.2,
+    dashScaleZ: 3.6,
     dashColor: '#ffbe46',
     surfaceColor: '#231a14',
     surfaceEmissive: '#2b1808',
@@ -88,18 +92,55 @@ export const COCKPIT = {
     autoConnectMinSkip: 18,
     autoConnectNearThreshold: 14,
     autoConnectConeMaxDistance: 700,
-    autoConnectConeMinDot: 0.2
+    autoConnectConeMinDot: 0.2,
+    widths: {
+      coastal: 24,
+      arterial: 20,
+      main: 16,
+      industrial: 10,
+      local: 10,
+      street: 16,
+      back: 10
+    }
+  },
+
+  pavement: {
+    pavementColor: '#3a3428',
+    kerbColor: '#5a5346',
+    pavementHeight: 0.18,
+    kerbHeight: 0.24,
+    kerbWidth: 0.4,
+    forecourtDepth: 16,
+    forecourtColor: '#2e2a24',
+    widths: {
+      coastal: 10,
+      coastalSeaward: 12,
+      arterial: 8,
+      main: 6,
+      industrial: 4
+    },
+    seating: {
+      roadTypes: ['coastal', 'arterial'],
+      spacing: 90,
+      benchLength: 3.0,
+      benchDepth: 0.6,
+      benchHeight: 0.45,
+      backrestHeight: 0.5,
+      clusterCount: 3,
+      clusterSpread: 2.2,
+      colour: '#4a3f30'
+    }
   },
 
   furniture: {
     lampSpacing: {
-      coastal: 112,
-      arterial: 112,
-      main: 120,
-      street: 158,
-      local: 187,
-      industrial: 187,
-      back: 200
+      coastal: 32,
+      arterial: 36,
+      main: 44,
+      street: 44,
+      local: 44,
+      industrial: 60,
+      back: 60
     },
     bothSidesTypes: ['coastal', 'arterial'],
     minRoadLength: 60,
@@ -125,14 +166,14 @@ export const COCKPIT = {
     edgeWidth: 0.45,
     edgeOpacityBase: 0.72,
     edgePulseAmp: 0.1,
-    edgePulseFreq: 1.7,
+    edgePulseFreq: 0.55,
     signSkipChance: 0.5,
     signMaxWidth: 9,
     signHeight: 1.5,
     signDepth: 0.22,
     signOpacityBase: 0.78,
     signPulseAmp: 0.2,
-    signPulseFreq: 2.6,
+    signPulseFreq: 0.65,
     nightlife: {
       cx: 980,
       cz: 440,
@@ -153,7 +194,7 @@ export const COCKPIT = {
     sparkleInitialOpacity: 0.5,
     sparkleOpacityBase: 0.38,
     sparklePulseAmp: 0.26,
-    sparklePulseFreq: 1.5,
+    sparklePulseFreq: 0.5,
     sparkleRadiusMinFactor: 1.03,
     sparkleRadiusSpreadFactor: 0.52,
     sparklePierExcludeAngle: 1.0,
@@ -216,6 +257,7 @@ export const COCKPIT = {
   },
 
   buildings: {
+    windowLitScale: 0.5,
     palettes: {
       warmDim: ['#e0b070', '#d0a060', '#c09050', '#b08448'],
       warmBright: ['#ffd488', '#ffc070', '#f0b060', '#e0a050'],
@@ -226,11 +268,11 @@ export const COCKPIT = {
 
     towerCount: 31,
     towerPitch: 100,
-    towerSetback: 4.0,
+    towerSetback: 16.0,
     towerClearance: 7,
-    towerGap: 8,
-    towerFallbackStep: 44,
-    towerCornerClearance: 1.2,
+    towerGap: 50,
+    towerFallbackStep: 100,
+    towerCornerClearance: 8,
     towerPlinth: { pad: 1.0, height: 0.30, color: '#262a33' },
 
     spireWidth: 55,
@@ -278,8 +320,8 @@ export const COCKPIT = {
 
     hotelCount: 24,
     hotelPitch: 120,
-    hotelSetback: 6,
-    hotelGap: 10,
+    hotelSetback: 12,
+    hotelGap: 30,
     hotelFallbackStep: 58,
     hotelClearance: 6.5,
     hotelPlinth: { pad: 1.0, height: 0.30, color: '#2c2f38' },
@@ -296,8 +338,8 @@ export const COCKPIT = {
 
     apartmentCount: 80,
     apartmentPitch: 88,
-    apartmentSetback: 6,
-    apartmentGap: 8,
+    apartmentSetback: 10,
+    apartmentGap: 24,
     apartmentFallbackStep: 58,
     apartmentCornerClearance: 1.2,
     apartmentClearance: 5.5,
@@ -312,7 +354,7 @@ export const COCKPIT = {
     apartmentWindow: { floorH: 3.1, colSpacing: 3.4, winW: 1.6, winH: 1.5, litChance: 0.16, baseOffset: 1.8 },
 
     maxHomes: 110,
-    streetTypes: ['street', 'local'],
+    streetTypes: ['street', 'local', 'main'],
     homeMinLen: 115,
     homeStartD: 50,
     homeEndMargin: 70,
@@ -341,8 +383,8 @@ export const COCKPIT = {
 
     houseCount: 40,
     houseDistrictId: 'residential_north',
-    houseRoadTypes: ['street', 'local', 'arterial'],
-    houseSetback: 8,
+    houseRoadTypes: ['street', 'local', 'arterial', 'main'],
+    houseSetback: 10,
     houseGap: 10,
     houseFallbackStep: 34,
     houseDistrictRadiusFactor: 0.95,
@@ -414,7 +456,7 @@ export const COCKPIT = {
     maxCount: 1000,
     trunkHeight: 10,
     frondsPerPalm: 7,
-    spacing: { coastal: 72, arterial: 72, main: 84, street: 100 },
+    spacing: { coastal: 20, arterial: 22, main: 24, street: 24, local: 24 },
     bothSidesTypes: ['coastal', 'arterial', 'main'],
     palmRoadTypes: ['coastal', 'arterial', 'main', 'street'],
     minRoadLength: 90,
@@ -424,7 +466,10 @@ export const COCKPIT = {
     islandMargin: 12,
     scaleMin: 0.95,
     roadScaleStep: 0.07,
-    parkScaleStep: 0.06
+    parkScaleStep: 0.06,
+    planterRadius: 1.4,
+    planterColor: '#2a251c',
+    planterOpacity: 1.0
   },
 
   harbour: {
@@ -452,5 +497,19 @@ export const COCKPIT = {
     streakLengthRange: 55,
     streakWidthMin: 3.5,
     streakWidthRange: 3.5
+  },
+
+  flora: {
+    cypressCount: 0,
+    pineCount: 0,
+    broadleafCount: 0,
+    bougainvilleaCount: 0,
+    hedgeCount: 0
+  },
+
+  billboards: {
+    slots: 0,
+    maxActive: 16,
+    proceduralFallback: true
   }
 };
