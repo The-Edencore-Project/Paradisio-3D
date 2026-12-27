@@ -15,9 +15,26 @@
 </head>
 <body>
   <canvas id="world"></canvas>
+
+  <div id="splash" class="splash">
+    <div class="splash-inner">
+      <div class="splash-kicker">ISLAND CITY</div>
+      <h1 class="splash-title">PARADISIO</h1>
+      <div class="splash-lines">
+        <p>They built paradise on the water.</p>
+        <p>Now organised crime, terrorism and rogue states use it as a crossroads.</p>
+        <p>The city bought the best gunship money can make.</p>
+      </div>
+      <div class="splash-thunderoll">THUNDEROLL — HARBOUR CITY NIGHT PATROL</div>
+      <div class="splash-motto">One island. Many lives.</div>
+      <div class="splash-tap" id="splashTap">TAP TO BEGIN</div>
+    </div>
+  </div>
+
   <div class="hud-title">PARADISIO</div>
   <div class="stats" id="stats"></div>
-  <div class="hud-flight" id="flightHud">Height 45 m · Speed 0 km/h</div>
+  <div class="hud-flight" id="flightHud">Height 0 m · Speed 0 mph</div>
+
   <div class="controls">
     <div class="pad steer">
       <button class="ctrl-btn" id="btnLeft" aria-label="Turn left">↺</button>
@@ -34,11 +51,25 @@
       </div>
     </div>
   </div>
+
   <script>
     window.addEventListener('error', (e) => {
       const el = document.getElementById('stats');
       if (el) el.textContent = 'ERR: ' + (e.message || e.error || e);
     });
+
+    (function () {
+      const splash = document.getElementById('splash');
+      if (!splash) return;
+      const hide = () => {
+        splash.classList.add('hidden');
+        setTimeout(() => { splash.style.display = 'none'; }, 650);
+      };
+      window.addEventListener('load', () => splash.classList.add('ready'), { once: true });
+      window.addEventListener('pointerdown', hide, { once: true });
+      window.addEventListener('keydown', hide, { once: true });
+      setTimeout(hide, 4200);
+    })();
   </script>
   <script type="module" src="./js/main.js"></script>
 </body>
