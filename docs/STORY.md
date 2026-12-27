@@ -52,6 +52,12 @@ Protective of his people. Accountable to the public.
 Publicly the city's saviour. Privately fascinated by the cat-and-mouse of the
 crime wave, and quietly overlooks civilian casualties.
 
+His home is the **Summit Estate** on the crater rim of the island's dormant
+volcano — the eternity pool, the sunbathing deck where Thunderoll lands, the
+whisky terrace looking down the whole resort strip, and the dark crater lake
+beside him. He literally sits above the crime wave he enjoys. The volcano has
+been quiet for a century; the crime wave erupts on its slopes.
+
 **Tension:** Publicly beloved, the city's saviour.
 **Counter-tension:** Privately enjoys the chaos, overlooks the cost.
 **Resolution is the coder's job.**
@@ -115,9 +121,31 @@ Two tiers:
 - The player is complicit in the tension, not the villain. The player *is* the
   crew. The story asks them to feel what the crew feels.
 - Fictional and unnamed throughout.
+- **People in the world are stylised silhouettes + shadows + voices** (see
+  `docs/ART_DIRECTION.md`) — no realistic faces; humanity carried by posture,
+  shadow, voice and story weight.
+
+## Interludes
+
+The proposed design is continuous gameplay with optional story content.
+Each episode is planned as four parts, with one persistent emotional thread.
+
+Possible scenes:
+1. Helipad
+2. Precinct
+3. Drive Home
+4. Balcony
+5. **Summit Estate** — Thunderoll lands on the Mayor's sunbathing deck;
+   dialogue, whisky, orders; then back to the night.
+
+See `docs/MAYOR_ESTATE.md` for the estate description.
 
 ## Related
 
 - `docs/moodboards/CHARACTERS.md` — the core cast, including the Mayor
 - `docs/CIRCUIT.md` — the road network as circuit and story
-- `ROADMAP.md` — Thunderoll, Harbour Radio / Paradisio Media, Specialist AI
+- `docs/ISLAND_GEOGRAPHY.md` — egg-shaped volcano, crater lake, cascades
+- `docs/MAYOR_ESTATE.md` — the Mayor's Summit Estate
+- `docs/ART_DIRECTION.md` — three visual pillars, silhouettes & tint grades
+- `docs/RADIO_CODED.md` — three stations coded first
+- `ROADMAP.md` — Thunderoll, Paradisio Media, Specialist AI
