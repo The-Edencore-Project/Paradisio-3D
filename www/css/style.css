@@ -11,6 +11,9 @@ body {
   overflow: hidden;
   background: #071426;
   font-family: system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #world {
@@ -159,46 +162,73 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.mini-btn {
+  position: fixed;
+  top: 42px;
+  right: 14px;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 18, 34, 0.72);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  color: #9fe8ff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mini-btn:active {
+  background: rgba(56, 189, 248, 0.28);
+}
+
 .controls {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 18px;
-  z-index: 10;
+  bottom: 14px;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 0 18px;
+  padding: 0 12px;
   pointer-events: none;
 }
 
 .pad {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   pointer-events: auto;
 }
 
 .pad.thrust {
   flex-direction: row;
   align-items: flex-end;
-  gap: 10px;
+  gap: 14px;
 }
 
 .pad-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .ctrl-btn {
-  width: 64px;
-  height: 64px;
+  position: relative;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
-  background: rgba(10, 18, 34, 0.55);
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background: rgba(10, 18, 34, 0.62);
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
   color: #9fe8ff;
-  font-size: 22px;
+  font-size: 28px;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -206,19 +236,31 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  touch-action: none;
   transition: background 0.08s, transform 0.08s, border-color 0.08s;
+}
+
+/* Expanded invisible hit area so thumb drift doesn't cancel the press */
+.ctrl-btn::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
 }
 
 .ctrl-btn:active,
 .ctrl-btn.active {
-  background: rgba(56, 189, 248, 0.28);
-  border-color: rgba(125, 232, 255, 0.9);
+  background: rgba(56, 189, 248, 0.34);
+  border-color: rgba(125, 232, 255, 0.95);
   transform: scale(0.94);
 }
 
 .ctrl-btn.small {
-  width: 52px;
-  height: 52px;
-  font-size: 16px;
+  width: 68px;
+  height: 68px;
+  font-size: 20px;
+}
+
+.ctrl-btn.small::before {
+  inset: -10px;
 }
