@@ -20,18 +20,38 @@ Read this before choosing between "code it" and "import an asset".
 
 **"It's all code anyway."**
 
-Paradisio does not depend on an artist's asset pack, a licensed content
-library, or an external CDN. Everything the player sees and hears is
-generated or driven by code inside the APK.
+### The deeper meaning
 
-That is not a limitation. It is the identity.
+This is not merely "we don't need asset files". It is an observation about
+everything digital.
 
-- Small APK
-- Instant startup
-- Never fails to load
-- Fully inspectable
-- Fully tunable from `cockpit.js`
-- Every element can be seeded, scaled and verified
+- **Everything digital is code at the bottom.** A `.png` is bytes and a
+  decompression routine. An `.ogg` is samples and a codec. A `.glb` is a
+  JSON header and binary buffers. A photograph, a film, a game world, a
+  recorded voice, a neural network — underneath, all of it is numbers,
+  instructions, and mathematical operations executed on silicon.
+- **An asset is just frozen code with a wrapper around it.** Somewhere,
+  someone computed those pixels or samples once and saved the result.
+  Procedural generation skips the pre-baking and computes the same kind
+  of reality directly from rules.
+- **Paradisio isn't "making do without assets".** It is choosing to stay
+  at the raw layer where everything already exists. The world was never
+  made of megabytes of paint; it was always made of instructions.
+- **The jack-in-the-box follows.** If it's all code anyway, then a small
+  box *is* enough to hold a world.
+
+### The practical meaning
+
+- Paradisio does not depend on an artist's asset pack, a licensed content
+  library, or an external CDN. Everything the player sees and hears is
+  generated or driven by code inside the APK.
+- That is not a limitation. It is the identity.
+  - Small APK
+  - Instant startup
+  - Never fails to load
+  - Fully inspectable
+  - Fully tunable from `cockpit.js`
+  - Every element can be seeded, scaled and verified
 
 ---
 
@@ -43,7 +63,8 @@ Default order of preference for any new element:
    meshes, instanced meshes. Example: buildings, roads, pavements, palms,
    harbour, cruise ships, fountain, monuments.
 2. **Procedural audio** — Web Audio synthesis. Example: rotor thrum, blade
-   chop, turbine whine, harbour waves, altitude wind, explosions.
+   chop, engine rumble, turbine whine, jet hiss, harbour waves, altitude
+   wind, explosions.
 3. **Procedural textures** — Canvas 2D generated at runtime. Example: window
    glow, sparkle, moon disc, horizon gradient, sign boards, dust particles.
 4. **Procedural text / voice** — JS strings in `cockpit.js` or a dedicated
@@ -76,7 +97,7 @@ Honest boundary — not dogma:
 | Billboards | ✅ Canvas procedural posters | Photos (optional) |
 | Hero gunship | ✅ Coded box-cylinder mesh | Low-poly `.glb` (nicer) |
 | Hero vehicles | ✅ Coded box mesh | Low-poly `.glb` (nicer) |
-| Playable characters / NPCs | ✅ Seeded primitives | Low-poly `.glb` (nicer) |
+| Playable characters / NPCs | ✅ Seeded silhouettes + voices | Low-poly `.glb` (nicer) |
 | Sky, stars, moon, horizon | ✅ Sprite + Points + gradient | — |
 
 **Rule of thumb:** if the player sees it up close, for a long time, and it
@@ -155,9 +176,11 @@ you would walk at sunset.
 
 ## 8. Related
 
+- `docs/ZAPOW.md` — the term and the GTA thought experiment
 - `docs/FALLBACK.md` — the cascading fallback mechanism
 - `docs/SEEDS.md` — the cascading mechanistic seed engine
 - `docs/RADIO_CODED.md` — three radio stations without audio files
+- `docs/DIALOGUE_CODED.md` — dialogue without voice actors
 - `docs/STORY.md` — narrative frame and tensions
 - `docs/CIRCUIT.md` — the road network as circuit
 - `docs/q_and_a/FILE_SIZE.md` — local assets rule
@@ -165,7 +188,7 @@ you would walk at sunset.
 
 ---
 
-## 9. The Motto, Recorded
+## 9. The Mottoes, Recorded
 
 > **"It's all code anyway."**
 > — Director@paradisio
