@@ -1,0 +1,107 @@
+import * as THREE from 'three';
+import { COCKPIT } from '../cockpit.js';
+
+export function createSeating(worldData, topY) {
+  const S = COCKPIT.pavement.seating;
+  const P = COCKPIT.pavement;
+  const R = COCKPIT.roads;
+  const group = new THREE.Group();
+  group.name = 'Paradisio_Seating';
+
+  const allowedTypes = new Set(S.roadTypes);
+  const benchItems = [];
+  const backItems = [];
+
+  worldData.roads.forEach((road) => {
+    if (!allowedTypes.has(road.type)) return;
+
+    const roadWidth = R.widths[road.type] || road.width;
+    const paveWidth = P.widths[road.type];
+    if (!paveWidth) return;
+
+    const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
+    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
+    const len = curve.getLength();
+    if (len < S.spacing * 1.5) return;
+
+    for (let d = S.spacing * 0.5; d < len - S.spacing * 0.5; d += S.spacing) {
+      const t = d / len;
+      const p = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t);
+      const nx = -tan.z;
+      const nz = tan.x;
+      const baseYaw = Math.atan2(tan.x, tan.z);
+
+      for (const side of [-1, 1]) {
+        const pw = (road.type === 'coastal' && side > 0) ? P.widths.coastalSeaward : paveWidth;
+        const centerOff = roadWidth / 2 + P.kerbWidth + pw * 0.55;
+        const cx = p.x + nx * side * centerOff;
+        const cz = p.z + nz * side * centerOff;
+
+        // Facing: seaward on coastal (side > 0), roadward otherwise
+        const faceSea = road.type === 'coastal' && side > 0;
+        const yaw = faceSea ? baseYaw + Math.PI : (side > 0 ? baseYaw + Math.PI : baseYaw);
+
+        for (let k = 0; k < S.clusterCount; k++) {
+          const spread = (k - (S.clusterCount - 1) / 2) * S.clusterSpread;
+          const alongX = Math.cos(baseYaw) * spread;
+          const alongZ = -Math.sin(baseYaw) * spread;
+
+          benchItems.push({
+            x: cx + alongX,
+            y: topY + P.pavementHeight + S.benchHeight / 2,
+            z: cz + alongZ,
+            sx: S.benchLength,
+            sy: S.benchHeight,
+            sz: S.benchDepth,
+            ry: yaw
+          });
+
+          backItems.push({
+            x: cx + alongX - Math.sin(yaw) * (S.benchDepth / 2),
+            y: topY + P.pavementHeight + S.benchHeight + S.backrestHeight / 2,
+            z: cz + alongZ - Math.cos(yaw) * (S.benchDepth / 2),
+            sx: S.benchLength,
+            sy: S.backrestHeight,
+            sz: 0.12,
+            ry: yaw
+          });
+        }
+      }
+    }
+  });
+
+  const dummy = new THREE.Object3D();
+  const mat = new THREE.MeshStandardMaterial({ color: S.colour, roughness: 0.85 });
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+
+  if (benchItems.length > 0) {
+    const benches = new THREE.InstancedMesh(geo, mat, benchItems.length);
+    benches.name = 'Seating_Benches';
+    benchItems.forEach((it, i) => {
+      dummy.position.set(it.x, it.y, it.z);
+      dummy.rotation.set(0, it.ry, 0);
+      dummy.scale.set(it.sx, it.sy, it.sz);
+      dummy.updateMatrix();
+      benches.setMatrixAt(i, dummy.matrix);
+    });
+    benches.instanceMatrix.needsUpdate = true;
+    group.add(benches);
+  }
+
+  if (backItems.length > 0) {
+    const backs = new THREE.InstancedMesh(geo, mat, backItems.length);
+    backs.name = 'Seating_Backrests';
+    backItems.forEach((it, i) => {
+      dummy.position.set(it.x, it.y, it.z);
+      dummy.rotation.set(0, it.ry, 0);
+      dummy.scale.set(it.sx, it.sy, it.sz);
+      dummy.updateMatrix();
+      backs.setMatrixAt(i, dummy.matrix);
+    });
+    backs.instanceMatrix.needsUpdate = true;
+    group.add(backs);
+  }
+
+  return group;
+}
