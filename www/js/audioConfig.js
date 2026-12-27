@@ -1,22 +1,44 @@
 export const AUDIO_CONFIG = {
-  masterVolume: 0.78,
+  masterVolume: 0.82,
   enabledByDefault: true,
   loadTimeoutMs: 3000,
 
   rotor: {
-    baseFreq: 48,
-    speedFreqGain: 30,
-    altFreqGain: 6,
-    chopBaseFreq: 7.2,
-    chopSpeedGain: 3.8,
-    turbineBaseFreq: 540,
-    turbineSpeedGain: 240,
-    lowpassFreq: 210,
-    turbineQ: 3.6,
-    baseGain: 0.30,
-    speedGain: 0.14,
-    turbineBaseGain: 0.04,
-    turbineSpeedGain: 0.05
+    baseFreq: 46,
+    speedFreqGain: 28,
+    altFreqGain: 5,
+    chopBaseFreq: 7.0,
+    chopSpeedGain: 3.6,
+    lowpassFreq: 190,
+    baseGain: 0.26,
+    speedGain: 0.12
+  },
+
+  engine: {
+    rumbleBaseFreq: 62,
+    rumbleSpeedGain: 22,
+    rumbleLowpassFreq: 140,
+    rumbleBaseGain: 0.16,
+    rumbleSpeedGain: 0.08,
+
+    turbine1BaseFreq: 680,
+    turbine2BaseFreq: 710,
+    turbineSpeedGain: 260,
+    turbineQ: 4.2,
+    turbineBaseGain: 0.045,
+    turbineSpeedGain: 0.035,
+
+    hissBandpassFreq: 1450,
+    hissQ: 0.7,
+    hissBaseGain: 0.03,
+    hissSpeedGain: 0.07,
+
+    bladeSlapNoiseFreq: 520,
+    bladeSlapNoiseQ: 1.1,
+    bladeSlapBaseRate: 6.6,
+    bladeSlapSpeedRate: 3.4,
+    bladeSlapBaseGain: 0.14,
+    bladeSlapSpeedGain: 0.08
   },
 
   ambience: {
