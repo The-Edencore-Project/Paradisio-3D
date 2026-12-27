@@ -2,7 +2,7 @@
   "name": "Paradisio",
   "subtitle": "Island City",
   "stage": "world-foundation",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "waterLevel": 0,
   "night": {
     "skyColour": "#0a1230",
@@ -144,21 +144,9 @@
       ]
     },
     {
-      "id": "res_north_ew_a", "name": "North Grid A", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": -605, "z": -865 }, { "x": -345, "z": -895 }, { "x": -85, "z": -895 }, { "x": 175, "z": -865 }
-      ]
-    },
-    {
       "id": "res_north_ew_b", "name": "North Grid B", "type": "main", "closed": false, "width": 16,
       "points": [
         { "x": -635, "z": -660 }, { "x": -375, "z": -690 }, { "x": -85, "z": -690 }, { "x": 200, "z": -660 }
-      ]
-    },
-    {
-      "id": "res_north_ns_a", "name": "North Grid C", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": -490, "z": -1010 }, { "x": -505, "z": -865 }, { "x": -490, "z": -690 }, { "x": -460, "z": -520 }
       ]
     },
     {
@@ -168,51 +156,9 @@
       ]
     },
     {
-      "id": "res_north_ns_c", "name": "North Grid E", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": 175, "z": -980 }, { "x": 165, "z": -865 }, { "x": 175, "z": -690 }, { "x": 185, "z": -520 }
-      ]
-    },
-    {
-      "id": "res_east_ew_a", "name": "East Grid A", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": 430, "z": -720 }, { "x": 660, "z": -735 }, { "x": 895, "z": -705 }
-      ]
-    },
-    {
-      "id": "res_east_ew_b", "name": "East Grid B", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": 430, "z": -545 }, { "x": 675, "z": -545 }, { "x": 920, "z": -505 }
-      ]
-    },
-    {
       "id": "res_east_ns_a", "name": "East Grid C", "type": "main", "closed": false, "width": 16,
       "points": [
         { "x": 560, "z": -865 }, { "x": 575, "z": -720 }, { "x": 575, "z": -545 }, { "x": 560, "z": -375 }
-      ]
-    },
-    {
-      "id": "res_east_ns_b", "name": "East Grid D", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": 780, "z": -835 }, { "x": 790, "z": -705 }, { "x": 790, "z": -545 }, { "x": 780, "z": -360 }
-      ]
-    },
-    {
-      "id": "res_south_ew_a", "name": "South Grid A", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": -545, "z": 660 }, { "x": -290, "z": 675 }, { "x": -30, "z": 705 }, { "x": 230, "z": 750 }
-      ]
-    },
-    {
-      "id": "res_south_ew_b", "name": "South Grid B", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": -520, "z": 865 }, { "x": -260, "z": 865 }, { "x": 0, "z": 895 }, { "x": 260, "z": 935 }
-      ]
-    },
-    {
-      "id": "res_south_ns_a", "name": "South Grid C", "type": "main", "closed": false, "width": 16,
-      "points": [
-        { "x": -420, "z": 575 }, { "x": -420, "z": 720 }, { "x": -405, "z": 865 }, { "x": -390, "z": 1010 }
       ]
     },
     {
@@ -243,18 +189,6 @@
       "id": "dock_access_2", "name": "Dock Access Two", "type": "industrial", "closed": false, "width": 10,
       "points": [
         { "x": 1295, "z": 690 }, { "x": 1265, "z": 835 }, { "x": 1180, "z": 950 }
-      ]
-    },
-    {
-      "id": "north_east_link", "name": "North East Link", "type": "industrial", "closed": false, "width": 10,
-      "points": [
-        { "x": 185, "z": -865 }, { "x": 330, "z": -780 }, { "x": 430, "z": -720 }
-      ]
-    },
-    {
-      "id": "south_coast_link", "name": "South Coast Link", "type": "industrial", "closed": false, "width": 10,
-      "points": [
-        { "x": -130, "z": 1035 }, { "x": 85, "z": 1110 }, { "x": 345, "z": 1140 }, { "x": 605, "z": 1110 }
       ]
     }
   ],
