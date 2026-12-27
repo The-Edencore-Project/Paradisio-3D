@@ -3,11 +3,20 @@ import { COCKPIT } from '../cockpit.js';
 import { transformGeo, paintGeo, mergeGeos } from './mergeGeometry.js';
 
 const B = COCKPIT.buildings;
+const R = COCKPIT.roads;
+const PV = COCKPIT.pavement;
+
+function effectiveHalfWidth(road) {
+  const roadHalf = (R.widths[road.type] || road.width) / 2;
+  const kerb = PV.kerbWidth || 0;
+  const pave = PV.widths[road.type] || 0;
+  return roadHalf + kerb + pave;
+}
 
 function sampleRoads(worldData) {
   return worldData.roads.map((road) => {
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
+    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'centripetal');
     const segments = road.closed ? Math.max(40, points.length * 8) : Math.max(20, points.length * 8);
     const pts = curve.getPoints(segments).map((v) => ({ x: v.x, z: v.z }));
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -17,7 +26,10 @@ function sampleRoads(worldData) {
       if (p.z < minZ) minZ = p.z;
       if (p.z > maxZ) maxZ = p.z;
     }
-    return { pts, minX, maxX, minZ, maxZ, halfWidth: road.width / 2 };
+    return {
+      pts, minX, maxX, minZ, maxZ,
+      halfWidth: effectiveHalfWidth(road)
+    };
   });
 }
 
@@ -82,30 +94,77 @@ function pickColor(palette) {
   return new THREE.Color(palette[(Math.random() * palette.length) | 0]);
 }
 
+function pickWindowStyle(o, litScale) {
+  const r = Math.random();
+  let color;
+  let wf = 1.0;
+  let hf = 1.0;
+
+  if (r < 0.50) {
+    // Warm lamp on
+    color = pickColor(B.palettes.warmBright);
+  } else if (r < 0.75) {
+    // Dim / curtains drawn — smaller and warmer/muted
+    color = pickColor(B.palettes.warmDim);
+    wf = 0.82 + Math.random() * 0.12;
+    hf = 0.80 + Math.random() * 0.15;
+  } else if (r < 0.92) {
+    // TV / monitor cool glow
+    color = new THREE.Color(Math.random() > 0.45 ? '#8ec8f2' : '#a9dcff');
+    wf = 0.75 + Math.random() * 0.2;
+    hf = 0.7 + Math.random() * 0.2;
+  } else {
+    // Very bright interior lamp
+    color = new THREE.Color('#fff2d0');
+  }
+
+  return { color, wf, hf };
+}
+
 function localToWorld(x, z, ry, lx, lz) {
   const cos = Math.cos(ry);
   const sin = Math.sin(ry);
   return { x: x + lx * cos + lz * sin, z: z - lx * sin + lz * cos };
 }
 
-function addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.palettes.warmBright) {
+function addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, o, opts = {}) {
   const litScale = B.windowLitScale ?? 1;
   const baseOffset = o.baseOffset ?? 1.5;
   const floors = Math.max(1, Math.floor((h - baseOffset) / o.floorH));
   const cos = Math.cos(ry), sin = Math.sin(ry);
   const depth = 0.12;
 
+  // Building-level occupancy variance
+  const occBase = opts.occupancy ?? (0.35 + Math.random() * 0.45);
+  const forceFloorLit = opts.forceBottomFloors ?? 0;
+
   for (let f = 0; f < floors; f++) {
+    const isBottom = f < forceFloorLit;
+    const floorActive = isBottom || Math.random() < occBase;
+    if (!floorActive) continue; // whole floor dark — crossword effect
+
+    const floorDensity = isBottom
+      ? 0.75
+      : (0.35 + Math.random() * 0.55) * occBase;
+
     const cy = topY + baseOffset + (f + 0.5) * o.floorH;
-    const floorBoost = 0.7 + Math.random() * 0.6;
 
     for (let side = 0; side < 4; side++) {
       const faceW = side < 2 ? w : d;
       const cols = Math.max(1, Math.floor(faceW / o.colSpacing));
       const spacing = faceW / cols;
 
+      // Horizontal clustering: some stretches of rooms dark, others active
+      let runLit = Math.random() < 0.55;
       for (let c = 0; c < cols; c++) {
-        if (Math.random() > o.litChance * floorBoost * litScale) continue;
+        if (c % 3 === 0) {
+          runLit = Math.random() < floorDensity;
+        }
+        if (!runLit) continue;
+
+        const localChance = Math.min(0.85, Math.max(0.08, o.litChance * litScale * 4.2 * floorDensity));
+        if (Math.random() > localChance) continue;
+
         const off = -faceW / 2 + (c + 0.5) * spacing;
         let lx, lz, sx, sz;
 
@@ -114,9 +173,18 @@ function addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.
         else if (side === 2) { lx = w / 2 + 0.06; lz = off; sx = depth; sz = o.winW; }
         else { lx = -w / 2 - 0.06; lz = off; sx = depth; sz = o.winW; }
 
+        const style = pickWindowStyle(o, litScale);
         const wx = x + lx * cos + lz * sin;
         const wz = z - lx * sin + lz * cos;
-        windowItems.push({ x: wx, y: cy, z: wz, sx, sy: o.winH, sz, ry, color: pickColor(palette) });
+
+        const scaledWinW = (side >= 2 ? o.winH * style.hf : o.winW * style.wf);
+        const scaledWinH = (side >= 2 ? o.winW * style.wf : o.winH * style.hf);
+
+        if (side < 2) {
+          windowItems.push({ x: wx, y: cy, z: wz, sx: scaledWinW, sy: scaledWinH, sz, ry, color: style.color });
+        } else {
+          windowItems.push({ x: wx, y: cy, z: wz, sx, sy: scaledWinH, sz: scaledWinW, ry, color: style.color });
+        }
       }
     }
   }
@@ -134,17 +202,27 @@ function addRibbonWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.p
   const bandH = o.bandH ?? 1.6;
   const bd = 0.18;
   const y0 = topY + podium;
+  const occBase = 0.35 + Math.random() * 0.45;
 
   for (let f = 0; f < floors; f++) {
-    if (Math.random() > o.floorLitChance * litScale) continue;
+    if (Math.random() > occBase) continue;
+    if (Math.random() > Math.min(0.85, o.floorLitChance * litScale * 4.5)) continue;
+
     const cy = y0 + (f + 0.5) * o.floorH;
-    const color = pickColor(palette);
+    const r = Math.random();
+    let color;
+    if (r < 0.45) color = pickColor(palette);
+    else if (r < 0.72) color = pickColor(B.palettes.warmDim);
+    else if (r < 0.90) color = new THREE.Color('#9cc9e8');
+    else color = new THREE.Color('#ffe8b8');
+
+    const widthFactor = 0.85 + Math.random() * 0.1;
 
     const faces = [
-      { lx: 0, lz: d / 2 + 0.1, sx: w * 0.92, sz: bd },
-      { lx: 0, lz: -d / 2 - 0.1, sx: w * 0.92, sz: bd },
-      { lx: w / 2 + 0.1, lz: 0, sx: bd, sz: d * 0.92 },
-      { lx: -w / 2 - 0.1, lz: 0, sx: bd, sz: d * 0.92 }
+      { lx: 0, lz: d / 2 + 0.1, sx: w * widthFactor, sz: bd },
+      { lx: 0, lz: -d / 2 - 0.1, sx: w * widthFactor, sz: bd },
+      { lx: w / 2 + 0.1, lz: 0, sx: bd, sz: d * widthFactor },
+      { lx: -w / 2 - 0.1, lz: 0, sx: bd, sz: d * widthFactor }
     ];
     for (const face of faces) {
       const wx = x + face.lx * cos + face.lz * sin;
@@ -161,31 +239,60 @@ function addTerraceWindows(windowItems, unit, topY) {
   const w = unit.w, d = unit.d;
   const fH = (unit.h - 0.6) / 2;
   const winH = Math.min(1.5, fH * 0.5);
-  const palette = B.palettes.warmDim;
+  const occ = 0.30 + Math.random() * 0.45;
 
   for (let f = 0; f < 2; f++) {
+    if (Math.random() > occ) continue;
     const cy = topY + 0.6 + (f + 0.5) * fH;
     for (const lx of [-w * 0.24, w * 0.24]) {
-      if (Math.random() > B.homeFrontLit * litScale) continue;
+      if (Math.random() > Math.min(0.85, B.homeFrontLit * litScale * 4.0)) continue;
       const lz = -d / 2 - 0.06;
       const wx = unit.x + lx * cos + lz * sin;
       const wz = unit.z - lx * sin + lz * cos;
-      windowItems.push({ x: wx, y: cy, z: wz, sx: 1.2, sy: winH, sz: 0.12, ry, color: pickColor(palette) });
+      const style = pickWindowStyle({}, litScale);
+      windowItems.push({
+        x: wx, y: cy, z: wz,
+        sx: 1.2 * style.wf, sy: winH * style.hf, sz: 0.12,
+        ry, color: style.color
+      });
     }
-    if (Math.random() < B.homeBackLit * litScale) {
+    if (Math.random() < Math.min(0.8, B.homeBackLit * litScale * 3.5)) {
       const lx = (Math.random() - 0.5) * w * 0.35;
       const lz = d / 2 + 0.06;
       const wx = unit.x + lx * cos + lz * sin;
       const wz = unit.z - lx * sin + lz * cos;
-      windowItems.push({ x: wx, y: cy, z: wz, sx: 1.2, sy: winH, sz: 0.12, ry, color: pickColor(palette) });
+      const style = pickWindowStyle({}, litScale);
+      windowItems.push({
+        x: wx, y: cy, z: wz,
+        sx: 1.2 * style.wf, sy: winH * style.hf, sz: 0.12,
+        ry, color: style.color
+      });
     }
   }
 }
 
-function addTowerCap(buildingItems, x, z, w, d, h, ry, topY) {
-  const dark = new THREE.Color('#0b101c');
-  buildingItems.push({ x, z, w: w + 0.8, h: 1.6, d: d + 0.8, ry, color: dark, kind: 'detail', baseY: topY + h - 1.0 });
-  buildingItems.push({ x, z, w: w * 0.36, h: 3.6, d: d * 0.36, ry, color: dark, kind: 'detail', baseY: topY + h + 0.6 });
+function addTowerCap(buildingItems, x, z, w, d, h, ry, topY, variant = 0) {
+  const dark = new THREE.Color('#1f2229');
+  const mid = new THREE.Color('#2a2d35');
+
+  if (variant === 0) {
+    buildingItems.push({ x, z, w: w + 0.8, h: 1.5, d: d + 0.8, ry, color: dark, kind: 'detail', baseY: topY + h - 0.9 });
+    buildingItems.push({ x, z, w: w * 0.42, h: 3.2, d: d * 0.42, ry, color: mid, kind: 'detail', baseY: topY + h + 0.6 });
+  } else if (variant === 1) {
+    // Stepped setback crown
+    buildingItems.push({ x, z, w: w * 0.76, h: 7.5, d: d * 0.76, ry, color: mid, kind: 'detail', baseY: topY + h });
+    buildingItems.push({ x, z, w: w * 0.48, h: 5.2, d: d * 0.48, ry, color: dark, kind: 'detail', baseY: topY + h + 7.5 });
+  } else if (variant === 2) {
+    // Flat mechanical penthouse + side mast block
+    buildingItems.push({ x, z, w: w * 0.85, h: 1.2, d: d * 0.85, ry, color: dark, kind: 'detail', baseY: topY + h });
+    const wx = x + Math.cos(ry) * (w * 0.22);
+    const wz = z - Math.sin(ry) * (w * 0.22);
+    buildingItems.push({ x: wx, z: wz, w: w * 0.28, h: 4.8, d: d * 0.28, ry, color: mid, kind: 'detail', baseY: topY + h + 1.2 });
+  } else {
+    // Twin shoulder planters
+    buildingItems.push({ x, z, w: w + 0.4, h: 1.0, d: d + 0.4, ry, color: dark, kind: 'detail', baseY: topY + h - 0.5 });
+    buildingItems.push({ x, z, w: w * 0.30, h: 5.0, d: d * 0.30, ry, color: mid, kind: 'detail', baseY: topY + h + 0.5 });
+  }
 }
 
 function addSignatureCrown(buildingItems, windowItems, beaconItems, x, z, w, d, h, ry, topY) {
@@ -193,14 +300,14 @@ function addSignatureCrown(buildingItems, windowItems, beaconItems, x, z, w, d, 
   const cw = w * c.widthFactor;
   const cd = d * c.widthFactor;
   const ch = c.heightMin + Math.random() * c.heightRange;
-  const dark = new THREE.Color('#0b101c');
+  const dark = new THREE.Color('#181b22');
 
   buildingItems.push({ x, z, w: cw, h: ch, d: cd, ry, color: dark, kind: 'detail', baseY: topY + h });
 
   const cos = Math.cos(ry), sin = Math.sin(ry);
   const bandH = c.bandH;
   const bandY = topY + h + ch - bandH * 0.5 - 0.8;
-  const color = new THREE.Color(B.palettes.warmBright[0]);
+  const color = new THREE.Color('#ffe2a8');
 
   const faces = [
     { lx: 0, lz: cd / 2 + 0.15, sx: cw * 0.92, sz: 0.3 },
@@ -243,97 +350,97 @@ function addCivicLandmark(ctx, item, spot) {
   switch (item.id) {
     case 'police_precinct': {
       const w = 40, d = 24, h = 12;
-      p(new THREE.BoxGeometry(w, h, d), '#1c2b45', { y: h / 2 });
-      p(new THREE.BoxGeometry(w + 1, 1, d + 1), '#0e1626', { y: h + 0.5 });
-      p(new THREE.BoxGeometry(12, 0.6, 4), '#2b3b58', { y: 4.4, z: d / 2 + 2 });
+      p(new THREE.BoxGeometry(w, h, d), '#2b3545', { y: h / 2 });
+      p(new THREE.BoxGeometry(w + 1, 1, d + 1), '#1a202c', { y: h + 0.5 });
+      p(new THREE.BoxGeometry(12, 0.6, 4), '#3a4658', { y: 4.4, z: d / 2 + 2 });
       signBox(0, 9.6, d / 2 + 0.3, 14, 1.4, 0.4, '#38bdf8');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.4, winW: 1.8, winH: 1.5, litChance: 0.30, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.4, winW: 1.8, winH: 1.5, litChance: 0.30, baseOffset: 0.9 }, { occupancy: 0.7, forceBottomFloors: 1 });
       beacon(0, h + 2, 0, 0.5, '#ff3344');
       break;
     }
     case 'city_hall': {
       const w = 44, d = 30, h = 16;
-      p(new THREE.BoxGeometry(w, h, d), '#3c3e4a', { y: h / 2 });
-      p(new THREE.BoxGeometry(w + 2, 1, d + 2), '#2a2c36', { y: h + 0.5 });
-      p(new THREE.BoxGeometry(26, 1, 8), '#4c4f5e', { y: 0.5, z: d / 2 + 4 });
+      p(new THREE.BoxGeometry(w, h, d), '#5b5c64', { y: h / 2 });
+      p(new THREE.BoxGeometry(w + 2, 1, d + 2), '#43444c', { y: h + 0.5 });
+      p(new THREE.BoxGeometry(26, 1, 8), '#6b6c75', { y: 0.5, z: d / 2 + 4 });
       for (const cx of [-10, -3.3, 3.3, 10]) {
         p(new THREE.BoxGeometry(1, 9, 1), '#cfd4e0', { x: cx, y: 5.5, z: d / 2 + 4 });
       }
-      p(new THREE.BoxGeometry(12, 14, 12), '#3c3e4a', { y: h + 7 });
-      p(new THREE.BoxGeometry(13, 1, 13), '#2a2c36', { y: h + 14.5 });
+      p(new THREE.BoxGeometry(12, 14, 12), '#5b5c64', { y: h + 7 });
+      p(new THREE.BoxGeometry(13, 1, 13), '#43444c', { y: h + 14.5 });
       signBox(0, h + 9, 6.3, 4, 4, 0.4, '#ffd166');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.8, colSpacing: 5.0, winW: 2.2, winH: 2.4, litChance: 0.30, baseOffset: 1.0 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.8, colSpacing: 5.0, winW: 2.2, winH: 2.4, litChance: 0.30, baseOffset: 1.0 }, { occupancy: 0.55 });
       beacon(0, h + 16, 0, 0.5, '#ffd166');
       break;
     }
     case 'hospital': {
       const w = 46, d = 28, h = 22;
-      p(new THREE.BoxGeometry(w, h, d), '#e6edf3', { y: h / 2 });
-      p(new THREE.BoxGeometry(24, 14, 18), '#d5dee7', { x: -30, y: 7 });
-      p(new THREE.BoxGeometry(w + 1, 1, d + 1), '#9aa7b5', { y: h + 0.5 });
+      p(new THREE.BoxGeometry(w, h, d), '#b8bec6', { y: h / 2 });
+      p(new THREE.BoxGeometry(24, 14, 18), '#a6adb6', { x: -30, y: 7 });
+      p(new THREE.BoxGeometry(w + 1, 1, d + 1), '#7c858f', { y: h + 0.5 });
       signBox(0, h - 2, d / 2 + 0.3, 16, 1.6, 0.4, '#ff4b6b');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.5, winW: 2.0, winH: 1.8, litChance: 0.40, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 4.5, winW: 2.0, winH: 1.8, litChance: 0.40, baseOffset: 0.9 }, { occupancy: 0.75, forceBottomFloors: 1 });
       beacon(0, h + 1.8, 0, 0.6, '#ff5566');
       break;
     }
     case 'church': {
       const w = 16, d = 34, h = 12;
-      p(new THREE.BoxGeometry(w, h, d), '#4a4658', { y: h / 2 });
-      p(new THREE.BoxGeometry(8, 22, 8), '#4a4658', { y: 11, z: -19 });
-      p(new THREE.ConeGeometry(4.5, 16, 8), '#2a2b33', { y: 30, z: -19 });
+      p(new THREE.BoxGeometry(w, h, d), '#59555e', { y: h / 2 });
+      p(new THREE.BoxGeometry(8, 22, 8), '#59555e', { y: 11, z: -19 });
+      p(new THREE.ConeGeometry(4.5, 16, 8), '#38363c', { y: 30, z: -19 });
       p(new THREE.BoxGeometry(0.4, 3, 0.4), '#ffd166', { y: 39.5, z: -19 });
-      roof(0, h, 0, 17, 5, 35, '#2a2b33');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 6.0, colSpacing: 6.0, winW: 1.3, winH: 4.2, litChance: 0.40, baseOffset: 2.5 });
+      roof(0, h, 0, 17, 5, 35, '#38363c');
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 6.0, colSpacing: 6.0, winW: 1.3, winH: 4.2, litChance: 0.40, baseOffset: 2.5 }, { occupancy: 0.7 });
       beacon(0, 38.5, -19, 0.4, '#ff3344');
       break;
     }
     case 'school_north':
     case 'school_south': {
       const w = 36, d = 22, h = 10;
-      p(new THREE.BoxGeometry(w, h, d), '#3c4658', { y: h / 2 });
-      p(new THREE.BoxGeometry(18, 7, 14), '#323c4c', { x: 24, y: 3.5, z: 2 });
+      p(new THREE.BoxGeometry(w, h, d), '#4e5562', { y: h / 2 });
+      p(new THREE.BoxGeometry(18, 7, 14), '#424955', { x: 24, y: 3.5, z: 2 });
       p(new THREE.BoxGeometry(0.3, 9, 0.3), '#cfd4e0', { x: 16, y: 4.5, z: -8 });
-      ground(0, 0.14, 24, 26, 0.1, 16, '#3a3f49');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.4, colSpacing: 4.2, winW: 2.0, winH: 1.6, litChance: 0.24, baseOffset: 0.9 });
+      ground(0, 0.14, 24, 26, 0.1, 16, '#46484f');
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.4, colSpacing: 4.2, winW: 2.0, winH: 1.6, litChance: 0.24, baseOffset: 0.9 }, { occupancy: 0.45 });
       beacon(16, 9.8, -8, 0.3, '#ffd166');
       break;
     }
     case 'fire_station': {
       const w = 26, d = 18, h = 9;
-      p(new THREE.BoxGeometry(w, h, d), '#5c2626', { y: h / 2 });
-      p(new THREE.BoxGeometry(8, 16, 8), '#4a1f1f', { x: 15, y: 8, z: -2 });
+      p(new THREE.BoxGeometry(w, h, d), '#6a3b36', { y: h / 2 });
+      p(new THREE.BoxGeometry(8, 16, 8), '#572f2b', { x: 15, y: 8, z: -2 });
       for (const bx of [-8, 0, 8]) signBox(bx, 3.5, d / 2 + 0.2, 6, 6, 0.3, '#ff7a4d');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 5.0, winW: 1.6, winH: 1.4, litChance: 0.24, baseOffset: 0.9 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.2, colSpacing: 5.0, winW: 1.6, winH: 1.4, litChance: 0.24, baseOffset: 0.9 }, { occupancy: 0.65, forceBottomFloors: 1 });
       beacon(15, 16.6, -2, 0.35, '#ff3344');
       break;
     }
     case 'museum': {
       const w = 40, d = 26, h = 14;
-      p(new THREE.BoxGeometry(w, h, d), '#2e3d52', { y: h / 2 });
-      p(new THREE.BoxGeometry(w + 4, 0.8, d + 4), '#1f2838', { y: h + 0.4 });
+      p(new THREE.BoxGeometry(w, h, d), '#4d5663', { y: h / 2 });
+      p(new THREE.BoxGeometry(w + 4, 0.8, d + 4), '#363d47', { y: h + 0.4 });
       for (const cx of [-12, -4, 4, 12]) {
         p(new THREE.BoxGeometry(1, 10, 1), '#b8c2d6', { x: cx, y: 5, z: d / 2 + 1.5 });
       }
       signBox(0, 5, d / 2 + 0.3, 28, 7, 0.4, '#7fd7ff');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.5, colSpacing: 5.5, winW: 2.0, winH: 2.0, litChance: 0.27, baseOffset: 1.2 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.5, colSpacing: 5.5, winW: 2.0, winH: 2.0, litChance: 0.27, baseOffset: 1.2 }, { occupancy: 0.5, forceBottomFloors: 1 });
       break;
     }
     case 'ferry_terminal': {
       const w = 46, d = 20, h = 12;
-      p(new THREE.BoxGeometry(w, h, d), '#2a3446', { y: h / 2 });
-      p(new THREE.BoxGeometry(w + 4, 1, d + 6), '#1c2333', { y: h + 0.6 });
-      p(new THREE.BoxGeometry(18, 2, 10), '#3a4152', { y: 1, z: -15 });
+      p(new THREE.BoxGeometry(w, h, d), '#46505e', { y: h / 2 });
+      p(new THREE.BoxGeometry(w + 4, 1, d + 6), '#303742', { y: h + 0.6 });
+      p(new THREE.BoxGeometry(18, 2, 10), '#525a68', { y: 1, z: -15 });
       signBox(0, h - 2, d / 2 + 0.3, 20, 1.4, 0.4, '#38bdf8');
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.6, colSpacing: 5.5, winW: 2.6, winH: 2.2, litChance: 0.37, baseOffset: 0.8 });
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, { floorH: 3.6, colSpacing: 5.5, winW: 2.6, winH: 2.2, litChance: 0.37, baseOffset: 0.8 }, { occupancy: 0.7, forceBottomFloors: 1 });
       beacon(0, h + 1.6, 0, 0.45, '#38bdf8');
       break;
     }
     case 'lighthouse': {
-      p(new THREE.CylinderGeometry(8, 10, 1.5, 10), '#2a2d33', { y: 0.75 });
-      p(new THREE.CylinderGeometry(3.2, 4.6, 20, 10), '#d8d2c2', { y: 11.5 });
-      p(new THREE.CylinderGeometry(4.0, 4.0, 1.0, 10), '#2b2f36', { y: 22 });
-      p(new THREE.CylinderGeometry(2.4, 2.4, 3.2, 8), '#2b2f36', { y: 24.6 });
-      p(new THREE.ConeGeometry(3.4, 2.8, 8), '#2b2f36', { y: 27.6 });
+      p(new THREE.CylinderGeometry(8, 10, 1.5, 10), '#3a3d42', { y: 0.75 });
+      p(new THREE.CylinderGeometry(3.2, 4.6, 20, 10), '#c9c2b4', { y: 11.5 });
+      p(new THREE.CylinderGeometry(4.0, 4.0, 1.0, 10), '#3a3d42', { y: 22 });
+      p(new THREE.CylinderGeometry(2.4, 2.4, 3.2, 8), '#3a3d42', { y: 24.6 });
+      p(new THREE.ConeGeometry(3.4, 2.8, 8), '#3a3d42', { y: 27.6 });
       beacon(0, 24.8, 0, 1.5, '#ffe9a8');
       beacon(0, 29, 0, 0.35, '#ff3344');
       break;
@@ -342,7 +449,7 @@ function addCivicLandmark(ctx, item, spot) {
 
   const merged = mergeGeos(parts);
   const geo = transformGeo(merged, { x, y: topY, z, ry });
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.1 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.08 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = `Civic_${item.id}`;
   mesh.receiveShadow = true;
@@ -371,14 +478,14 @@ export function createBuildings(worldData, topY) {
 
   function reserveSpot(x, z, r) {
     const offsets = [
-      [0, 0], [r + 6, 0], [-(r + 6), 0], [0, r + 6], [0, -(r + 6)],
-      [r + 6, r + 6], [-(r + 6), -(r + 6)], [r + 6, -(r + 6)], [-(r + 6), r + 6]
+      [0, 0], [r + 8, 0], [-(r + 8), 0], [0, r + 8], [0, -(r + 8)],
+      [r + 8, r + 8], [-(r + 8), -(r + 8)], [r + 8, -(r + 8)], [-(r + 8), r + 8]
     ];
     for (const [ox, oz] of offsets) {
       const px = x + ox, pz = z + oz;
       if (Math.hypot(px, pz) > maxIslandRadius - 30) continue;
       if (isInsidePark(px, pz, parks)) continue;
-      if (roadEdgeClearance(px, pz, roadSamples) < 4) continue;
+      if (roadEdgeClearance(px, pz, roadSamples) < 8) continue;
       if (placed.some((q) => Math.hypot(px - q.x, pz - q.z) < q.r + r)) continue;
       placed.push({ x: px, z: pz, r });
       return { x: px, z: pz };
@@ -391,13 +498,13 @@ export function createBuildings(worldData, topY) {
     const w = B.spireWidth, d = B.spireDepth, h = B.spireHeight;
     const x = dcx + B.spireOffsetX, z = dcz + B.spireOffsetZ;
 
-    buildingItems.push({ x, z, w, h, d, ry: 0, color: new THREE.Color('#141b2d'), kind: 'tower' });
-    placed.push({ x, z, r: Math.max(w, d) / 2 });
+    buildingItems.push({ x, z, w, h, d, ry: 0, color: new THREE.Color('#2c313c'), kind: 'tower' });
+    placed.push({ x, z, r: Math.max(w, d) / 2 + 10 });
 
-    addPunchedWindows(windowItems, x, z, topY, w, d, h, 0, B.signatureWindow, B.palettes.mixed);
-    addTowerCap(buildingItems, x, z, w, d, h, 0, topY);
+    addPunchedWindows(windowItems, x, z, topY, w, d, h, 0, B.signatureWindow, { occupancy: 0.45 });
+    addTowerCap(buildingItems, x, z, w, d, h, 0, topY, 1);
 
-    const spireMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.6, metalness: 0.4 });
+    const spireMat = new THREE.MeshStandardMaterial({ color: '#222630', roughness: 0.6, metalness: 0.4 });
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.7, 46, 8), spireMat);
     mast.position.set(x, topY + h + B.towerCapExtra + 23, z);
     group.add(mast);
@@ -426,9 +533,9 @@ export function createBuildings(worldData, topY) {
         if (!roadSet.has(road.id)) continue;
       }
 
-      const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
+      const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'centripetal');
       const len = curve.getLength();
-      if (len < 40) continue;
+      if (len < 60) continue;
 
       const states = [
         { side: 1, dd: fallback * 0.5, done: false },
@@ -443,7 +550,7 @@ export function createBuildings(worldData, topY) {
         for (const st of states) {
           if (placedCount >= cfg.count) break;
           if (st.done) continue;
-          if (st.dd >= len - 12) { st.done = true; continue; }
+          if (st.dd >= len - 16) { st.done = true; continue; }
           anyActive = true;
 
           const t = st.dd / len;
@@ -454,11 +561,11 @@ export function createBuildings(worldData, topY) {
           const res = cfg.build(road, st.side, p, tan, nx, nz);
           if (res && res.ok) {
             placedCount++;
-            st.dd += res.width + gap + Math.random() * 4;
+            st.dd += res.width + gap + Math.random() * 6;
           } else {
             st.dd += fallback;
           }
-          if (st.dd >= len - 12) st.done = true;
+          if (st.dd >= len - 16) st.done = true;
         }
 
         if (!anyActive) break;
@@ -477,51 +584,81 @@ export function createBuildings(worldData, topY) {
         const w = cfg.minW + Math.random() * cfg.wRange;
         const dpt = cfg.minD + Math.random() * cfg.dRange;
         const h = cfg.minH + Math.random() * cfg.hRange;
-        const offset = road.width / 2 + B.towerSetback + dpt / 2;
+        const effHalf = effectiveHalfWidth(road);
+        const offset = effHalf + B.towerSetback + dpt / 2;
         const x = p.x + nx * side * offset;
         const z = p.z + nz * side * offset;
         const ry = Math.atan2(-tan.z, tan.x);
         const maxHalf = Math.max(w, dpt) / 2;
-        const rCol = Math.min(w, dpt) / 2 + 1.5;
+        const rCol = Math.min(w, dpt) / 2 + 3.0;
 
-        if (Math.hypot(x, z) > maxIslandRadius - 15) return null;
+        if (Math.hypot(x, z) > maxIslandRadius - 25) return null;
         if (isInsidePark(x, z, parks)) return null;
 
         let blocked = false;
         for (const q of placed) {
           const dist = Math.hypot(x - q.x, z - q.z);
           if (q.isTower) {
-            if (dist < q.rt + rCol + 3) { blocked = true; break; }
+            if (dist < q.rt + rCol + 12) { blocked = true; break; }
           } else {
-            if (dist < q.r + maxHalf + 4) { blocked = true; break; }
+            if (dist < q.r + maxHalf + 14) { blocked = true; break; }
           }
         }
         if (blocked) return null;
 
         for (const c of boxCorners(x, z, w, dpt, ry)) {
-          if (Math.hypot(c.x, c.z) > maxIslandRadius - 8) return null;
+          if (Math.hypot(c.x, c.z) > maxIslandRadius - 12) return null;
           if (roadEdgeClearance(c.x, c.z, roadSamples) < B.towerCornerClearance) return null;
         }
 
         placed.push({ x, z, r: maxHalf, rt: rCol, isTower: true });
 
-        const color = new THREE.Color().setHSL(cfg.hueBase ?? 0.62, cfg.sat ?? 0.22, (cfg.lightMin ?? 0.08) + Math.random() * 0.05);
+        // Natural earth/stone/slate tones for towers
+        let hue, sat, light;
+        if (cfg.palette === 'warmDim' || cfg.palette === 'mixed') {
+          hue = 0.07 + Math.random() * 0.04;
+          sat = 0.12 + Math.random() * 0.08;
+          light = 0.20 + Math.random() * 0.08;
+        } else if (cfg.palette === 'cool') {
+          hue = 0.58 + Math.random() * 0.04;
+          sat = 0.08 + Math.random() * 0.06;
+          light = 0.18 + Math.random() * 0.08;
+        } else {
+          hue = 0.08 + Math.random() * 0.05;
+          sat = 0.10 + Math.random() * 0.08;
+          light = 0.20 + Math.random() * 0.08;
+        }
+        const color = new THREE.Color().setHSL(hue, sat, light);
         buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'tower' });
 
         const palette = B.palettes[cfg.palette];
         const doRibbon = cfg.ribbonChance && Math.random() < cfg.ribbonChance;
 
         if (doRibbon) {
-          addPunchedWindows(windowItems, x, z, topY, w, dpt, cfg.podiumH ?? 6.4, ry, B.podium, palette);
+          addPunchedWindows(windowItems, x, z, topY, w, dpt, cfg.podiumH ?? 6.4, ry, B.podium, { forceBottomFloors: 1 });
           addRibbonWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.ribbon, palette);
         } else {
-          addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.window, palette);
+          addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, cfg.window, {
+            occupancy: 0.35 + Math.random() * 0.35,
+            forceBottomFloors: 1
+          });
         }
 
         if (cfg.signature) {
           addSignatureCrown(buildingItems, windowItems, beaconItems, x, z, w, dpt, h, ry, topY);
         } else {
-          addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY);
+          const variant = (Math.random() * 4) | 0;
+          addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY, variant);
+
+          // Occasionally add a secondary setback tier for silhouette variety
+          if (h > 110 && Math.random() < 0.45) {
+            buildingItems.push({
+              x, z,
+              w: w * 0.68, h: 14 + Math.random() * 16, d: dpt * 0.68,
+              ry, color: new THREE.Color().setHSL(hue, sat, light * 0.92),
+              kind: 'tower', baseY: topY + h
+            });
+          }
         }
 
         if (B.towerPlinth) {
@@ -549,8 +686,7 @@ export function createBuildings(worldData, topY) {
     minH: B.signatureMinH, hRange: B.signatureHRange,
     window: B.signatureWindow,
     palette: 'mixed',
-    signature: true,
-    hueBase: 0.62, sat: 0.22, lightMin: 0.09
+    signature: true
   });
 
   placeTowerSet({
@@ -563,8 +699,7 @@ export function createBuildings(worldData, topY) {
     ribbonChance: B.financialRibbonChance,
     ribbon: B.financialRibbon,
     podiumH: B.financialRibbon.podium,
-    palette: 'cool',
-    hueBase: 0.6, sat: 0.2, lightMin: 0.08
+    palette: 'cool'
   });
 
   placeTowerSet({
@@ -574,8 +709,7 @@ export function createBuildings(worldData, topY) {
     minD: B.luxuryMinD, dRange: B.luxuryDRange,
     minH: B.luxuryMinH, hRange: B.luxuryHRange,
     window: B.luxuryWindow,
-    palette: 'warmDim',
-    hueBase: 0.07, sat: 0.25, lightMin: 0.12
+    palette: 'warmDim'
   });
 
   // ---------- hotels (adaptive frontage) ----------
@@ -588,28 +722,29 @@ export function createBuildings(worldData, topY) {
       const w = B.hotelMinW + Math.random() * B.hotelWRange;
       const dpt = B.hotelMinD + Math.random() * B.hotelDRange;
       const h = B.hotelMinH + Math.random() * B.hotelHRange;
-      const offset = road.width / 2 + B.hotelSetback + dpt / 2;
+      const effHalf = effectiveHalfWidth(road);
+      const offset = effHalf + B.hotelSetback + dpt / 2;
       const x = p.x + nx * side * offset;
       const z = p.z + nz * side * offset;
       const ry = Math.atan2(-tan.z, tan.x);
       const rCol = Math.max(w, dpt) / 2;
 
-      if (Math.hypot(x, z) > maxIslandRadius - 20) return null;
+      if (Math.hypot(x, z) > maxIslandRadius - 25) return null;
       if (isInsidePark(x, z, parks)) return null;
-      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + rCol + 4)) return null;
+      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + rCol + 10)) return null;
 
       for (const c of boxCorners(x, z, w, dpt, ry)) {
-        if (Math.hypot(c.x, c.z) > maxIslandRadius - 10) return null;
-        if (roadEdgeClearance(c.x, c.z, roadSamples) < 1.2) return null;
+        if (Math.hypot(c.x, c.z) > maxIslandRadius - 12) return null;
+        if (roadEdgeClearance(c.x, c.z, roadSamples) < 4) return null;
       }
 
       placed.push({ x, z, r: rCol });
 
-      const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.04, 0.2, 0.12 + Math.random() * 0.05);
+      const color = new THREE.Color().setHSL(0.09 + Math.random() * 0.03, 0.16, 0.24 + Math.random() * 0.08);
       buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'hotel' });
 
-      addPunchedWindows(windowItems, x, z, topY, w, dpt, B.hotelLobbyH, ry, B.hotelLobby, B.palettes.warmBright);
-      addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.hotelWindow, B.palettes.warmBright);
+      addPunchedWindows(windowItems, x, z, topY, w, dpt, B.hotelLobbyH, ry, B.hotelLobby, { forceBottomFloors: 1, occupancy: 0.8 });
+      addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.hotelWindow, { occupancy: 0.45 + Math.random() * 0.25 });
 
       if (B.hotelPlinth) {
         groundItems.push({
@@ -622,6 +757,14 @@ export function createBuildings(worldData, topY) {
           color: B.hotelPlinth.color
         });
       }
+
+      // Rooftop plant for hotel
+      buildingItems.push({
+        x, z,
+        w: w * 0.45, h: 3.4, d: dpt * 0.45,
+        ry, color: new THREE.Color('#383a40'),
+        kind: 'detail', baseY: topY + h
+      });
 
       return { ok: true, width: w };
     }
@@ -637,30 +780,40 @@ export function createBuildings(worldData, topY) {
       const w = B.apartmentMinW + Math.random() * B.apartmentWRange;
       const dpt = B.apartmentMinD + Math.random() * B.apartmentDRange;
       const h = B.apartmentMinH + Math.random() * B.apartmentHRange;
-      const offset = road.width / 2 + B.apartmentSetback + dpt / 2;
+      const effHalf = effectiveHalfWidth(road);
+      const offset = effHalf + B.apartmentSetback + dpt / 2;
       const x = p.x + nx * side * offset;
       const z = p.z + nz * side * offset;
       const ry = Math.atan2(-tan.z, tan.x);
       const rCol = Math.max(w, dpt) / 2;
 
-      if (Math.hypot(x, z) > maxIslandRadius - 20) return null;
+      if (Math.hypot(x, z) > maxIslandRadius - 25) return null;
       if (Math.hypot(x - dcx, z - dcz) < B.apartmentDowntownExclusion) return null;
       if (isInsidePark(x, z, parks)) return null;
       if (roadEdgeClearance(x, z, roadSamples) < B.apartmentClearance) return null;
-      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + rCol + 4)) return null;
+      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + rCol + 10)) return null;
 
       for (const c of boxCorners(x, z, w, dpt, ry)) {
-        if (Math.hypot(c.x, c.z) > maxIslandRadius - 8) return null;
-        if (roadEdgeClearance(c.x, c.z, roadSamples) < (B.apartmentCornerClearance ?? 1.2)) return null;
+        if (Math.hypot(c.x, c.z) > maxIslandRadius - 12) return null;
+        if (roadEdgeClearance(c.x, c.z, roadSamples) < (B.apartmentCornerClearance ?? 4.0)) return null;
       }
 
       placed.push({ x, z, r: rCol });
 
-      const color = new THREE.Color().setHSL(0.09 + Math.random() * 0.03, 0.18, 0.16 + Math.random() * 0.06);
+      const color = new THREE.Color().setHSL(0.06 + Math.random() * 0.04, 0.16, 0.22 + Math.random() * 0.08);
       buildingItems.push({ x, z, w, h, d: dpt, ry, color, kind: 'apartment' });
 
-      addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.apartmentWindow, B.palettes.warmDim);
-      addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY);
+      addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.apartmentWindow, { occupancy: 0.40 + Math.random() * 0.30 });
+
+      // Varied apartment roofline
+      if (Math.random() < 0.5) {
+        buildingItems.push({
+          x, z, w: w * 0.55, h: 2.8, d: dpt * 0.55,
+          ry, color: new THREE.Color('#35373d'), kind: 'detail', baseY: topY + h
+        });
+      } else {
+        addTowerCap(buildingItems, x, z, w, dpt, h, ry, topY, 2);
+      }
 
       return { ok: true, width: w };
     }
@@ -681,7 +834,8 @@ export function createBuildings(worldData, topY) {
         const h = B.houseMinH + Math.random() * B.houseHRange;
         const roofH = B.houseRoofMin + Math.random() * B.houseRoofRange;
         const pad = B.houseGardenPad;
-        const offset = road.width / 2 + (B.houseSetback ?? 8) + dpt / 2;
+        const effHalf = effectiveHalfWidth(road);
+        const offset = effHalf + (B.houseSetback ?? 12) + dpt / 2;
         const x = p.x + nx * side * offset;
         const z = p.z + nz * side * offset;
 
@@ -699,7 +853,7 @@ export function createBuildings(worldData, topY) {
 
         buildingItems.push({
           x, z, w, h, d: dpt, ry,
-          color: new THREE.Color().setHSL(0.58 + Math.random() * 0.05, 0.22, 0.13 + Math.random() * 0.05),
+          color: new THREE.Color().setHSL(0.06 + Math.random() * 0.05, 0.14, 0.20 + Math.random() * 0.08),
           kind: 'house'
         });
         roofItems.push({
@@ -711,7 +865,7 @@ export function createBuildings(worldData, topY) {
           sx: w + pad * 2, sy: 0.1, sz: dpt + pad * 2,
           ry, color: B.homeGardenColor
         });
-        addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.houseWindow, B.palettes.warmDim);
+        addPunchedWindows(windowItems, x, z, topY, w, dpt, h, ry, B.houseWindow, { occupancy: 0.45 });
 
         return { ok: true, width: w };
       }
@@ -742,10 +896,10 @@ export function createBuildings(worldData, topY) {
 
       buildingItems.push({
         x, z, w, h, d, ry: 0,
-        color: new THREE.Color().setHSL(0.06 + Math.random() * 0.03, 0.2, 0.12 + Math.random() * 0.05),
+        color: new THREE.Color().setHSL(0.07 + Math.random() * 0.03, 0.12, 0.18 + Math.random() * 0.06),
         kind: 'shed'
       });
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, 0, B.shedWindow, B.palettes.cool);
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, 0, B.shedWindow, { occupancy: 0.30 });
     }
   }
 
@@ -753,14 +907,16 @@ export function createBuildings(worldData, topY) {
   const ring = worldData.roads.find((r) => r.id === 'coastal_ring');
   if (ring) {
     const ringCurve = new THREE.CatmullRomCurve3(
-      ring.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), true, 'catmullrom', 0.5
+      ring.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), true, 'centripetal'
     );
+    const effHalf = effectiveHalfWidth(ring);
 
     for (let i = 0; i < B.villaCount; i++) {
       const t = (i + 0.5) / B.villaCount;
       const p = ringCurve.getPointAt(t);
       const tan = ringCurve.getTangentAt(t);
       let nx = -tan.z, nz = tan.x;
+      // Ensure outward (seaward) direction? Actually villas sit inland of coastal road or garden side
       if (nx * p.x + nz * p.z < 0) { nx = -nx; nz = -nz; }
 
       const w = B.villaMinW + Math.random() * B.villaWRange;
@@ -769,40 +925,40 @@ export function createBuildings(worldData, topY) {
       const driveLen = B.villaDrivewayMin + Math.random() * B.villaDrivewayRange;
       const gDepth = B.villaGardenMin + Math.random() * B.villaGardenRange;
 
-      const offset = ring.width / 2 + driveLen + d / 2;
+      const offset = effHalf + driveLen + d / 2;
       const x = p.x + nx * offset;
       const z = p.z + nz * offset;
 
-      if (Math.hypot(x, z) > islandRadius - 40) continue;
+      if (Math.hypot(x, z) > islandRadius - 45) continue;
       if (isInsidePark(x, z, parks)) continue;
-      if (roadEdgeClearance(x, z, roadSamples) < 3) continue;
+      if (roadEdgeClearance(x, z, roadSamples) < 4) continue;
       const r = Math.max(w, d) / 2;
-      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 4)) continue;
+      if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 8)) continue;
 
       placed.push({ x, z, r });
       const ry = Math.atan2(nx, nz);
 
       buildingItems.push({
         x, z, w, h, d, ry,
-        color: new THREE.Color().setHSL(0.58 + Math.random() * 0.05, 0.2, 0.14 + Math.random() * 0.05),
+        color: new THREE.Color().setHSL(0.10 + Math.random() * 0.03, 0.14, 0.30 + Math.random() * 0.08),
         kind: 'villa'
       });
-      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, B.villaWindow, B.palettes.warmDim);
+      addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, B.villaWindow, { occupancy: 0.50 });
 
-      const drCenter = ring.width / 2 + driveLen / 2;
+      const drCenter = effHalf + driveLen / 2;
       groundItems.push({
         x: p.x + nx * drCenter, z: p.z + nz * drCenter, y: topY + 0.17,
         sx: 5.0, sy: 0.10, sz: driveLen, ry, color: B.villaDrivewayColor
       });
 
-      const gCenter = ring.width / 2 + driveLen + d + gDepth / 2;
+      const gCenter = effHalf + driveLen + d + gDepth / 2;
       groundItems.push({
         x: p.x + nx * gCenter, z: p.z + nz * gCenter, y: topY + 0.16,
         sx: w + 6, sy: 0.10, sz: gDepth, ry, color: B.villaGardenColor
       });
 
       if (Math.random() < B.villaPoolChance) {
-        const pCenter = ring.width / 2 + driveLen + d + 10;
+        const pCenter = effHalf + driveLen + d + 10;
         groundItems.push({
           x: p.x + nx * pCenter, z: p.z + nz * pCenter, y: topY + 0.19,
           sx: 8.0, sy: 0.10, sz: 4.0, ry, color: B.villaPoolColor
@@ -820,7 +976,8 @@ export function createBuildings(worldData, topY) {
     if (homesPlaced >= MAX_HOMES) break;
     if (!streetTypes.has(road.type)) continue;
 
-    const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
+    const effHalf = effectiveHalfWidth(road);
+    const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'centripetal');
     const len = curve.getLength();
     if (len < B.homeMinLen) continue;
 
@@ -834,7 +991,7 @@ export function createBuildings(worldData, topY) {
       const unitD = B.homeUnitDepthMin + Math.random() * B.homeUnitDepthRange;
       const hBase = B.homeHeightMin + Math.random() * B.homeHeightRange;
       const roofBase = B.homeRoofMin + Math.random() * B.homeRoofRange;
-      const sidewalk = road.width / 2 + B.homeSidewalkExtra + unitD / 2;
+      const sidewalk = effHalf + B.homeSidewalkExtra + unitD / 2;
 
       const row = [];
       let ok = true;
@@ -855,7 +1012,7 @@ export function createBuildings(worldData, topY) {
         if (Math.hypot(x - dcx, z - dcz) < B.homeDowntownExclusion) { ok = false; break; }
         if (isInsidePark(x, z, parks)) { ok = false; break; }
         if (roadEdgeClearance(x, z, roadSamples) < B.homeClearance) { ok = false; break; }
-        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint + 0.2)) { ok = false; break; }
+        if (placed.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + footprint + 1.0)) { ok = false; break; }
 
         let ry = Math.atan2(-tan.z, tan.x);
         if (sideSign < 0) ry += Math.PI;
@@ -872,7 +1029,7 @@ export function createBuildings(worldData, topY) {
       for (const unit of row) {
         placed.push({ x: unit.x, z: unit.z, r: unit.footprint });
 
-        const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.06, 0.2, 0.1 + Math.random() * 0.05);
+        const color = new THREE.Color().setHSL(0.06 + Math.random() * 0.05, 0.16, 0.20 + Math.random() * 0.07);
         buildingItems.push({
           x: unit.x, z: unit.z, w: unit.w, h: unit.h, d: unit.d,
           ry: unit.ry, color, kind: 'home'
@@ -973,7 +1130,7 @@ export function createBuildings(worldData, topY) {
 
   // buildings
   const buildingGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const buildingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, metalness: 0.1 });
+  const buildingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, metalness: 0.08 });
   const buildingsMesh = new THREE.InstancedMesh(buildingGeometry, buildingMaterial, buildingItems.length);
   buildingsMesh.name = 'City_Blocks';
   buildingsMesh.castShadow = true;
