@@ -1,0 +1,8 @@
+{
+  "version": "0.1",
+  "slots": [
+    { "id": "slot-01", "image": "poster-01.png", "towerIndex": 0, "side": 0, "note": "placeholder" },
+    { "id": "slot-02", "image": "poster-02.png", "towerIndex": 1, "side": 1, "note": "placeholder" },
+    { "id": "slot-03", "image": null, "towerIndex": 2, "side": 0, "note": "fallback: procedural neon" }
+  ]
+}
