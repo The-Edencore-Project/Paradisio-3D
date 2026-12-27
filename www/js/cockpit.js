@@ -576,5 +576,59 @@ export const COCKPIT = {
     slots: 0,
     maxActive: 16,
     proceduralFallback: true
+  },
+
+  car: {
+    enabled: true,
+    roadId: 'downtown_loop',
+    speed: 22,
+    startOffset: 0.0,
+    color: '#3b3f4a',
+    cabinColor: '#1a1d24',
+    wheelColor: '#0f1116',
+    headlightColor: '#fff2cc',
+    taillightColor: '#ff3344',
+    bodyLength: 4.2,
+    bodyWidth: 1.9,
+    bodyHeight: 0.65,
+    cabinLength: 1.9,
+    cabinWidth: 1.5,
+    cabinHeight: 0.55,
+    wheelRadius: 0.38,
+    wheelWidth: 0.28
+  },
+
+  silhouette: {
+    enabled: true,
+    roadId: 'res_south_ns_b',
+    roadOffsetFraction: 0.92,
+    side: 1,
+    height: 2.4,
+    width: 0.7,
+    color: '#06080c',
+    rimColor: '#ffd9a0',
+    rimWidth: 0.1,
+    rimOpacity: 0.9,
+    shadowLength: 5.0,
+    shadowWidth: 1.6,
+    shadowColor: '#050608',
+    shadowOpacity: 0.65
+  },
+
+  dialogue: {
+    enabled: true,
+    triggerRadius: 180,
+    hudDurationMs: 6000,
+    replyDelayMs: 2400,
+    speaker: 'COPILOT',
+    responder: 'PILOT',
+    line: "There's someone standing on the pavement. Not moving.",
+    reply: "Note it. Keep your eyes on the road.",
+    voice: {
+      enabled: true,
+      rate: 1.05,
+      pitch: 1.05,
+      lang: 'en-GB'
+    }
   }
 };
