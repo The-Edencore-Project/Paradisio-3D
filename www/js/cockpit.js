@@ -107,8 +107,8 @@ export const COCKPIT = {
   pavement: {
     pavementColor: '#3a3428',
     kerbColor: '#5a5346',
-    pavementHeight: 0.18,
-    kerbHeight: 0.24,
+    pavementHeight: 0.37,
+    kerbHeight: 0.43,
     kerbWidth: 0.4,
     forecourtDepth: 16,
     forecourtColor: '#2e2a24',
