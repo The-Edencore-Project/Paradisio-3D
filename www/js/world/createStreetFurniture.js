@@ -8,9 +8,9 @@ function makeGlowTexture() {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,235,200,0.7)');
-  g.addColorStop(1, 'rgba(255,235,200,0)');
+  g.addColorStop(0, 'rgba(255,248,228,1)');
+  g.addColorStop(0.35, 'rgba(255,225,175,0.65)');
+  g.addColorStop(1, 'rgba(255,225,175,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   return new THREE.CanvasTexture(canvas);
@@ -23,7 +23,7 @@ function makeSignTexture() {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0c3d30';
+  ctx.fillStyle = '#144235';
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#d9f7e8';
   ctx.lineWidth = 5;
@@ -67,7 +67,7 @@ export function createStreetFurniture(worldData, topY) {
 
   const curves = roads.map((road) => {
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
+    const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'centripetal');
     const width = R.widths[road.type] || road.width;
     return { road, curve, length: curve.getLength(), width };
   });
@@ -77,10 +77,10 @@ export function createStreetFurniture(worldData, topY) {
   curves.forEach(({ road, curve, length, width }) => {
     if (length < F.minRoadLength) return;
 
-    const spacing = F.lampSpacing[road.type] || 44;
+    const spacing = F.lampSpacing[road.type] || 105;
     const bothSides = bothSidesTypes.has(road.type);
     const paveWidth = PV.widths[road.type] || 0;
-    const offset = width / 2 + PV.kerbWidth + (paveWidth > 0 ? paveWidth * 0.25 : F.lampOffsetExtra);
+    const offset = width / 2 + PV.kerbWidth + (paveWidth > 0 ? paveWidth * 0.22 : F.lampOffsetExtra);
 
     let dist = Math.min(F.lampStart, length * 0.25);
     let idx = 0;
@@ -108,14 +108,14 @@ export function createStreetFurniture(worldData, topY) {
 
   if (lampPositions.length > 0) {
     const poleGeo = new THREE.CylinderGeometry(F.poleRadiusTop, F.poleRadiusBottom, F.poleHeight, 6);
-    const poleMat = new THREE.MeshStandardMaterial({ color: '#1a2230', roughness: 0.8, metalness: 0.2 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#1c222d', roughness: 0.8, metalness: 0.2 });
 
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, lampPositions.length);
     poles.name = 'Street_Lamp_Poles';
     poles.frustumCulled = false;
 
     const bulbGeo = new THREE.SphereGeometry(F.bulbRadius, 8, 6);
-    const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+    const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffe2b4' });
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPositions.length);
     bulbs.name = 'Street_Lamp_Bulbs';
     bulbs.frustumCulled = false;
@@ -235,13 +235,13 @@ export function createStreetFurniture(worldData, topY) {
 
   if (posts.length > 0) {
     const sigPoleGeo = new THREE.CylinderGeometry(0.18, 0.24, 8.8, 6);
-    const sigPoleMat = new THREE.MeshStandardMaterial({ color: '#1a2230', roughness: 0.8, metalness: 0.2 });
+    const sigPoleMat = new THREE.MeshStandardMaterial({ color: '#1c222d', roughness: 0.8, metalness: 0.2 });
     const sigPoles = new THREE.InstancedMesh(sigPoleGeo, sigPoleMat, posts.length);
     sigPoles.name = 'Signal_Poles';
     sigPoles.frustumCulled = false;
 
     const housingGeo = new THREE.BoxGeometry(0.84, 2.04, 0.68);
-    const housingMat = new THREE.MeshStandardMaterial({ color: '#0d1118', roughness: 0.8 });
+    const housingMat = new THREE.MeshStandardMaterial({ color: '#10141b', roughness: 0.8 });
     const housings = new THREE.InstancedMesh(housingGeo, housingMat, posts.length);
     housings.name = 'Signal_Housings';
     housings.frustumCulled = false;
@@ -371,7 +371,7 @@ export function createStreetFurniture(worldData, topY) {
     group.add(points);
   }
 
-  const warmGlow = new THREE.Color('#ffd9a0');
+  const warmGlow = new THREE.Color('#ffe2b4');
 
   addGlowPoints(
     lampPositions.map((p) => ({ x: p.x, y: topY + PV.pavementHeight + F.bulbY, z: p.z, color: warmGlow })),
