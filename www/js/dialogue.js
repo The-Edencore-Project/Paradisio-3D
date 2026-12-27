@@ -1,12 +1,22 @@
 import { COCKPIT } from './cockpit.js';
 
-export function createDialogue(heli, targetPosition) {
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function createDialogue(heli, crowd, traffic, sessionSeed) {
   const D = COCKPIT.dialogue;
-  const noop = { update: () => {}, triggered: () => false };
+  const noop = { update: () => {} };
 
-  if (!D || !D.enabled || !heli || !targetPosition) return noop;
+  if (!D || !D.enabled || !heli) return noop;
 
-  // Inject minimal HUD styling once
   if (!document.getElementById('paradisio-dialogue-style')) {
     const style = document.createElement('style');
     style.id = 'paradisio-dialogue-style';
@@ -57,10 +67,17 @@ export function createDialogue(heli, targetPosition) {
     document.body.appendChild(box);
   }
 
-  let hasTriggered = false;
+  const rand = mulberry32((((sessionSeed ?? 0) ^ 0xc2b2ae35) >>> 0));
+
+  const suspicious = crowd?.suspiciousPeople || [];
+  const wanted = traffic?.wantedCars || [];
+
+  const triggeredPeople = new Set();
+  const triggeredCars = new Set();
+
+  let busyUntil = 0;
   let hideTimer = null;
   let replyTimer = null;
-  let clearTimer = null;
 
   function setLine(who, text) {
     box.classList.toggle('copilot', who !== D.responder);
@@ -90,41 +107,56 @@ export function createDialogue(heli, targetPosition) {
       u.lang = D.voice.lang || 'en-GB';
       u.volume = 1;
       window.speechSynthesis.speak(u);
-    } catch (_) {
-      // fail silent
-    }
+    } catch (_) {}
   }
 
-  function trigger() {
-    if (hasTriggered) return;
-    hasTriggered = true;
+  function trigger(pool) {
+    if (!pool || pool.length === 0) return;
+    const line = pool[(rand() * pool.length) | 0];
 
-    setLine(D.speaker, D.line);
-    speak(D.line);
+    setLine(D.speaker, line.line);
+    speak(line.line);
 
     if (replyTimer) clearTimeout(replyTimer);
     replyTimer = setTimeout(() => {
-      setLine(D.responder, D.reply);
-      speak(D.reply);
+      setLine(D.responder, line.reply);
+      speak(line.reply);
     }, D.replyDelayMs);
   }
 
-  function update() {
-    if (hasTriggered) return;
+  function update(now) {
+    if (now < busyUntil) return;
+
+    const alt = heli.group.position.y;
+    if (alt > D.triggerMaxAlt) return;
 
     const hx = heli.group.position.x;
     const hz = heli.group.position.z;
-    const dx = hx - targetPosition.x;
-    const dz = hz - targetPosition.z;
-    const dist = Math.hypot(dx, dz);
 
-    if (dist <= D.triggerRadius) {
-      trigger();
+    for (let i = 0; i < suspicious.length; i++) {
+      if (triggeredPeople.has(i)) continue;
+      const p = suspicious[i];
+      const d = Math.hypot(p.x - hx, p.z - hz);
+      if (d <= D.triggerRadius) {
+        triggeredPeople.add(i);
+        trigger(D.personPool);
+        busyUntil = now + D.hudDurationMs + D.busyCooldownMs;
+        return;
+      }
+    }
+
+    for (let i = 0; i < wanted.length; i++) {
+      if (triggeredCars.has(i)) continue;
+      const c = wanted[i];
+      const d = Math.hypot(c.x - hx, c.z - hz);
+      if (d <= D.triggerRadius) {
+        triggeredCars.add(i);
+        trigger(D.carPool);
+        busyUntil = now + D.hudDurationMs + D.busyCooldownMs;
+        return;
+      }
     }
   }
 
-  return {
-    update,
-    triggered: () => hasTriggered
-  };
+  return { update };
 }
