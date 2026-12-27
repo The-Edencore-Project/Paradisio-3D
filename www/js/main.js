@@ -17,9 +17,12 @@ import { createNeon } from './world/createNeon.js';
 import { createCruiseShips } from './world/createCruiseShips.js';
 import { createPalms } from './world/createPalms.js';
 import { createParticles } from './world/createParticles.js';
+import { createCar } from './world/createCar.js';
+import { createSilhouette } from './world/createSilhouette.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
+import { createDialogue } from './dialogue.js';
 
 const canvas = document.getElementById('world');
 const statsEl = document.getElementById('stats');
@@ -127,6 +130,12 @@ scene.add(neon.group);
 const particles = createParticles(worldData, topY);
 scene.add(particles.group);
 
+const car = createCar(worldData, topY);
+scene.add(car.group);
+
+const silhouette = createSilhouette(worldData, topY);
+scene.add(silhouette.group);
+
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
   const before = sceneTriangles;
@@ -137,6 +146,8 @@ if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
 const controls = createControls();
 const heli = createHelicopter(worldData);
 scene.add(heli.group);
+
+const dialogue = createDialogue(heli, silhouette.group.position);
 
 const audio = createHelicopterAudio();
 if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
@@ -196,6 +207,8 @@ for (const b of buildingList) {
 const civicCount = buildings.userData.civicCount || 0;
 const portCount = harbour.userData.ports || 0;
 const flyoverCount = flyoverZones.length;
+const carCount = COCKPIT.car?.enabled ? 1 : 0;
+const personCount = COCKPIT.silhouette?.enabled ? 1 : 0;
 
 const lookTarget = new THREE.Vector3();
 
@@ -257,7 +270,7 @@ function updateStats() {
   const tris = renderer.info.render.triangles;
   const pts = renderer.info.render.points;
   statsEl.textContent =
-    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Flyovers ${flyoverCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Flyovers ${flyoverCount} · Cars ${carCount} · People ${personCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
 
 function updateFlightHud() {
@@ -277,8 +290,11 @@ function animate(now) {
   elapsed += dt;
 
   heli.update(dt, controls.state, elapsed);
+  car.update(dt);
+  silhouette.update(elapsed);
   neon.update(elapsed);
   particles.update(elapsed);
+  dialogue.update();
   placeChaseCamera(dt, false);
 
   const altitude = heli.group.position.y;
@@ -327,6 +343,8 @@ setTimeout(() => {
     dockSheds: shedCount,
     ports: portCount,
     flyovers: flyoverCount,
+    cars: carCount,
+    people: personCount,
     streetLamps: lampCount,
     sceneTriangles: Math.round(sceneTriangles),
     drawCalls: renderer.info.render.calls,
