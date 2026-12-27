@@ -1,5 +1,5 @@
 export const AUDIO_CONFIG = {
-  masterVolume: 0.42,
+  masterVolume: 0.78,
   enabledByDefault: true,
   loadTimeoutMs: 3000,
 
@@ -13,10 +13,10 @@ export const AUDIO_CONFIG = {
     turbineSpeedGain: 240,
     lowpassFreq: 210,
     turbineQ: 3.6,
-    baseGain: 0.24,
-    speedGain: 0.12,
-    turbineBaseGain: 0.032,
-    turbineSpeedGain: 0.045
+    baseGain: 0.30,
+    speedGain: 0.14,
+    turbineBaseGain: 0.04,
+    turbineSpeedGain: 0.05
   },
 
   ambience: {
