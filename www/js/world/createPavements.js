@@ -1,34 +1,82 @@
 import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
 
-function appendRibbon(positions, indices, samples, innerOffset, outerOffset, y) {
-  const baseVertex = positions.length / 3;
-
+function dedupePoints(samples) {
+  const pts = [];
   for (let i = 0; i < samples.length; i++) {
-    const p = samples[i];
-    const prev = samples[i === 0 ? 0 : i - 1];
-    const next = samples[i === samples.length - 1 ? i : i + 1];
-
-    let dx = next.x - prev.x;
-    let dz = next.z - prev.z;
-    const len = Math.hypot(dx, dz);
-
-    if (len < 1e-6) {
-      dx = 1;
-      dz = 0;
+    const s = samples[i];
+    if (pts.length === 0) {
+      pts.push({ x: s.x, z: s.z });
     } else {
-      dx /= len;
-      dz /= len;
+      const last = pts[pts.length - 1];
+      if (Math.hypot(s.x - last.x, s.z - last.z) > 0.08) {
+        pts.push({ x: s.x, z: s.z });
+      }
     }
+  }
+  return pts;
+}
 
-    const nx = -dz;
-    const nz = dx;
+function appendOffsetRibbon(positions, indices, samples, offA, offB, y) {
+  const pts = dedupePoints(samples);
+  const m = pts.length;
+  if (m < 2) return;
 
-    positions.push(p.x + nx * innerOffset, y, p.z + nz * innerOffset);
-    positions.push(p.x + nx * outerOffset, y, p.z + nz * outerOffset);
+  const segNx = new Float32Array(m - 1);
+  const segNz = new Float32Array(m - 1);
+
+  for (let i = 0; i < m - 1; i++) {
+    const dx = pts[i + 1].x - pts[i].x;
+    const dz = pts[i + 1].z - pts[i].z;
+    const len = Math.hypot(dx, dz) || 1;
+    segNx[i] = -dz / len;
+    segNz[i] = dx / len;
   }
 
-  for (let i = 0; i < samples.length - 1; i++) {
+  const baseVertex = positions.length / 3;
+  const MAX_MITER = 1.35;
+
+  for (let i = 0; i < m; i++) {
+    let nx, nz, miter;
+
+    if (i === 0) {
+      nx = segNx[0];
+      nz = segNz[0];
+      miter = 1;
+    } else if (i === m - 1) {
+      nx = segNx[m - 2];
+      nz = segNz[m - 2];
+      miter = 1;
+    } else {
+      const ax = segNx[i - 1];
+      const az = segNz[i - 1];
+      const bx = segNx[i];
+      const bz = segNz[i];
+
+      let mx = ax + bx;
+      let mz = az + bz;
+      const mlen = Math.hypot(mx, mz);
+
+      if (mlen < 0.05) {
+        nx = bx;
+        nz = bz;
+        miter = 1;
+      } else {
+        nx = mx / mlen;
+        nz = mz / mlen;
+        const dot = Math.max(0.35, nx * bx + nz * bz);
+        miter = Math.min(MAX_MITER, 1 / dot);
+      }
+    }
+
+    const aScale = offA * miter;
+    const bScale = offB * miter;
+
+    positions.push(pts[i].x + nx * aScale, y, pts[i].z + nz * aScale);
+    positions.push(pts[i].x + nx * bScale, y, pts[i].z + nz * bScale);
+  }
+
+  for (let i = 0; i < m - 1; i++) {
     const l0 = baseVertex + i * 2;
     const r0 = l0 + 1;
     const l1 = l0 + 2;
@@ -37,6 +85,33 @@ function appendRibbon(positions, indices, samples, innerOffset, outerOffset, y) 
     indices.push(l0, l1, r0);
     indices.push(r0, l1, r1);
   }
+}
+
+function buildRibbonMesh(positions, indices, color, name) {
+  if (positions.length === 0 || indices.length === 0) return null;
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+
+  const normals = new Float32Array(positions.length);
+  for (let i = 1; i < normals.length; i += 3) {
+    normals[i] = 1;
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.computeBoundingSphere();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.94,
+    metalness: 0.0,
+    side: THREE.DoubleSide
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  return mesh;
 }
 
 export function createPavements(worldData, topY) {
@@ -49,116 +124,66 @@ export function createPavements(worldData, topY) {
   const pavementIndices = [];
   const kerbPositions = [];
   const kerbIndices = [];
-  const forecourtItems = [];
 
-  worldData.roads.forEach((road) => {
+  (worldData.roads || []).forEach((road) => {
     const roadWidth = R.widths[road.type] || road.width;
-    const paveWidth = P.widths[road.type];
-    if (!paveWidth) return;
+    const basePaveWidth = P.widths[road.type];
+    if (!basePaveWidth) return;
 
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
+    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'centripetal');
     const segments = road.closed
-      ? Math.max(48, points.length * 10)
-      : Math.max(24, points.length * 12);
+      ? Math.max(64, points.length * 14)
+      : Math.max(32, points.length * 14);
     const samples = curve.getPoints(segments);
 
     const halfRoad = roadWidth / 2;
-    const innerOff = halfRoad + P.kerbWidth;
-    const outerOff = halfRoad + P.kerbWidth + paveWidth;
+    const kerbIn = halfRoad;
+    const kerbOut = halfRoad + P.kerbWidth;
+    const paveOut = kerbOut + basePaveWidth;
 
-    // Landward / left pavement
-    appendRibbon(pavementPositions, pavementIndices, samples, -outerOff, -innerOff, topY + P.pavementHeight);
-    // Seaward / right pavement
-    const rightOuter = road.type === 'coastal' ? (halfRoad + P.kerbWidth + P.widths.coastalSeaward) : outerOff;
-    appendRibbon(pavementPositions, pavementIndices, samples, innerOff, rightOuter, topY + P.pavementHeight);
+    // Coastal seaward width check at midpoint
+    let plusPaveWidth = basePaveWidth;
+    let minusPaveWidth = basePaveWidth;
 
-    // Kerbs (thin raised strips between road and pavement)
-    appendRibbon(kerbPositions, kerbIndices, samples, -innerOff, -halfRoad, topY + P.kerbHeight);
-    appendRibbon(kerbPositions, kerbIndices, samples, halfRoad, innerOff, topY + P.kerbHeight);
+    if (road.type === 'coastal' && P.widths.coastalSeaward) {
+      const mid = samples[Math.floor(samples.length / 2)];
+      const idx = Math.min(samples.length - 2, Math.floor(samples.length / 2));
+      const tanX = samples[idx + 1].x - samples[idx].x;
+      const tanZ = samples[idx + 1].z - samples[idx].z;
+      const nx = -tanZ;
+      const nz = tanX;
 
-    // Forecourts: place plaza blocks along tower/arterial frontage
-    if (road.type === 'arterial' || road.type === 'coastal') {
-      const len = curve.getLength();
-      const step = 90;
-      for (let d = 30; d < len - 30; d += step) {
-        const t = d / len;
-        const p = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t);
-        const nx = -tan.z;
-        const nz = tan.x;
-        const ry = Math.atan2(-tan.z, tan.x);
-        for (const side of [-1, 1]) {
-          const offset = roadWidth / 2 + P.kerbWidth + paveWidth + P.forecourtDepth / 2;
-          const fx = p.x + nx * side * offset;
-          const fz = p.z + nz * side * offset;
-          forecourtItems.push({
-            x: fx, z: fz, y: topY + P.pavementHeight + 0.01,
-            sx: 10, sy: 0.04, sz: 14, ry, side
-          });
-        }
+      const rPlus = Math.hypot(mid.x + nx * 8, mid.z + nz * 8);
+      const rMinus = Math.hypot(mid.x - nx * 8, mid.z - nz * 8);
+
+      if (rPlus >= rMinus) {
+        plusPaveWidth = P.widths.coastalSeaward;
+      } else {
+        minusPaveWidth = P.widths.coastalSeaward;
       }
     }
+
+    const plusPaveOut = kerbOut + plusPaveWidth;
+    const minusPaveOut = kerbOut + minusPaveWidth;
+
+    const yPavement = topY + P.pavementHeight;
+    const yKerb = topY + P.kerbHeight;
+
+    // Plus side (left / seaward on coastal)
+    appendOffsetRibbon(kerbPositions, kerbIndices, samples, kerbIn, kerbOut, yKerb);
+    appendOffsetRibbon(pavementPositions, pavementIndices, samples, kerbOut, plusPaveOut, yPavement);
+
+    // Minus side (right / landward on coastal)
+    appendOffsetRibbon(kerbPositions, kerbIndices, samples, -kerbIn, -kerbOut, yKerb);
+    appendOffsetRibbon(pavementPositions, pavementIndices, samples, -kerbOut, -minusPaveOut, yPavement);
   });
 
-  if (pavementPositions.length > 0) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pavementPositions, 3));
-    geo.setIndex(pavementIndices);
-    const normals = new Float32Array(pavementPositions.length);
-    for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
-    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    geo.computeBoundingSphere();
+  const pavementMesh = buildRibbonMesh(pavementPositions, pavementIndices, P.pavementColor, 'Pavement_Surface');
+  if (pavementMesh) group.add(pavementMesh);
 
-    const mat = new THREE.MeshStandardMaterial({
-      color: P.pavementColor,
-      roughness: 0.95,
-      metalness: 0.0,
-      side: THREE.DoubleSide
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = 'Pavement_Surface';
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-
-  if (kerbPositions.length > 0) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(kerbPositions, 3));
-    geo.setIndex(kerbIndices);
-    const normals = new Float32Array(kerbPositions.length);
-    for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
-    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    geo.computeBoundingSphere();
-
-    const mat = new THREE.MeshStandardMaterial({
-      color: P.kerbColor,
-      roughness: 0.9,
-      metalness: 0.0,
-      side: THREE.DoubleSide
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = 'Pavement_Kerbs';
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-
-  if (forecourtItems.length > 0) {
-    const geo = new THREE.BoxGeometry(1, 1, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: P.forecourtColor, roughness: 0.95 });
-    const mesh = new THREE.InstancedMesh(geo, mat, forecourtItems.length);
-    mesh.name = 'Pavement_Forecourts';
-    const dummy = new THREE.Object3D();
-    forecourtItems.forEach((it, i) => {
-      dummy.position.set(it.x, it.y, it.z);
-      dummy.rotation.set(0, it.ry, 0);
-      dummy.scale.set(it.sx, it.sy, it.sz);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    group.add(mesh);
-  }
+  const kerbMesh = buildRibbonMesh(kerbPositions, kerbIndices, P.kerbColor, 'Pavement_Kerbs');
+  if (kerbMesh) group.add(kerbMesh);
 
   return group;
 }
