@@ -133,7 +133,22 @@ export function createHelicopter(worldData) {
     }
 
     const climbInput = (controls.up ? 1 : 0) - (controls.down ? 1 : 0);
-    climbSpeed += (climbInput * F.maxClimb - climbSpeed) * Math.min(5 * dt, 1);
+    const maxDescend = F.maxDescend ?? F.maxClimb;
+    const climbResp = F.climbResponse ?? 9;
+    const descentResp = F.descentResponse ?? 11;
+    const softZone = F.ceilingSoftZone ?? 50;
+
+    let targetClimb = 0;
+    if (climbInput > 0) {
+      const distToCeil = F.maxAlt - group.position.y;
+      const ceilFactor = distToCeil < softZone ? Math.max(0, distToCeil / softZone) : 1;
+      targetClimb = F.maxClimb * ceilFactor;
+    } else if (climbInput < 0) {
+      targetClimb = -maxDescend;
+    }
+
+    const response = climbInput >= 0 ? climbResp : descentResp;
+    climbSpeed += (targetClimb - climbSpeed) * Math.min(response * dt, 1);
 
     const fwdX = -Math.sin(yaw);
     const fwdZ = -Math.cos(yaw);
