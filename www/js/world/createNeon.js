@@ -48,8 +48,6 @@ function makeInstancedBoxes(geometry, items, material) {
 export function createNeon(worldData, topY, buildings = []) {
   const N = COCKPIT.neon;
   const NL = N.nightlife;
-  const R = COCKPIT.roads;
-  const PV = COCKPIT.pavement;
   const group = new THREE.Group();
   group.name = 'Paradisio_Neon';
 
@@ -68,7 +66,7 @@ export function createNeon(worldData, topY, buildings = []) {
   const EDGE = N.edgeWidth;
 
   buildings
-    .filter((b) => b.kind === 'tower')
+    .filter((b) => b.kind === 'tower' && b.h >= 55)
     .forEach((b) => {
       const color = new THREE.Color(N.colors[(rand() * N.colors.length) | 0]);
       const ry = b.ry || 0;
@@ -76,12 +74,21 @@ export function createNeon(worldData, topY, buildings = []) {
       const sin = Math.sin(ry);
       const hw = b.w / 2;
       const hd = b.d / 2;
-      const topBarY = topY + b.h + 0.08;
+      const topBarY = topY + (b.baseY ?? topY) + b.h + 0.08;
 
       [[hw, hd], [hw, -hd], [-hw, hd], [-hw, -hd]].forEach(([ox, oz]) => {
         const wx = b.x + ox * cos + oz * sin;
         const wz = b.z - ox * sin + oz * cos;
-        frameItems.push({ x: wx, y: topY + b.h / 2, z: wz, sx: EDGE, sy: b.h + 0.2, sz: EDGE, ry, color });
+        frameItems.push({
+          x: wx,
+          y: (b.baseY ?? topY) + b.h / 2,
+          z: wz,
+          sx: EDGE,
+          sy: b.h + 0.2,
+          sz: EDGE,
+          ry,
+          color
+        });
       });
 
       for (const oz of [hd, -hd]) {
@@ -105,7 +112,7 @@ export function createNeon(worldData, topY, buildings = []) {
   const signMat = new THREE.MeshBasicMaterial({
     color: '#ffffff',
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.82,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
@@ -114,19 +121,20 @@ export function createNeon(worldData, topY, buildings = []) {
 
   buildings.forEach((b) => {
     if (b.kind === 'shed' || b.kind === 'detail') return;
-    if (b.h < 4) return;
+    if (b.h < 12) return;
 
     const inNightlife = NL && Math.hypot(b.x - NL.cx, b.z - NL.cz) <= NL.radius;
-    if (!inNightlife && rand() > N.signSkipChance) return;
+    if (!inNightlife && rand() > (1 - N.signSkipChance)) return;
 
     const signCount = inNightlife ? (NL.signBoost || 1) : 1;
     const baseSide = (rand() * 4) | 0;
     const ry = b.ry || 0;
     const cos = Math.cos(ry);
     const sin = Math.sin(ry);
+    const baseOffset = b.baseY ?? topY;
     const maxY = Math.max(3.2, b.h - 1.8);
-    const baseWidth = Math.min(b.w * 0.45, N.signMaxWidth) * (inNightlife ? NL.signSizeFactor : 1);
-    const y = topY + Math.min(4.2 + rand() * 3, maxY);
+    const baseWidth = Math.min(b.w * 0.42, N.signMaxWidth) * (inNightlife ? NL.signSizeFactor : 1);
+    const y = baseOffset + Math.min(4.2 + rand() * 3, maxY);
 
     for (let k = 0; k < signCount; k++) {
       const side = (baseSide + k * 2) % 4;
@@ -134,20 +142,20 @@ export function createNeon(worldData, topY, buildings = []) {
       let lx, lz, sx, sz;
 
       if (side === 0) {
-        lx = (rand() - 0.5) * b.w * 0.4;
+        lx = (rand() - 0.5) * b.w * 0.35;
         lz = b.d / 2 + N.signDepth;
         sx = baseWidth; sz = N.signDepth;
       } else if (side === 1) {
-        lx = (rand() - 0.5) * b.w * 0.4;
+        lx = (rand() - 0.5) * b.w * 0.35;
         lz = -b.d / 2 - N.signDepth;
         sx = baseWidth; sz = N.signDepth;
       } else if (side === 2) {
         lx = b.w / 2 + N.signDepth;
-        lz = (rand() - 0.5) * b.d * 0.4;
+        lz = (rand() - 0.5) * b.d * 0.35;
         sx = N.signDepth; sz = baseWidth;
       } else {
         lx = -b.w / 2 - N.signDepth;
-        lz = (rand() - 0.5) * b.d * 0.4;
+        lz = (rand() - 0.5) * b.d * 0.35;
         sx = N.signDepth; sz = baseWidth;
       }
 
@@ -161,62 +169,6 @@ export function createNeon(worldData, topY, buildings = []) {
   if (signMesh) {
     signMesh.name = 'Neon_Shop_Signs';
     group.add(signMesh);
-  }
-
-  // ground-level neon strips in the harbour nightlife zone
-  const stripItems = [];
-  let stripMat = null;
-  if (NL && NL.groundStripCount > 0) {
-    const stripColors = NL.colors || N.colors;
-    const roads = worldData.roads || [];
-    let placed = 0;
-
-    for (const road of roads) {
-      if (placed >= NL.groundStripCount) break;
-      const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
-      const len = curve.getLength();
-      const step = 6;
-      const roadWidth = R.widths[road.type] || road.width;
-      const paveWidth = PV.widths[road.type] || 0;
-
-      for (let d = 0; d < len && placed < NL.groundStripCount; d += step) {
-        const t = d / len;
-        const p = curve.getPointAt(t);
-        if (Math.hypot(p.x - NL.cx, p.z - NL.cz) > NL.radius) continue;
-
-        const tan = curve.getTangentAt(t);
-        const nx = -tan.z, nz = tan.x;
-        const side = rand() < 0.5 ? 1 : -1;
-        const off = roadWidth / 2 + PV.kerbWidth + (paveWidth > 0 ? paveWidth * 0.22 : NL.stripOffsetExtra);
-        const x = p.x + nx * side * off;
-        const z = p.z + nz * side * off;
-        const lenStrip = NL.stripLenMin + rand() * NL.stripLenRange;
-        const color = new THREE.Color(stripColors[(rand() * stripColors.length) | 0]);
-
-        stripItems.push({
-          x, y: topY + PV.pavementHeight + NL.stripY, z,
-          sx: NL.stripDepth, sy: NL.stripHeight, sz: lenStrip,
-          ry: Math.atan2(tan.x, tan.z),
-          color
-        });
-        placed++;
-      }
-    }
-
-    if (stripItems.length > 0) {
-      stripMat = new THREE.MeshBasicMaterial({
-        color: '#ffffff',
-        transparent: true,
-        opacity: 0.95,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      });
-      const stripMesh = makeInstancedBoxes(unitBox, stripItems, stripMat);
-      if (stripMesh) {
-        stripMesh.name = 'Neon_Nightlife_Strips';
-        group.add(stripMesh);
-      }
-    }
   }
 
   const sparkleTex = makeSparkleTexture();
@@ -269,7 +221,6 @@ export function createNeon(worldData, topY, buildings = []) {
   function update(time) {
     edgeMat.opacity = N.edgeOpacityBase + N.edgePulseAmp * Math.sin(time * N.edgePulseFreq);
     signMat.opacity = N.signOpacityBase + N.signPulseAmp * Math.sin(time * N.signPulseFreq);
-    if (stripMat) stripMat.opacity = 0.85 + 0.1 * Math.sin(time * 3.1);
     sparkleA.material.opacity = N.sparkleOpacityBase + N.sparklePulseAmp * Math.sin(time * N.sparklePulseFreq);
     sparkleB.material.opacity = N.sparkleOpacityBase + N.sparklePulseAmp * Math.sin(time * N.sparklePulseFreq + Math.PI);
   }
