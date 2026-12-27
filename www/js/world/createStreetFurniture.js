@@ -54,6 +54,8 @@ function segIntersect(a, b, c, d) {
 
 export function createStreetFurniture(worldData, topY) {
   const F = COCKPIT.furniture;
+  const R = COCKPIT.roads;
+  const PV = COCKPIT.pavement;
   const group = new THREE.Group();
   group.name = 'Paradisio_StreetFurniture';
 
@@ -66,17 +68,19 @@ export function createStreetFurniture(worldData, topY) {
   const curves = roads.map((road) => {
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
-    return { road, curve, length: curve.getLength() };
+    const width = R.widths[road.type] || road.width;
+    return { road, curve, length: curve.getLength(), width };
   });
 
   const lampPositions = [];
 
-  curves.forEach(({ road, curve, length }) => {
+  curves.forEach(({ road, curve, length, width }) => {
     if (length < F.minRoadLength) return;
 
-    const spacing = F.lampSpacing[road.type] || 32;
+    const spacing = F.lampSpacing[road.type] || 44;
     const bothSides = bothSidesTypes.has(road.type);
-    const offset = road.width / 2 + F.lampOffsetExtra;
+    const paveWidth = PV.widths[road.type] || 0;
+    const offset = width / 2 + PV.kerbWidth + (paveWidth > 0 ? paveWidth * 0.25 : F.lampOffsetExtra);
 
     let dist = Math.min(F.lampStart, length * 0.25);
     let idx = 0;
@@ -117,14 +121,15 @@ export function createStreetFurniture(worldData, topY) {
     bulbs.frustumCulled = false;
 
     lampPositions.forEach((p, i) => {
+      const baseY = topY + PV.pavementHeight;
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
 
-      dummy.position.set(p.x, topY + F.poleY, p.z);
+      dummy.position.set(p.x, baseY + F.poleY, p.z);
       dummy.updateMatrix();
       poles.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(p.x, topY + F.bulbY, p.z);
+      dummy.position.set(p.x, baseY + F.bulbY, p.z);
       dummy.updateMatrix();
       bulbs.setMatrixAt(i, dummy.matrix);
     });
@@ -175,8 +180,8 @@ export function createStreetFurniture(worldData, topY) {
             z: hit.z,
             dirA: { x: hit.dirA.x / la, z: hit.dirA.z / la },
             dirB: { x: hit.dirB.x / lb, z: hit.dirB.z / lb },
-            widthA: A.road.width,
-            widthB: B.road.width,
+            widthA: A.width,
+            widthB: B.width,
             dist: Math.hypot(hit.x - dcx, hit.z - dcz)
           });
         }
@@ -198,8 +203,10 @@ export function createStreetFurniture(worldData, topY) {
   const posts = [];
 
   intersections.forEach((inter, ii) => {
-    const offA = inter.widthA / 2 + 2.0;
-    const offB = inter.widthB / 2 + 2.0;
+    const paveA = PV.widths[inter.roadTypeA] || 0;
+    const paveB = PV.widths[inter.roadTypeB] || 0;
+    const offA = inter.widthA / 2 + PV.kerbWidth + (paveA > 0 ? paveA * 0.3 : 2.0);
+    const offB = inter.widthB / 2 + PV.kerbWidth + (paveB > 0 ? paveB * 0.3 : 2.0);
     let corner = 0;
 
     for (const s1 of [-1, 1]) {
@@ -257,14 +264,15 @@ export function createStreetFurniture(worldData, topY) {
     const dimGreen = new THREE.Color('#103a26');
 
     posts.forEach((p, i) => {
+      const baseY = topY + PV.pavementHeight;
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
 
-      dummy.position.set(p.x, topY + 4.4, p.z);
+      dummy.position.set(p.x, baseY + 4.4, p.z);
       dummy.updateMatrix();
       sigPoles.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(p.x, topY + 6.9, p.z);
+      dummy.position.set(p.x, baseY + 6.9, p.z);
       dummy.rotation.set(0, p.yaw, 0);
       dummy.updateMatrix();
       housings.setMatrixAt(i, dummy.matrix);
@@ -274,9 +282,9 @@ export function createStreetFurniture(worldData, topY) {
       const lx = p.x + frontX;
       const lz = p.z + frontZ;
 
-      const yRed = topY + 6.9 + 0.6;
-      const yAmber = topY + 6.9;
-      const yGreen = topY + 6.9 - 0.6;
+      const yRed = baseY + 6.9 + 0.6;
+      const yAmber = baseY + 6.9;
+      const yGreen = baseY + 6.9 - 0.6;
 
       dummy.rotation.set(0, 0, 0);
 
@@ -302,7 +310,7 @@ export function createStreetFurniture(worldData, topY) {
         color: p.green ? brightGreen : brightRed
       });
 
-      const signY = topY + 8.44;
+      const signY = baseY + 8.44;
 
       dummy.position.set(p.x, signY, p.z);
       dummy.rotation.set(0, Math.atan2(-p.dirA.z, p.dirA.x), 0);
@@ -364,7 +372,7 @@ export function createStreetFurniture(worldData, topY) {
   const warmGlow = new THREE.Color('#ffd9a0');
 
   addGlowPoints(
-    lampPositions.map((p) => ({ x: p.x, y: topY + F.bulbY, z: p.z, color: warmGlow })),
+    lampPositions.map((p) => ({ x: p.x, y: topY + PV.pavementHeight + F.bulbY, z: p.z, color: warmGlow })),
     F.glowSizeLamp
   );
   addGlowPoints(signalGlowItems, F.glowSizeSignal);
