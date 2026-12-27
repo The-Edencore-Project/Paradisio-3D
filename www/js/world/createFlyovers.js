@@ -58,6 +58,26 @@ function nearestCurveU(curve, x, z, samples = 80) {
   return (lo + hi) * 0.5;
 }
 
+function pushOutwardTriangle(positions, indices, a, b, c, ex, ey, ez) {
+  const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+  const bx = positions[b * 3], by = positions[b * 3 + 1], bz = positions[b * 3 + 2];
+  const cx = positions[c * 3], cy = positions[c * 3 + 1], cz = positions[c * 3 + 2];
+
+  const e1x = bx - ax, e1y = by - ay, e1z = bz - az;
+  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+
+  const nx = e1y * e2z - e1z * e2y;
+  const ny = e1z * e2x - e1x * e2z;
+  const nz = e1x * e2y - e1y * e2x;
+
+  const dot = nx * ex + ny * ey + nz * ez;
+  if (dot >= 0) {
+    indices.push(a, b, c);
+  } else {
+    indices.push(a, c, b);
+  }
+}
+
 function buildDeckGeometry(samples, halfWidth, thickness) {
   const n = samples.length;
   if (n < 2) return null;
@@ -88,17 +108,27 @@ function buildDeckGeometry(samples, halfWidth, thickness) {
     const a = i * 4;
     const b = (i + 1) * 4;
 
-    // Top surface
-    indices.push(a, b, a + 1);
-    indices.push(a + 1, b, b + 1);
+    const n1x = samples[i].nx;
+    const n1z = samples[i].nz;
+    const n2x = samples[i + 1].nx;
+    const n2z = samples[i + 1].nz;
+    let avx = n1x + n2x;
+    let avz = n1z + n2z;
+    const avLen = Math.hypot(avx, avz) || 1;
+    avx /= avLen;
+    avz /= avLen;
 
-    // Left skirt
-    indices.push(a, a + 2, b);
-    indices.push(a + 2, b + 2, b);
+    // Top surface — face up
+    pushOutwardTriangle(positions, indices, a, b, a + 1, 0, 1, 0);
+    pushOutwardTriangle(positions, indices, a + 1, b, b + 1, 0, 1, 0);
 
-    // Right skirt
-    indices.push(a + 1, b + 1, a + 3);
-    indices.push(a + 3, b + 1, b + 3);
+    // Left skirt — face outward left (+nx)
+    pushOutwardTriangle(positions, indices, a, a + 2, b, avx, 0, avz);
+    pushOutwardTriangle(positions, indices, a + 2, b + 2, b, avx, 0, avz);
+
+    // Right skirt — face outward right (-nx)
+    pushOutwardTriangle(positions, indices, a + 1, b + 1, a + 3, -avx, 0, -avz);
+    pushOutwardTriangle(positions, indices, a + 3, b + 1, b + 3, -avx, 0, -avz);
   }
 
   const geo = new THREE.BufferGeometry();
