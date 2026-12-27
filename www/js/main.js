@@ -4,6 +4,8 @@ import { prepareRoadNetwork } from './world/roadNetwork.js';
 import { countSceneTriangles, applyBudgetGuard } from './budgetGuard.js';
 import { createIsland } from './world/createIsland.js';
 import { createRoads } from './world/createRoads.js';
+import { createPavements } from './world/createPavements.js';
+import { createSeating } from './world/createSeating.js';
 import { createBuildings } from './world/createBuildings.js';
 import { createAtmosphere } from './world/createAtmosphere.js';
 import { createWater } from './world/createWater.js';
@@ -82,6 +84,12 @@ scene.add(parks);
 const roads = createRoads(worldData, topY);
 scene.add(roads);
 
+const pavements = createPavements(worldData, topY);
+scene.add(pavements);
+
+const seating = createSeating(worldData, topY);
+scene.add(seating);
+
 const buildings = createBuildings(worldData, topY);
 scene.add(buildings);
 
@@ -100,7 +108,6 @@ scene.add(streetFurniture);
 const neon = createNeon(worldData, topY, buildings.userData.buildings);
 scene.add(neon.group);
 
-// startup triangle budget guard
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
   const before = sceneTriangles;
@@ -195,8 +202,8 @@ function updateStats() {
 function updateFlightHud() {
   if (!flightHudEl) return;
   const t = heli.getTelemetry();
-  const kmh = Math.round(t.speed * 3.6);
-  flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${kmh} km/h`;
+  const mph = Math.round(t.speed * 2.23694);
+  flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${mph} mph`;
 }
 
 updateStats();
