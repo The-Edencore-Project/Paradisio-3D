@@ -3,16 +3,18 @@ import { COCKPIT } from '../cockpit.js';
 
 export function createPalms(worldData, topY) {
   const P = COCKPIT.palms;
+  const R = COCKPIT.roads;
+  const PV = COCKPIT.pavement;
   const group = new THREE.Group();
   group.name = 'Paradisio_Palms';
 
   const islandRadius = worldData.island.radiusX;
   const palms = [];
 
-  function addPalm(x, z, yaw, scale) {
+  function addPalm(x, z, yaw, scale, isRoad) {
     if (palms.length >= P.maxCount) return;
     if (Math.hypot(x, z) > islandRadius - P.islandMargin) return;
-    palms.push({ x, z, yaw, scale });
+    palms.push({ x, z, yaw, scale, isRoad });
   }
 
   const bothSides = new Set(P.bothSidesTypes);
@@ -21,13 +23,16 @@ export function createPalms(worldData, topY) {
   (worldData.roads || []).forEach((road) => {
     if (!palmTypes.has(road.type)) return;
 
+    const roadWidth = R.widths[road.type] || road.width;
+    const paveWidth = PV.widths[road.type] || 0;
     const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'catmullrom', 0.5);
     const len = curve.getLength();
     if (len < P.minRoadLength) return;
 
-    const spacing = P.spacing[road.type] || 64;
-    const offset = road.width / 2 + P.roadOffsetExtra;
+    const spacing = P.spacing[road.type] || 24;
+    // Seated squarely in the middle of the pavement strip
+    const offset = roadWidth / 2 + PV.kerbWidth + (paveWidth > 0 ? paveWidth * 0.48 : P.roadOffsetExtra);
     const both = bothSides.has(road.type);
     let idx = 0;
 
@@ -44,7 +49,7 @@ export function createPalms(worldData, topY) {
         const z = p.z + nz * offset * side;
         const yaw = Math.atan2(tan.x, tan.z);
         const scale = P.scaleMin + (idx % 3) * P.roadScaleStep;
-        addPalm(x, z, yaw + (side > 0 ? 0 : Math.PI), scale);
+        addPalm(x, z, yaw + (side > 0 ? 0 : Math.PI), scale, true);
       }
       idx++;
     }
@@ -60,7 +65,7 @@ export function createPalms(worldData, topY) {
         const x = park.centre.x + Math.cos(a) * r;
         const z = park.centre.z + Math.sin(a) * r;
         const yaw = a + Math.PI / 2;
-        addPalm(x, z, yaw, P.scaleMin + (i % 3) * P.parkScaleStep);
+        addPalm(x, z, yaw, P.scaleMin + (i % 3) * P.parkScaleStep, false);
       }
     });
   });
@@ -97,16 +102,39 @@ export function createPalms(worldData, topY) {
   const fronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length * P.frondsPerPalm);
   fronds.name = 'Palm_Fronds';
 
+  const roadPalms = palms.filter((p) => p.isRoad);
+  let planters = null;
+  if (roadPalms.length > 0) {
+    const planterGeo = new THREE.CircleGeometry(P.planterRadius, 12);
+    planterGeo.rotateX(-Math.PI / 2);
+    const planterMat = new THREE.MeshStandardMaterial({
+      color: P.planterColor, roughness: 1.0, side: THREE.DoubleSide
+    });
+    planters = new THREE.InstancedMesh(planterGeo, planterMat, roadPalms.length);
+    planters.name = 'Palm_Planters';
+  }
+
   const frondColor = new THREE.Color();
+  let planterIdx = 0;
 
   palms.forEach((p, i) => {
-    dummy.position.set(p.x, topY + 0.02, p.z);
+    const baseY = p.isRoad ? topY + PV.pavementHeight : topY + 0.02;
+
+    dummy.position.set(p.x, baseY, p.z);
     dummy.rotation.set(0, p.yaw, 0);
     dummy.scale.set(p.scale, p.scale, p.scale);
     dummy.updateMatrix();
     trunks.setMatrixAt(i, dummy.matrix);
 
-    const crownY = topY + P.trunkHeight * p.scale - 0.2;
+    if (p.isRoad && planters) {
+      dummy.position.set(p.x, baseY + 0.02, p.z);
+      dummy.rotation.set(0, p.yaw, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      planters.setMatrixAt(planterIdx++, dummy.matrix);
+    }
+
+    const crownY = baseY + P.trunkHeight * p.scale - 0.2;
 
     for (let f = 0; f < P.frondsPerPalm; f++) {
       const angle = p.yaw + (f / P.frondsPerPalm) * Math.PI * 2;
@@ -126,8 +154,13 @@ export function createPalms(worldData, topY) {
   trunks.instanceMatrix.needsUpdate = true;
   fronds.instanceMatrix.needsUpdate = true;
   if (fronds.instanceColor) fronds.instanceColor.needsUpdate = true;
-
   group.add(trunks);
   group.add(fronds);
+
+  if (planters) {
+    planters.instanceMatrix.needsUpdate = true;
+    group.add(planters);
+  }
+
   return group;
 }
