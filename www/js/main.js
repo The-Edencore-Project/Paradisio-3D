@@ -26,6 +26,11 @@ const statsEl = document.getElementById('stats');
 const flightHudEl = document.getElementById('flightHud');
 const btnAudio = document.getElementById('btnAudio');
 
+function smoothstep(t) {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
 const response = await fetch('./data/world.json');
 const worldData = await response.json();
 
@@ -73,6 +78,9 @@ const camera = new THREE.PerspectiveCamera(
 const atmosphere = createAtmosphere(worldData);
 scene.fog = atmosphere.userData.fog;
 scene.add(atmosphere);
+
+const baseFogNear = scene.fog.near;
+const baseFogFar = scene.fog.far;
 
 const water = createWater(worldData);
 scene.add(water);
@@ -213,10 +221,23 @@ function placeChaseCamera(dt, snap) {
   const fwdX = -Math.sin(yaw);
   const fwdZ = -Math.cos(yaw);
 
+  const altBlend = smoothstep(
+    (hy - COCKPIT.camera.lookGroundBlendStartAlt) /
+    (COCKPIT.camera.lookGroundBlendEndAlt - COCKPIT.camera.lookGroundBlendStartAlt)
+  );
+
+  const lowLookX = hx + fwdX * COCKPIT.camera.lookForward;
+  const lowLookY = hy + COCKPIT.camera.lookUp;
+  const lowLookZ = hz + fwdZ * COCKPIT.camera.lookForward;
+
+  const highLookX = hx + fwdX * COCKPIT.camera.lookForward * 2.0;
+  const highLookY = 0;
+  const highLookZ = hz + fwdZ * COCKPIT.camera.lookForward * 2.0;
+
   lookTarget.set(
-    hx + fwdX * COCKPIT.camera.lookForward,
-    hy + COCKPIT.camera.lookUp,
-    hz + fwdZ * COCKPIT.camera.lookForward
+    lowLookX * (1 - altBlend) + highLookX * altBlend,
+    lowLookY * (1 - altBlend) + highLookY * altBlend,
+    lowLookZ * (1 - altBlend) + highLookZ * altBlend
   );
   camera.lookAt(lookTarget);
 }
@@ -260,10 +281,19 @@ function animate(now) {
   particles.update(elapsed);
   placeChaseCamera(dt, false);
 
+  const altitude = heli.group.position.y;
+
+  const fogBlend = smoothstep(
+    (altitude - COCKPIT.atmosphere.fogAltExpandStart) /
+    (COCKPIT.atmosphere.fogAltExpandEnd - COCKPIT.atmosphere.fogAltExpandStart)
+  );
+  scene.fog.near = baseFogNear + fogBlend * COCKPIT.atmosphere.fogNearAltExtra;
+  scene.fog.far = baseFogFar + fogBlend * COCKPIT.atmosphere.fogFarAltExtra;
+
   const telemetry = heli.getTelemetry();
   const distFromCentre = Math.hypot(heli.group.position.x, heli.group.position.z);
   const overWater = distFromCentre > worldData.island.radiusX * 0.985;
-  audio.update(telemetry, heli.group.position.y, overWater);
+  audio.update(telemetry, altitude, overWater);
 
   renderer.render(scene, camera);
 
