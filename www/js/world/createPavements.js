@@ -17,8 +17,36 @@ function dedupePoints(samples) {
   return pts;
 }
 
-function appendOffsetRibbon(positions, indices, samples, offA, offB, y) {
-  const pts = dedupePoints(samples);
+function splitByZones(pts, zones) {
+  if (!zones || zones.length === 0) return [pts];
+  const runs = [];
+  let current = [];
+
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    let inside = false;
+    for (let z = 0; z < zones.length; z++) {
+      const zone = zones[z];
+      const r = zone.radius || 0;
+      if (r > 0 && Math.hypot(p.x - zone.x, p.z - zone.z) < r) {
+        inside = true;
+        break;
+      }
+    }
+
+    if (inside) {
+      if (current.length >= 2) runs.push(current);
+      current = [];
+    } else {
+      current.push(p);
+    }
+  }
+
+  if (current.length >= 2) runs.push(current);
+  return runs;
+}
+
+function appendOffsetRibbon(positions, indices, pts, offA, offB, y) {
   const m = pts.length;
   if (m < 2) return;
 
@@ -114,7 +142,7 @@ function buildRibbonMesh(positions, indices, color, name) {
   return mesh;
 }
 
-export function createPavements(worldData, topY) {
+export function createPavements(worldData, topY, flyoverZones = []) {
   const P = COCKPIT.pavement;
   const R = COCKPIT.roads;
   const group = new THREE.Group();
@@ -140,15 +168,13 @@ export function createPavements(worldData, topY) {
     const halfRoad = roadWidth / 2;
     const kerbIn = halfRoad;
     const kerbOut = halfRoad + P.kerbWidth;
-    const paveOut = kerbOut + basePaveWidth;
 
-    // Coastal seaward width check at midpoint
     let plusPaveWidth = basePaveWidth;
     let minusPaveWidth = basePaveWidth;
 
     if (road.type === 'coastal' && P.widths.coastalSeaward) {
-      const mid = samples[Math.floor(samples.length / 2)];
       const idx = Math.min(samples.length - 2, Math.floor(samples.length / 2));
+      const mid = samples[idx];
       const tanX = samples[idx + 1].x - samples[idx].x;
       const tanZ = samples[idx + 1].z - samples[idx].z;
       const nx = -tanZ;
@@ -170,13 +196,20 @@ export function createPavements(worldData, topY) {
     const yPavement = topY + P.pavementHeight;
     const yKerb = topY + P.kerbHeight;
 
-    // Plus side (left / seaward on coastal)
-    appendOffsetRibbon(kerbPositions, kerbIndices, samples, kerbIn, kerbOut, yKerb);
-    appendOffsetRibbon(pavementPositions, pavementIndices, samples, kerbOut, plusPaveOut, yPavement);
+    const rawPts = dedupePoints(samples);
+    const runs = splitByZones(rawPts, flyoverZones);
 
-    // Minus side (right / landward on coastal)
-    appendOffsetRibbon(kerbPositions, kerbIndices, samples, -kerbIn, -kerbOut, yKerb);
-    appendOffsetRibbon(pavementPositions, pavementIndices, samples, -kerbOut, -minusPaveOut, yPavement);
+    for (let r = 0; r < runs.length; r++) {
+      const run = runs[r];
+
+      // Plus side (left / seaward on coastal)
+      appendOffsetRibbon(kerbPositions, kerbIndices, run, kerbIn, kerbOut, yKerb);
+      appendOffsetRibbon(pavementPositions, pavementIndices, run, kerbOut, plusPaveOut, yPavement);
+
+      // Minus side (right / landward on coastal)
+      appendOffsetRibbon(kerbPositions, kerbIndices, run, -kerbIn, -kerbOut, yKerb);
+      appendOffsetRibbon(pavementPositions, pavementIndices, run, -kerbOut, -minusPaveOut, yPavement);
+    }
   });
 
   const pavementMesh = buildRibbonMesh(pavementPositions, pavementIndices, P.pavementColor, 'Pavement_Surface');
