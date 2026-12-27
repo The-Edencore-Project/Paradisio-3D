@@ -12,17 +12,21 @@ export function createSeating(worldData, topY) {
   const benchItems = [];
   const backItems = [];
 
-  worldData.roads.forEach((road) => {
+  (worldData.roads || []).forEach((road) => {
     if (!allowedTypes.has(road.type)) return;
 
     const roadWidth = R.widths[road.type] || road.width;
-    const paveWidth = P.widths[road.type];
-    if (!paveWidth) return;
+    const basePaveWidth = P.widths[road.type];
+    if (!basePaveWidth) return;
 
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
-    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
+    const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'centripetal');
     const len = curve.getLength();
     if (len < S.spacing * 1.5) return;
+
+    const seawardWidth = (road.type === 'coastal' && P.widths.coastalSeaward)
+      ? P.widths.coastalSeaward
+      : basePaveWidth;
 
     for (let d = S.spacing * 0.5; d < len - S.spacing * 0.5; d += S.spacing) {
       const t = d / len;
@@ -33,12 +37,12 @@ export function createSeating(worldData, topY) {
       const baseYaw = Math.atan2(tan.x, tan.z);
 
       for (const side of [-1, 1]) {
-        const pw = (road.type === 'coastal' && side > 0) ? P.widths.coastalSeaward : paveWidth;
-        const centerOff = roadWidth / 2 + P.kerbWidth + pw * 0.55;
+        const pw = side > 0 ? seawardWidth : basePaveWidth;
+        const centerOff = roadWidth / 2 + P.kerbWidth + pw * 0.58;
         const cx = p.x + nx * side * centerOff;
         const cz = p.z + nz * side * centerOff;
 
-        // Facing: seaward on coastal (side > 0), roadward otherwise
+        // Seaward on coastal faces the water; otherwise faces the road
         const faceSea = road.type === 'coastal' && side > 0;
         const yaw = faceSea ? baseYaw + Math.PI : (side > 0 ? baseYaw + Math.PI : baseYaw);
 
@@ -47,9 +51,11 @@ export function createSeating(worldData, topY) {
           const alongX = Math.cos(baseYaw) * spread;
           const alongZ = -Math.sin(baseYaw) * spread;
 
+          const baseY = topY + P.pavementHeight;
+
           benchItems.push({
             x: cx + alongX,
-            y: topY + P.pavementHeight + S.benchHeight / 2,
+            y: baseY + S.benchHeight / 2,
             z: cz + alongZ,
             sx: S.benchLength,
             sy: S.benchHeight,
@@ -59,7 +65,7 @@ export function createSeating(worldData, topY) {
 
           backItems.push({
             x: cx + alongX - Math.sin(yaw) * (S.benchDepth / 2),
-            y: topY + P.pavementHeight + S.benchHeight + S.backrestHeight / 2,
+            y: baseY + S.benchHeight + S.backrestHeight / 2,
             z: cz + alongZ - Math.cos(yaw) * (S.benchDepth / 2),
             sx: S.benchLength,
             sy: S.backrestHeight,
@@ -72,7 +78,7 @@ export function createSeating(worldData, topY) {
   });
 
   const dummy = new THREE.Object3D();
-  const mat = new THREE.MeshStandardMaterial({ color: S.colour, roughness: 0.85 });
+  const mat = new THREE.MeshStandardMaterial({ color: S.colour, roughness: 0.88, metalness: 0.05 });
   const geo = new THREE.BoxGeometry(1, 1, 1);
 
   if (benchItems.length > 0) {
