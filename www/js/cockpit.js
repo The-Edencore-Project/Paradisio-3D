@@ -450,3 +450,211 @@ export const COCKPIT = {
     homeBackLit: 0.25,
 
     houseCount: 40,
+    houseDistrictId: 'residential_north',
+    houseRoadTypes: ['street', 'local', 'arterial', 'main'],
+    houseSetback: 12,
+    houseGap: 14,
+    houseFallbackStep: 40,
+    houseDistrictRadiusFactor: 0.95,
+    houseMinW: 10,
+    houseWRange: 4,
+    houseMinD: 8,
+    houseDRange: 2,
+    houseMinH: 4,
+    houseHRange: 1.2,
+    houseRoofMin: 2.2,
+    houseRoofRange: 0.8,
+    houseGardenPad: 3.5,
+    houseClearance: 3.5,
+    houseWindow: { floorH: 3.2, colSpacing: 4.0, winW: 1.6, winH: 1.4, litChance: 0.30, baseOffset: 0.9 },
+
+    villaCount: 60,
+    villaMinW: 18,
+    villaWRange: 6,
+    villaMinD: 12,
+    villaDRange: 4,
+    villaMinH: 7,
+    villaHRange: 3,
+    villaDrivewayMin: 36,
+    villaDrivewayRange: 10,
+    villaGardenMin: 55,
+    villaGardenRange: 30,
+    villaPoolChance: 0.6,
+    villaWindow: { floorH: 3.1, colSpacing: 4.6, winW: 2.4, winH: 2.3, litChance: 0.30, baseOffset: 0.8 },
+    villaDrivewayColor: '#343438',
+    villaGardenColor: '#243827',
+    villaPoolColor: '#38bdf8',
+
+    shedSpacing: 8,
+    shedClearance: 3,
+    shedClusters: [
+      { cx: -749, cz: 115, radius: 200, count: 18, hMin: 6, hMax: 12 },
+      { cx: 1239, cz: 806, radius: 120, count: 12, hMin: 5, hMax: 10 },
+      { cx: 1095, cz: 374, radius: 175, count: 10, hMin: 6, hMax: 13 }
+    ],
+    shedMinW: 16,
+    shedWRange: 12,
+    shedMinD: 12,
+    shedDRange: 8,
+    shedMinH: 6,
+    shedHRange: 6,
+    shedWindow: { floorH: 4.5, colSpacing: 6.0, winW: 2.6, winH: 1.8, litChance: 0.15, baseOffset: 1.6 },
+
+    civicLandmarks: [
+      { id: 'police_precinct', x: 150, z: 150, ry: 0 },
+      { id: 'city_hall', x: -140, z: -325, ry: 0 },
+      { id: 'hospital', x: 520, z: -250, ry: 0 },
+      { id: 'church', x: -320, z: 300, ry: 0 },
+      { id: 'school_north', x: -260, z: -760, ry: 0 },
+      { id: 'school_south', x: -300, z: 800, ry: 0 },
+      { id: 'fire_station', x: -680, z: 300, ry: 0 },
+      { id: 'museum', x: 230, z: 250, ry: 0 },
+      { id: 'ferry_terminal', x: 1120, z: 415, ry: 0 },
+      { id: 'lighthouse', x: 1420, z: 871, ry: 0 }
+    ],
+
+    helipads: [
+      { x: 565, z: -215 },
+      { x: 1120, z: 360 },
+      { x: 200, z: 190 }
+    ]
+  },
+
+  palms: {
+    maxCount: 1000,
+    trunkHeight: 10,
+    frondsPerPalm: 7,
+    spacing: { coastal: 58, arterial: 64, main: 75, street: 90, local: 100 },
+    bothSidesTypes: ['coastal', 'arterial'],
+    palmRoadTypes: ['coastal', 'arterial', 'main', 'street'],
+    minRoadLength: 90,
+    roadOffsetExtra: 2.2,
+    parkRings: [0.28, 0.58, 0.82],
+    parkSpacing: 24,
+    islandMargin: 12,
+    scaleMin: 0.95,
+    roadScaleStep: 0.07,
+    parkScaleStep: 0.06,
+    planterRadius: 1.3,
+    planterColor: '#3b3730',
+    planterOpacity: 1.0
+  },
+
+  harbour: {
+    baseRadiusOffset: 15,
+    deckTopYOffset: 0.06,
+    buoyExtraRadius: 230
+  },
+
+  ships: {
+    count: 10,
+    minRadius: 2150,
+    maxRadius: 2850,
+    streaksPerShip: 11,
+    lengthMin: 200,
+    lengthRange: 90,
+    widthMin: 32,
+    widthRange: 12,
+    tones: ['#ffe3a8', '#ffd27a', '#fff0cc'],
+    deckPointCount: 14,
+    deckPointSize: 5,
+    reflectionY: 0.30,
+    reflectionOpacity: 0.55,
+    reflectionColor: '#ffd9a0',
+    streakLengthMin: 55,
+    streakLengthRange: 55,
+    streakWidthMin: 3.5,
+    streakWidthRange: 3.5
+  },
+
+  flora: {
+    cypressCount: 0,
+    pineCount: 0,
+    broadleafCount: 0,
+    bougainvilleaCount: 0,
+    hedgeCount: 0
+  },
+
+  billboards: {
+    slots: 0,
+    maxActive: 16,
+    proceduralFallback: true
+  },
+
+  traffic: {
+    enabled: true,
+    count: 200,
+    wantedEvery: 100,
+    speed: 22,
+    roadTypes: ['coastal', 'arterial', 'main'],
+    laneOffsetFraction: 0.2,
+    cabinColor: '#1a1d24',
+    wheelColor: '#0f1116',
+    headlightColor: '#fff2cc',
+    taillightColor: '#ff3344',
+    glowSize: 4.5,
+    palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#555a62'],
+    variants: [
+      { name: 'car',   weight: 65, length: 4.2, width: 1.9, height: 0.65, wheelRadius: 0.38 },
+      { name: 'van',   weight: 15, length: 5.0, width: 2.0, height: 1.40, wheelRadius: 0.42 },
+      { name: 'lorry', weight: 8,  length: 6.5, width: 2.2, height: 1.80, wheelRadius: 0.50 },
+      { name: 'bike',  weight: 12, length: 2.0, width: 0.6, height: 0.50, wheelRadius: 0.30 }
+    ]
+  },
+
+  crowd: {
+    enabled: true,
+    count: 1000,
+    suspiciousEvery: 100,
+    templates: ['hat_coat', 'bare_head', 'tall_thin', 'dress', 'worker', 'child'],
+    templateWeights: [20, 30, 10, 20, 15, 5],
+    color: '#06080c',
+    rimColors: ['#ffd9a0', '#38bdf8', '#ff4fa8'],
+    rimColorWeights: [50, 30, 20],
+    rimPointSize: 6,
+    rimOpacity: 0.85,
+    shadowLength: 5.0,
+    shadowWidth: 1.6,
+    shadowColor: '#050608',
+    shadowOpacity: 0.65,
+    heightScaleRange: [0.92, 1.08],
+    placementOffsetFraction: 0.35,
+    faceRoadChance: 0.7
+  },
+
+  dialogue: {
+    enabled: true,
+    triggerRadius: 50,
+    triggerMaxAlt: 80,
+    hudDurationMs: 6000,
+    replyDelayMs: 2400,
+    busyCooldownMs: 1500,
+    speaker: 'COPILOT',
+    responder: 'PILOT',
+    voice: {
+      enabled: true,
+      rate: 1.05,
+      pitch: 1.05,
+      lang: 'en-GB'
+    },
+    personPool: [
+      { line: "Someone on the pavement. Not moving.", reply: "Note it. Keep your eyes on the road." },
+      { line: "That one's been watching us.", reply: "Copy. Mark the position." },
+      { line: "Another loiterer. Chief will want to know.", reply: "Log it. Move on." },
+      { line: "See that one? Not a tourist.", reply: "Stay sharp. Note the face." },
+      { line: "Someone's out late. Too late.", reply: "Maybe nothing. Maybe not." },
+      { line: "That figure by the lamp. Odd.", reply: "Noted. Keep moving." },
+      { line: "That one didn't move when we passed.", reply: "Could be waiting for someone." },
+      { line: "Look at the pavement. Someone's waiting.", reply: "Or watching. Keep low." },
+      { line: "Another watcher. Fifth tonight.", reply: "Chief's gonna want the numbers." },
+      { line: "Two iffy ones back there. Noted.", reply: "Radio it in when we land." }
+    ],
+    carPool: [
+      { line: "That car's running silent.", reply: "No lights on. Suspicious." },
+      { line: "See that vehicle? Following us.", reply: "Yeah. Eyes on it." },
+      { line: "Someone left the light off. On purpose.", reply: "Note the plate if you can." },
+      { line: "That vehicle's idling. Wait and see.", reply: "Or don't. We're on patrol." },
+      { line: "Dark car, dark windows. Noted.", reply: "We'll circle back." }
+    ]
+  }
+};
