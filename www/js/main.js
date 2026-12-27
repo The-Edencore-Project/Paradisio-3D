@@ -15,12 +15,15 @@ import { createStreetFurniture } from './world/createStreetFurniture.js';
 import { createNeon } from './world/createNeon.js';
 import { createCruiseShips } from './world/createCruiseShips.js';
 import { createPalms } from './world/createPalms.js';
+import { createParticles } from './world/createParticles.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
+import { createHelicopterAudio } from './flight/helicopterAudio.js';
 
 const canvas = document.getElementById('world');
 const statsEl = document.getElementById('stats');
 const flightHudEl = document.getElementById('flightHud');
+const btnAudio = document.getElementById('btnAudio');
 
 const response = await fetch('./data/world.json');
 const worldData = await response.json();
@@ -108,6 +111,9 @@ scene.add(streetFurniture);
 const neon = createNeon(worldData, topY, buildings.userData.buildings);
 scene.add(neon.group);
 
+const particles = createParticles(worldData, topY);
+scene.add(particles.group);
+
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
   const before = sceneTriangles;
@@ -118,6 +124,34 @@ if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
 const controls = createControls();
 const heli = createHelicopter(worldData);
 scene.add(heli.group);
+
+const audio = createHelicopterAudio();
+if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
+
+let audioUnlocked = false;
+
+function unlockAudioOnce() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  audio.unlock();
+  if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
+}
+
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+  window.addEventListener(evt, unlockAudioOnce, { passive: true });
+});
+
+if (btnAudio) {
+  btnAudio.addEventListener('pointerdown', (e) => e.stopPropagation());
+  btnAudio.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioUnlocked = true;
+    audio.unlock();
+    const next = !audio.isEnabled();
+    audio.setEnabled(next);
+    btnAudio.textContent = next ? '🔊' : '🔇';
+  });
+}
 
 const palmTrunks = palms.getObjectByName('Palm_Trunks');
 const palmCount = palmTrunks ? palmTrunks.count : 0;
@@ -217,7 +251,13 @@ function animate(now) {
 
   heli.update(dt, controls.state, elapsed);
   neon.update(elapsed);
+  particles.update(elapsed);
   placeChaseCamera(dt, false);
+
+  const telemetry = heli.getTelemetry();
+  const distFromCentre = Math.hypot(heli.group.position.x, heli.group.position.z);
+  const overWater = distFromCentre > worldData.island.radiusX * 0.985;
+  audio.update(telemetry, heli.group.position.y, overWater);
 
   renderer.render(scene, camera);
 
