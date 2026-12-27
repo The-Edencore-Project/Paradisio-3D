@@ -17,8 +17,8 @@ import { createNeon } from './world/createNeon.js';
 import { createCruiseShips } from './world/createCruiseShips.js';
 import { createPalms } from './world/createPalms.js';
 import { createParticles } from './world/createParticles.js';
-import { createCar } from './world/createCar.js';
-import { createSilhouette } from './world/createSilhouette.js';
+import { createTraffic } from './world/createTraffic.js';
+import { createCrowd } from './world/createCrowd.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
@@ -38,6 +38,11 @@ const response = await fetch('./data/world.json');
 const worldData = await response.json();
 
 worldData.roads = prepareRoadNetwork(worldData.roads);
+
+const sessionSeed = COCKPIT.sessionSeed != null
+  ? (COCKPIT.sessionSeed >>> 0)
+  : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+console.info('[Paradisio] session seed', sessionSeed);
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -130,11 +135,11 @@ scene.add(neon.group);
 const particles = createParticles(worldData, topY);
 scene.add(particles.group);
 
-const car = createCar(worldData, topY);
-scene.add(car.group);
+const traffic = createTraffic(worldData, topY, sessionSeed);
+scene.add(traffic.group);
 
-const silhouette = createSilhouette(worldData, topY);
-scene.add(silhouette.group);
+const crowd = createCrowd(worldData, topY, sessionSeed);
+scene.add(crowd.group);
 
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
@@ -147,7 +152,7 @@ const controls = createControls();
 const heli = createHelicopter(worldData);
 scene.add(heli.group);
 
-const dialogue = createDialogue(heli, silhouette.group.position);
+const dialogue = createDialogue(heli, crowd, traffic, sessionSeed);
 
 const audio = createHelicopterAudio();
 if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
@@ -207,8 +212,8 @@ for (const b of buildingList) {
 const civicCount = buildings.userData.civicCount || 0;
 const portCount = harbour.userData.ports || 0;
 const flyoverCount = flyoverZones.length;
-const carCount = COCKPIT.car?.enabled ? 1 : 0;
-const personCount = COCKPIT.silhouette?.enabled ? 1 : 0;
+const carCount = traffic.count || 0;
+const personCount = crowd.count || 0;
 
 const lookTarget = new THREE.Vector3();
 
@@ -290,11 +295,11 @@ function animate(now) {
   elapsed += dt;
 
   heli.update(dt, controls.state, elapsed);
-  car.update(dt);
-  silhouette.update(elapsed);
+  traffic.update(dt);
+  crowd.update(elapsed);
   neon.update(elapsed);
   particles.update(elapsed);
-  dialogue.update();
+  dialogue.update(now);
   placeChaseCamera(dt, false);
 
   const altitude = heli.group.position.y;
@@ -346,6 +351,7 @@ setTimeout(() => {
     cars: carCount,
     people: personCount,
     streetLamps: lampCount,
+    sessionSeed,
     sceneTriangles: Math.round(sceneTriangles),
     drawCalls: renderer.info.render.calls,
     visibleTriangles: renderer.info.render.triangles
