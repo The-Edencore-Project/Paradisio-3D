@@ -50,6 +50,7 @@ export function createRoads(worldData, topY) {
   const dashItems = [];
 
   worldData.roads.forEach((road) => {
+    const width = R.widths[road.type] || road.width;
     const points = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
     const curve = new THREE.CatmullRomCurve3(points, Boolean(road.closed), 'catmullrom', 0.5);
 
@@ -59,7 +60,7 @@ export function createRoads(worldData, topY) {
 
     const samples = curve.getPoints(segments);
 
-    appendRibbon(roadPositions, roadIndices, samples, road.width / 2, topY + R.surfaceYOffset);
+    appendRibbon(roadPositions, roadIndices, samples, width / 2, topY + R.surfaceYOffset);
 
     if (noDashTypes.has(road.type)) return;
 
