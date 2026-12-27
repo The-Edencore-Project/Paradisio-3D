@@ -89,6 +89,7 @@ function localToWorld(x, z, ry, lx, lz) {
 }
 
 function addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.palettes.warmBright) {
+  const litScale = B.windowLitScale ?? 1;
   const baseOffset = o.baseOffset ?? 1.5;
   const floors = Math.max(1, Math.floor((h - baseOffset) / o.floorH));
   const cos = Math.cos(ry), sin = Math.sin(ry);
@@ -104,7 +105,7 @@ function addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.
       const spacing = faceW / cols;
 
       for (let c = 0; c < cols; c++) {
-        if (Math.random() > o.litChance * floorBoost) continue;
+        if (Math.random() > o.litChance * floorBoost * litScale) continue;
         const off = -faceW / 2 + (c + 0.5) * spacing;
         let lx, lz, sx, sz;
 
@@ -122,6 +123,7 @@ function addPunchedWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.
 }
 
 function addRibbonWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.palettes.cool) {
+  const litScale = B.windowLitScale ?? 1;
   const cos = Math.cos(ry), sin = Math.sin(ry);
   const podium = o.podium ?? 8;
   const crown = o.crown ?? 5;
@@ -134,7 +136,7 @@ function addRibbonWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.p
   const y0 = topY + podium;
 
   for (let f = 0; f < floors; f++) {
-    if (Math.random() > o.floorLitChance) continue;
+    if (Math.random() > o.floorLitChance * litScale) continue;
     const cy = y0 + (f + 0.5) * o.floorH;
     const color = pickColor(palette);
 
@@ -153,6 +155,7 @@ function addRibbonWindows(windowItems, x, z, topY, w, d, h, ry, o, palette = B.p
 }
 
 function addTerraceWindows(windowItems, unit, topY) {
+  const litScale = B.windowLitScale ?? 1;
   const ry = unit.ry;
   const cos = Math.cos(ry), sin = Math.sin(ry);
   const w = unit.w, d = unit.d;
@@ -163,13 +166,13 @@ function addTerraceWindows(windowItems, unit, topY) {
   for (let f = 0; f < 2; f++) {
     const cy = topY + 0.6 + (f + 0.5) * fH;
     for (const lx of [-w * 0.24, w * 0.24]) {
-      if (Math.random() > B.homeFrontLit) continue;
+      if (Math.random() > B.homeFrontLit * litScale) continue;
       const lz = -d / 2 - 0.06;
       const wx = unit.x + lx * cos + lz * sin;
       const wz = unit.z - lx * sin + lz * cos;
       windowItems.push({ x: wx, y: cy, z: wz, sx: 1.2, sy: winH, sz: 0.12, ry, color: pickColor(palette) });
     }
-    if (Math.random() < B.homeBackLit) {
+    if (Math.random() < B.homeBackLit * litScale) {
       const lx = (Math.random() - 0.5) * w * 0.35;
       const lz = d / 2 + 0.06;
       const wx = unit.x + lx * cos + lz * sin;
