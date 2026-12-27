@@ -48,6 +48,8 @@ function makeInstancedBoxes(geometry, items, material) {
 export function createNeon(worldData, topY, buildings = []) {
   const N = COCKPIT.neon;
   const NL = N.nightlife;
+  const R = COCKPIT.roads;
+  const PV = COCKPIT.pavement;
   const group = new THREE.Group();
   group.name = 'Paradisio_Neon';
 
@@ -174,6 +176,8 @@ export function createNeon(worldData, topY, buildings = []) {
       const curve = new THREE.CatmullRomCurve3(road.points.map((p) => new THREE.Vector3(p.x, 0, p.z)), Boolean(road.closed), 'catmullrom', 0.5);
       const len = curve.getLength();
       const step = 6;
+      const roadWidth = R.widths[road.type] || road.width;
+      const paveWidth = PV.widths[road.type] || 0;
 
       for (let d = 0; d < len && placed < NL.groundStripCount; d += step) {
         const t = d / len;
@@ -183,14 +187,14 @@ export function createNeon(worldData, topY, buildings = []) {
         const tan = curve.getTangentAt(t);
         const nx = -tan.z, nz = tan.x;
         const side = rand() < 0.5 ? 1 : -1;
-        const off = road.width / 2 + NL.stripOffsetExtra;
+        const off = roadWidth / 2 + PV.kerbWidth + (paveWidth > 0 ? paveWidth * 0.22 : NL.stripOffsetExtra);
         const x = p.x + nx * side * off;
         const z = p.z + nz * side * off;
         const lenStrip = NL.stripLenMin + rand() * NL.stripLenRange;
         const color = new THREE.Color(stripColors[(rand() * stripColors.length) | 0]);
 
         stripItems.push({
-          x, y: topY + NL.stripY, z,
+          x, y: topY + PV.pavementHeight + NL.stripY, z,
           sx: NL.stripDepth, sy: NL.stripHeight, sz: lenStrip,
           ry: Math.atan2(tan.x, tan.z),
           color
