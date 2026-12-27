@@ -46,6 +46,24 @@ function splitByZones(pts, zones) {
   return runs;
 }
 
+function pushUpwardTriangle(positions, indices, a, b, c) {
+  const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+  const bx = positions[b * 3], by = positions[b * 3 + 1], bz = positions[b * 3 + 2];
+  const cx = positions[c * 3], cy = positions[c * 3 + 1], cz = positions[c * 3 + 2];
+
+  const e1x = bx - ax, e1y = by - ay, e1z = bz - az;
+  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+
+  // Cross product Y component: e1z * e2x - e1x * e2z
+  const ny = e1z * e2x - e1x * e2z;
+
+  if (ny >= 0) {
+    indices.push(a, b, c);
+  } else {
+    indices.push(a, c, b);
+  }
+}
+
 function appendOffsetRibbon(positions, indices, pts, offA, offB, y) {
   const m = pts.length;
   if (m < 2) return;
@@ -110,8 +128,8 @@ function appendOffsetRibbon(positions, indices, pts, offA, offB, y) {
     const l1 = l0 + 2;
     const r1 = l0 + 3;
 
-    indices.push(l0, l1, r0);
-    indices.push(r0, l1, r1);
+    pushUpwardTriangle(positions, indices, l0, l1, r0);
+    pushUpwardTriangle(positions, indices, r0, l1, r1);
   }
 }
 
@@ -121,12 +139,7 @@ function buildRibbonMesh(positions, indices, color, name) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setIndex(indices);
-
-  const normals = new Float32Array(positions.length);
-  for (let i = 1; i < normals.length; i += 3) {
-    normals[i] = 1;
-  }
-  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.computeVertexNormals();
   geo.computeBoundingSphere();
 
   const mat = new THREE.MeshStandardMaterial({
