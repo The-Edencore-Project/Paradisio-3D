@@ -182,6 +182,8 @@ export function createStreetFurniture(worldData, topY) {
             dirB: { x: hit.dirB.x / lb, z: hit.dirB.z / lb },
             widthA: A.width,
             widthB: B.width,
+            roadTypeA: A.road.type,
+            roadTypeB: B.road.type,
             dist: Math.hypot(hit.x - dcx, hit.z - dcz)
           });
         }
