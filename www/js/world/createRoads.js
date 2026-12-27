@@ -1,13 +1,28 @@
 import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
 
+function pushUpwardTriangle(positions, indices, a, b, c) {
+  const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+  const bx = positions[b * 3], by = positions[b * 3 + 1], bz = positions[b * 3 + 2];
+  const cx = positions[c * 3], cy = positions[c * 3 + 1], cz = positions[c * 3 + 2];
+
+  const e1x = bx - ax, e1y = by - ay, e1z = bz - az;
+  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+
+  const ny = e1z * e2x - e1x * e2z;
+
+  if (ny >= 0) {
+    indices.push(a, b, c);
+  } else {
+    indices.push(a, c, b);
+  }
+}
+
 function appendRibbonMitered(positions, indices, samples, halfWidth, y) {
   if (samples.length < 2) return;
-  const baseVertex = positions.length / 3;
-  const n = samples.length;
 
   const pts = [];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < samples.length; i++) {
     const s = samples[i];
     if (pts.length === 0) {
       pts.push({ x: s.x, z: s.z });
@@ -21,9 +36,9 @@ function appendRibbonMitered(positions, indices, samples, halfWidth, y) {
   const m = pts.length;
   if (m < 2) return;
 
-  // Precompute segment normals
   const segNx = new Float32Array(m - 1);
   const segNz = new Float32Array(m - 1);
+
   for (let i = 0; i < m - 1; i++) {
     const dx = pts[i + 1].x - pts[i].x;
     const dz = pts[i + 1].z - pts[i].z;
@@ -32,6 +47,7 @@ function appendRibbonMitered(positions, indices, samples, halfWidth, y) {
     segNz[i] = dx / len;
   }
 
+  const baseVertex = positions.length / 3;
   const maxMiter = 1.45;
 
   for (let i = 0; i < m; i++) {
@@ -56,7 +72,6 @@ function appendRibbonMitered(positions, indices, samples, halfWidth, y) {
       const mlen = Math.hypot(mx, mz);
 
       if (mlen < 0.05) {
-        // Hairpin bend — clamp to outgoing normal without extending
         nx = bx;
         nz = bz;
         miter = 1;
@@ -83,8 +98,8 @@ function appendRibbonMitered(positions, indices, samples, halfWidth, y) {
     const l1 = l0 + 2;
     const r1 = l0 + 3;
 
-    indices.push(l0, l1, r0);
-    indices.push(r0, l1, r1);
+    pushUpwardTriangle(positions, indices, l0, l1, r0);
+    pushUpwardTriangle(positions, indices, r0, l1, r1);
   }
 }
 
@@ -137,12 +152,7 @@ export function createRoads(worldData, topY) {
   const roadGeometry = new THREE.BufferGeometry();
   roadGeometry.setAttribute('position', new THREE.Float32BufferAttribute(roadPositions, 3));
   roadGeometry.setIndex(roadIndices);
-
-  const roadNormals = new Float32Array(roadPositions.length);
-  for (let i = 1; i < roadNormals.length; i += 3) {
-    roadNormals[i] = 1;
-  }
-  roadGeometry.setAttribute('normal', new THREE.BufferAttribute(roadNormals, 3));
+  roadGeometry.computeVertexNormals();
   roadGeometry.computeBoundingSphere();
 
   const roadMaterial = new THREE.MeshStandardMaterial({
