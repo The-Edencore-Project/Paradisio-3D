@@ -134,9 +134,9 @@ export function createHelicopter(worldData) {
 
     const climbInput = (controls.up ? 1 : 0) - (controls.down ? 1 : 0);
     const maxDescend = F.maxDescend ?? F.maxClimb;
-    const climbResp = F.climbResponse ?? 9;
-    const descentResp = F.descentResponse ?? 11;
-    const softZone = F.ceilingSoftZone ?? 50;
+    const climbResp = F.climbResponse ?? 11;
+    const descentResp = F.descentResponse ?? 13;
+    const softZone = F.ceilingSoftZone ?? 55;
 
     let targetClimb = 0;
     if (climbInput > 0) {
@@ -144,7 +144,9 @@ export function createHelicopter(worldData) {
       const ceilFactor = distToCeil < softZone ? Math.max(0, distToCeil / softZone) : 1;
       targetClimb = F.maxClimb * ceilFactor;
     } else if (climbInput < 0) {
-      targetClimb = -maxDescend;
+      const distToFloor = group.position.y - F.waterMinAlt;
+      const floorFactor = distToFloor < softZone * 0.5 ? Math.max(0, distToFloor / (softZone * 0.5)) : 1;
+      targetClimb = -maxDescend * floorFactor;
     }
 
     const response = climbInput >= 0 ? climbResp : descentResp;
@@ -180,7 +182,7 @@ export function createHelicopter(worldData) {
     group.rotation.y = yaw;
 
     const targetRoll = turnInput * F.rollFactor;
-    const targetPitch = -(speed / F.maxSpeed) * F.pitchFactor;
+    const targetPitch = -(speed / F.maxSpeed) * F.pitchFactor - (climbSpeed / F.maxClimb) * 0.06;
 
     group.rotation.z += (targetRoll - group.rotation.z) * Math.min(F.attitudeLerp * dt, 1);
     group.rotation.x += (targetPitch - group.rotation.x) * Math.min(F.attitudeLerp * dt, 1);
