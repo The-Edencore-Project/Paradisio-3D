@@ -9,7 +9,7 @@ function ensureStyle() {
   style.textContent = `
     #combatHud {
       position: fixed;
-      top: 44px;
+      top: 104px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 45;
@@ -99,10 +99,11 @@ pointer-events: none;
 .combat-btn.cooling { opacity: 0.42; }
     #combatHull {
       position: fixed;
-      left: 16px;
-      bottom: 26px;
+      left: 50%;
+      bottom: 96px;
+      transform: translateX(-50%);
       z-index: 45;
-      width: 168px;
+      width: 190px;
       padding: 6px 8px 7px;
       border-radius: 10px;
       background: rgba(8, 12, 26, 0.78);
@@ -134,7 +135,7 @@ pointer-events: none;
       position: fixed;
       inset: 0;
       z-index: 43;
-      pointer-events: none;
+pointer-events: none;
 opacity: 0;
       background: radial-gradient(circle at 50% 50%, rgba(255, 40, 20, 0) 35%, rgba(255, 30, 15, 0.55) 100%);
       transition: opacity 0.18s ease-out;
@@ -171,7 +172,7 @@ function makeButton(label, cls, onPress) {
     onPress();
   });
   document.body.appendChild(btn);
-  return btn;
+return btn;
 }
 
 export function createCombatHud({ combat, camera }) {
