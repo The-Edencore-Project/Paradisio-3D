@@ -65,3 +65,7 @@ export function updateEnemyBullets(dt, heli, takeHullDamage) {
         }
     }
 }
+
+export function createCombat() {
+    enemyBullets = [];
+}
