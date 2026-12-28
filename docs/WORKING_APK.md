@@ -60,4 +60,6 @@ Keep this file. When the island has a volcano on it, this is the proof
 that the round island existed, flew well, and sounded like a turbine
 aircraft.
 
-#361 was the last build before the gunship gets fitted out
+#361 was the last build before the gunship gets fitted out... 
+
+Every looks OK even if the roads are disjointed and the palms look fake as. 
