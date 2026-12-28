@@ -197,15 +197,20 @@ palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#55
   },
 
   bonfires: {
-    count: 25,
+    count: 120,                 // hard cap on how many fires may be placed
+    spacingMin: 70,             // metres between fires, lower bound
+    spacingMax: 120,            // metres between fires, upper bound
     skipAngleStart: -0.1,
-skipAngleEnd: 1.1,
+    skipAngleEnd: 1.1,
     radiusFactor: 1.0,
+
     peoplePerFire: 6,
+    peopleEvery: 4,             // only every Nth fire has a crowd
     peopleRadiusMin: 3.5,
     peopleRadiusMax: 5.5,
+
     fireHeight: 4.0,
-    flameRadius: 1.3,
+flameRadius: 1.3,
     flameOpacity: 0.85,
     glowSize: 11,
     glowColor: '#ffb347',
@@ -213,13 +218,29 @@ skipAngleEnd: 1.1,
     personColor: '#080a0e',
     rimColor: '#ffb347',
     rimPointSize: 4,
-    rimOpacity: 0.8
+    rimOpacity: 0.8,
+
+    smokePerFire: 16,
+    smokeColor: '#2b303c',
+    smokeRiseMin: 7,            // m/s upward
+    smokeRiseMax: 14,
+    smokeLifeMin: 12,           // seconds of life
+    smokeLifeMax: 20,
+    smokeDriftX: 1.6,           // m/s sideways, the night breeze
+    smokeDriftZ: -0.6,
+
+    emberPerFire: 10,
+    emberRiseMin: 9,
+    emberRiseMax: 16,
+    emberLifeMin: 4,
+    emberLifeMax: 8,
+    emberSize: 2.2
   },
 
   nightLife: {
     enabled: true,
 startMinutes: 30,
-durationSeconds: 480,
+    durationSeconds: 480,
     toggleEverySeconds: 0.5,
     toggleChance: 0.015,
     offDim: 0.06,
@@ -235,7 +256,7 @@ durationSeconds: 480,
     triggerMaxAlt: 80,
     hudDurationMs: 6000,
     replyDelayMs: 2400,
-    busyCooldownMs: 1500,
+busyCooldownMs: 1500,
     speaker: 'COPILOT',
     responder: 'PILOT',
     voice: {
@@ -255,7 +276,7 @@ durationSeconds: 480,
       { line: "Look at the pavement. Someone's waiting.", reply: "Or watching. Keep low." },
       { line: "Another watcher. Fifth tonight.", reply: "Chief's gonna want the numbers." },
       { line: "Two iffy ones back there. Noted.", reply: "Radio it in when we land." }
-    ],
+],
     carPool: [
       { line: "That car's running silent.", reply: "No lights on. Suspicious." },
       { line: "See that vehicle? Following us.", reply: "Yeah. Eyes on it." },
@@ -273,7 +294,7 @@ durationSeconds: 480,
 
     rocketSpeed: 260,
     rocketDrag: 1.7,          // per-second velocity decay; 260 m/s with 1.7 lands ~150 m
-rocketLife: 2.6,
+    rocketLife: 2.6,
     rocketRangeMax: 165,      // hard stop; drag already lands it near 150
     rocketCooldown: 0.7,
     rocketDamage: 70,
