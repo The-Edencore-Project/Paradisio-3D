@@ -9,6 +9,7 @@ import { createPavements } from './world/createPavements.js';
 import { createSeating } from './world/createSeating.js';
 import { createBuildings } from './world/createBuildings.js';
 import { createAtmosphere } from './world/createAtmosphere.js';
+import { createEnvironment } from './world/createEnvironment.js';
 import { createWater } from './world/createWater.js';
 import { createParks } from './world/createParks.js';
 import { createHarbour } from './world/createHarbour.js';
@@ -19,6 +20,8 @@ import { createPalms } from './world/createPalms.js';
 import { createParticles } from './world/createParticles.js';
 import { createTraffic } from './world/createTraffic.js';
 import { createCrowd } from './world/createCrowd.js';
+import { createBonfires } from './world/createBonfires.js';
+import { createNightLife } from './world/createNightLife.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
@@ -76,6 +79,9 @@ canvas.addEventListener('webglcontextrestored', () => {
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(worldData.night.skyColour);
 
+const envMap = createEnvironment(renderer);
+scene.environment = envMap;
+
 const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
   window.innerWidth / window.innerHeight,
@@ -117,11 +123,16 @@ scene.add(seating);
 const buildings = createBuildings(worldData, topY);
 scene.add(buildings);
 
+const nightLife = createNightLife(buildings, worldData);
+
 const palms = createPalms(worldData, topY);
 scene.add(palms);
 
 const harbour = createHarbour(worldData, topY);
 scene.add(harbour);
+
+const bonfires = createBonfires(worldData, topY);
+scene.add(bonfires.group);
 
 const cruiseShips = createCruiseShips(worldData);
 scene.add(cruiseShips);
@@ -299,6 +310,8 @@ function animate(now) {
   crowd.update(elapsed);
   neon.update(elapsed);
   particles.update(elapsed);
+  nightLife.update(elapsed);
+  bonfires.update(elapsed);
   dialogue.update(now);
   placeChaseCamera(dt, false);
 
