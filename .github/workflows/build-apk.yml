@@ -21,6 +21,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Vendor Three.js
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/three/build/three.module.js www/vendor/three.module.js
+          if [ -d node_modules/three/examples/jsm ]; then
+            mkdir -p www/vendor/jsm
+            cp -r node_modules/three/examples/jsm/. www/vendor/jsm/
+          fi
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
