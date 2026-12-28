@@ -126,7 +126,13 @@ pavement: PAVEMENT,
     parkScaleStep: 0.06,
     planterRadius: 1.3,
     planterColor: '#3b3730',
-    planterOpacity: 1.0
+    planterOpacity: 1.0,
+
+    // near/far swap: detailed model within lodNearRadius, cheap model beyond
+    lodNearRadius: 170,
+    lodFarRadius: 230,
+    lodRebuildDistance: 45,
+nearCapacity: 180
   },
 
   harbour: {
@@ -171,7 +177,7 @@ maxRadius: 2850,
 palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#555a62'],
     variants: [
       { name: 'car',   weight: 55, length: 4.2, width: 1.9, height: 0.65, wheelRadius: 0.38 },
-      { name: 'van',   weight: 24, length: 5.0, width: 2.0, height: 1.40, wheelRadius: 0.42 },
+{ name: 'van',   weight: 24, length: 5.0, width: 2.0, height: 1.40, wheelRadius: 0.42 },
       { name: 'lorry', weight: 21, length: 6.5, width: 2.2, height: 1.80, wheelRadius: 0.50 }
 ]
   },
@@ -202,7 +208,7 @@ palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#55
     spacingMax: 120,            // metres between fires, upper bound
     skipAngleStart: -0.1,
     skipAngleEnd: 1.1,
-    radiusFactor: 1.0,
+radiusFactor: 1.0,
 
     peoplePerFire: 6,
     peopleEvery: 4,             // only every Nth fire has a crowd
@@ -210,7 +216,7 @@ palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#55
     peopleRadiusMax: 5.5,
 
     fireHeight: 4.0,
-flameRadius: 1.3,
+    flameRadius: 1.3,
     flameOpacity: 0.85,
     glowSize: 11,
     glowColor: '#ffb347',
@@ -246,7 +252,7 @@ startMinutes: 30,
     offDim: 0.06,
     tvSleepBase: 0.75,
     tvSleepRange: 0.35,
-    normalSleepBase: 0.05,
+normalSleepBase: 0.05,
     normalSleepRange: 0.85
   },
 
@@ -256,7 +262,7 @@ startMinutes: 30,
     triggerMaxAlt: 80,
     hudDurationMs: 6000,
     replyDelayMs: 2400,
-busyCooldownMs: 1500,
+    busyCooldownMs: 1500,
     speaker: 'COPILOT',
     responder: 'PILOT',
     voice: {
@@ -274,9 +280,9 @@ busyCooldownMs: 1500,
       { line: "That figure by the lamp. Odd.", reply: "Noted. Keep moving." },
 { line: "That one didn't move when we passed.", reply: "Could be waiting for someone." },
       { line: "Look at the pavement. Someone's waiting.", reply: "Or watching. Keep low." },
-      { line: "Another watcher. Fifth tonight.", reply: "Chief's gonna want the numbers." },
+{ line: "Another watcher. Fifth tonight.", reply: "Chief's gonna want the numbers." },
       { line: "Two iffy ones back there. Noted.", reply: "Radio it in when we land." }
-],
+    ],
     carPool: [
       { line: "That car's running silent.", reply: "No lights on. Suspicious." },
       { line: "See that vehicle? Following us.", reply: "Yeah. Eyes on it." },
