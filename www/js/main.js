@@ -29,6 +29,7 @@ import { createDialogue } from './dialogue.js';
 import { createTargets } from './combat/targets.js';
 import { createCombat } from './combat/combat.js';
 import { createCombatHud } from './combat/combatHud.js';
+import { createHud } from './hud/hud.js';
 
 const canvas = document.getElementById('world');
 const statsEl = document.getElementById('stats');
@@ -36,7 +37,7 @@ const flightHudEl = document.getElementById('flightHud');
 const btnAudio = document.getElementById('btnAudio');
 
 function smoothstep(t) {
-  const c = Math.max(0, Math.min(1, t));
+const c = Math.max(0, Math.min(1, t));
 return c * c * (3 - 2 * c);
 }
 
@@ -69,7 +70,7 @@ canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   contextLost = true;
   console.warn('WebGL context lost');
-  setTimeout(() => {
+setTimeout(() => {
     if (contextLost) window.location.reload();
 }, COCKPIT.renderer.contextLossReloadMs);
 }, false);
@@ -173,10 +174,10 @@ const dialogue = createDialogue(heli, crowd, traffic, sessionSeed);
 const combatTargets = createTargets({ traffic, crowd, worldData, scene });
 const combat = createCombat({ scene, heli, targets: combatTargets });
 const combatHud = createCombatHud({ combat, camera });
+const pilotHud = createHud({ heli });
 
 const audio = createHelicopterAudio();
 if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
-
 let audioUnlocked = false;
 
 function unlockAudioOnce() {
@@ -243,7 +244,7 @@ function placeChaseCamera(dt, snap) {
   const hz = heli.group.position.z;
 
   const desiredX = hx + Math.sin(yaw) * COCKPIT.camera.followBack;
-  const desiredY = hy + COCKPIT.camera.followUp;
+const desiredY = hy + COCKPIT.camera.followUp;
 const desiredZ = hz + Math.cos(yaw) * COCKPIT.camera.followBack;
 if (snap) {
     camera.position.set(desiredX, desiredY, desiredZ);
@@ -271,7 +272,7 @@ if (snap) {
   const highLookZ = hz + fwdZ * COCKPIT.camera.lookForward * 2.0;
 
   lookTarget.set(
-    lowLookX * (1 - altBlend) + highLookX * altBlend,
+lowLookX * (1 - altBlend) + highLookX * altBlend,
 lowLookY * (1 - altBlend) + highLookY * altBlend,
 lowLookZ * (1 - altBlend) + highLookZ * altBlend
   );
@@ -297,7 +298,7 @@ function updateStats() {
 }
 
 function updateFlightHud() {
-  if (!flightHudEl) return;
+if (!flightHudEl) return;
 const t = heli.getTelemetry();
   const mph = Math.round(t.speed * 2.23694);
 flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${mph} mph`;
@@ -324,6 +325,7 @@ function animate(now) {
   combatTargets.update(dt);
   combat.update(dt);
   combatHud.update();
+  pilotHud.update();
   placeChaseCamera(dt, false);
 
   const altitude = heli.group.position.y;
@@ -333,7 +335,7 @@ function animate(now) {
     (COCKPIT.atmosphere.fogAltExpandEnd - COCKPIT.atmosphere.fogAltExpandStart)
   );
   scene.fog.near = baseFogNear + fogBlend * COCKPIT.atmosphere.fogNearAltExtra;
-  scene.fog.far = baseFogFar + fogBlend * COCKPIT.atmosphere.fogFarAltExtra;
+scene.fog.far = baseFogFar + fogBlend * COCKPIT.atmosphere.fogFarAltExtra;
 const telemetry = heli.getTelemetry();
 const distFromCentre = Math.hypot(heli.group.position.x, heli.group.position.z);
   const overWater = distFromCentre > worldData.island.radiusX * 0.985;
