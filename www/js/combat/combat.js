@@ -152,12 +152,20 @@ if (state.rocketCooldown > 0) return false;
     );
     scene.add(group);
 
-    rockets.push({ mesh: group, flame, vx: dir.x * C.rocketSpeed, vz: dir.z * C.rocketSpeed, age: 0 });
+    rockets.push({
+      mesh: group,
+      flame,
+      vx: dir.x * C.rocketSpeed,
+      vz: dir.z * C.rocketSpeed,
+      startX: group.position.x,
+startZ: group.position.z,
+      age: 0
+    });
     return true;
 }
 
   function fireBomb() {
-if (state.bombCooldown > 0) return false;
+    if (state.bombCooldown > 0) return false;
     state.bombCooldown = C.bombCooldown;
     const yaw = heli.group.rotation.y;
     const dir = forwardOf(heli, _q);
@@ -190,11 +198,11 @@ if (state.bombCooldown > 0) return false;
 
   function updateLock() {
     const pos = heli.group.position;
-    const dir = forwardOf(heli, _q);
+const dir = forwardOf(heli, _q);
     let best = null;
     let bestScore = Infinity;
 let bestDist = 0;
-for (const t of list) {
+    for (const t of list) {
       if (!t.active) continue;
       if (t.lockable === false) continue;
       const p = t.getPosition(_p);
@@ -222,11 +230,17 @@ for (const t of list) {
   function update(dt) {
     clock += dt;
     if (state.rocketCooldown > 0) state.rocketCooldown -= dt;
-    if (state.bombCooldown > 0) state.bombCooldown -= dt;
-// rockets
+if (state.bombCooldown > 0) state.bombCooldown -= dt;
+
+    // rockets
     for (let i = rockets.length - 1; i >= 0; i--) {
-const r = rockets[i];
+      const r = rockets[i];
       r.age += dt;
+
+      const decay = Math.exp(-C.rocketDrag * dt);
+      r.vx *= decay;
+      r.vz *= decay;
+
       r.mesh.position.x += r.vx * dt;
       r.mesh.position.z += r.vz * dt;
       r.flame.scale.setScalar(0.85 + Math.random() * 0.4);
@@ -250,13 +264,14 @@ const r = rockets[i];
         scene.remove(r.mesh);
         rockets.splice(i, 1);
         continue;
-      }
-
-      if (r.age > C.rocketLife || r.mesh.position.y < 0.8) {
-        spawnExplosion(r.mesh.position.x, Math.max(r.mesh.position.y, 1.2), r.mesh.position.z, false);
-scene.remove(r.mesh);
-        rockets.splice(i, 1);
 }
+
+      const travelled = Math.hypot(r.mesh.position.x - r.startX, r.mesh.position.z - r.startZ);
+      if (r.age > C.rocketLife || travelled > C.rocketRangeMax || r.mesh.position.y < 0.8) {
+        spawnExplosion(r.mesh.position.x, Math.max(r.mesh.position.y, 1.2), r.mesh.position.z, false);
+        scene.remove(r.mesh);
+        rockets.splice(i, 1);
+      }
     }
 
     // bombs
