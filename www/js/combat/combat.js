@@ -99,7 +99,8 @@ t.active = false;
       state.score += t.points;
       say('CO-PILOT', 'Narco boat dead in the water. +' + t.points);
     } else if (t.kind === 'car') {
-t.respawnAt = C.carRespawn;
+      if (t.car && t.baseSpeed) t.car.speed = t.baseSpeed;
+      t.respawnAt = C.carRespawn;
       state.cars += 1;
       state.score += t.points;
       say('PILOT', 'Gun car stopped. +' + t.points);
@@ -122,8 +123,8 @@ t.respawnAt = C.carRespawn;
       if (!t.active) continue;
       const p = t.getPosition(_p);
       const d = Math.hypot(p.x - x, p.z - z);
-      const dy = Math.abs(p.y - y);
-if (d > radius + t.radius) continue;
+const dy = Math.abs(p.y - y);
+      if (d > radius + t.radius) continue;
       if (dy > radius + 6) continue;
       hits += 1;
       t.hp -= damage;
@@ -152,10 +153,9 @@ function fireRocket() {
     flame.rotation.x = -Math.PI / 2;
     flame.position.z = 1.5;
     group.add(flame);
-
-    group.position.set(
+group.position.set(
       heli.group.position.x + dir.x * 3.2,
-heli.group.position.y - 0.5,
+      heli.group.position.y - 0.5,
       heli.group.position.z + dir.z * 3.2
     );
     scene.add(group);
@@ -190,11 +190,11 @@ heli.group.position.y - 0.5,
       heli.group.position.x + dir.x * 1.6,
       Math.max(heli.group.position.y - 1.2, 2.2),
       heli.group.position.z + dir.z * 1.6
-    );
+);
     scene.add(group);
 
     const speed = heli.getTelemetry ? heli.getTelemetry().speed : 0;
-bombs.push({
+    bombs.push({
       mesh: group,
       vx: dir.x * (speed * 0.85),
       vz: dir.z * (speed * 0.85),
@@ -227,13 +227,13 @@ bombs.push({
       state.hull = Math.round(C.hullMax * 0.6);
       state.lastHitAt = now;
       say('CO-PILOT', 'Hull patched. Stay off their guns.', 5);
-      return;
+return;
     }
 
     if (now < state.downUntil) return;
 
     if (now - state.lastHitAt > C.hullRegenDelay * 1000 && state.hull < C.hullMax) {
-state.hull = Math.min(C.hullMax, state.hull + C.hullRegenPerSec * dt);
+      state.hull = Math.min(C.hullMax, state.hull + C.hullRegenPerSec * dt);
     }
   }
 
@@ -257,12 +257,12 @@ let bestDist = 0;
       const angle = Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI;
       if (angle > C.lockConeDeg) continue;
       const bonus = t.kind === 'boat' ? 260 : (t.kind === 'car' ? 120 : 0);
-      const score = dist - bonus;
+const score = dist - bonus;
       if (score < bestScore) {
         bestScore = score;
         bestDist = dist;
         best = t;
-}
+      }
     }
     state.locked = best;
     state.lockDistance = best ? bestDist : 0;
@@ -295,12 +295,11 @@ let bestDist = 0;
           break;
         }
       }
-
-      if (hit) {
+if (hit) {
         const p = hit.getPosition(_p);
         spawnExplosion(p.x, Math.max(p.y, 1.4), p.z, hit.kind === 'boat');
         hit.hp -= C.rocketDamage;
-if (hit.hp <= 0) removeTarget(hit);
+        if (hit.hp <= 0) removeTarget(hit);
         else spawnExplosion(p.x, p.y, p.z, false);
         scene.remove(r.mesh);
         rockets.splice(i, 1);
@@ -324,8 +323,7 @@ if (hit.hp <= 0) removeTarget(hit);
       b.mesh.position.y += b.vy * dt;
       b.mesh.position.z += b.vz * dt;
       b.mesh.rotation.x += dt * 2.2;
-
-      if (b.mesh.position.y <= C.bombGroundY) {
+if (b.mesh.position.y <= C.bombGroundY) {
         const pos = b.mesh.position;
         spawnExplosion(pos.x, 1.4, pos.z, true);
         damageInRadius(pos.x, 1.4, pos.z, C.bombBlast, C.bombDamage);
