@@ -26,6 +26,9 @@ import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
 import { createDialogue } from './dialogue.js';
+import { createTargets } from './combat/targets.js';
+import { createCombat } from './combat/combat.js';
+import { createCombatHud } from './combat/combatHud.js';
 
 const canvas = document.getElementById('world');
 const statsEl = document.getElementById('stats');
@@ -34,13 +37,14 @@ const btnAudio = document.getElementById('btnAudio');
 
 function smoothstep(t) {
   const c = Math.max(0, Math.min(1, t));
-  return c * c * (3 - 2 * c);
+return c * c * (3 - 2 * c);
 }
 
 const response = await fetch('./data/world.json');
 const worldData = await response.json();
 
 worldData.roads = prepareRoadNetwork(worldData.roads);
+
 const sessionSeed = COCKPIT.sessionSeed != null
   ? (COCKPIT.sessionSeed >>> 0)
   : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
@@ -67,7 +71,7 @@ canvas.addEventListener('webglcontextlost', (event) => {
   console.warn('WebGL context lost');
   setTimeout(() => {
     if (contextLost) window.location.reload();
-  }, COCKPIT.renderer.contextLossReloadMs);
+}, COCKPIT.renderer.contextLossReloadMs);
 }, false);
 
 canvas.addEventListener('webglcontextrestored', () => {
@@ -155,7 +159,7 @@ scene.add(crowd.group);
 
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
-const before = sceneTriangles;
+  const before = sceneTriangles;
   sceneTriangles = applyBudgetGuard(scene, COCKPIT.budgets.targetTriangles, sceneTriangles);
   console.info(`[Paradisio] budget guard: scene triangles ${before} -> ${Math.round(sceneTriangles)}`);
 }
@@ -166,6 +170,10 @@ scene.add(heli.group);
 
 const dialogue = createDialogue(heli, crowd, traffic, sessionSeed);
 
+const combatTargets = createTargets({ traffic, crowd, worldData, scene });
+const combat = createCombat({ scene, heli, targets: combatTargets });
+const combatHud = createCombatHud({ combat, camera });
+
 const audio = createHelicopterAudio();
 if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
 
@@ -173,7 +181,7 @@ let audioUnlocked = false;
 
 function unlockAudioOnce() {
   if (audioUnlocked) return;
-  audioUnlocked = true;
+audioUnlocked = true;
   audio.unlock();
   if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
 }
@@ -186,7 +194,7 @@ if (btnAudio) {
   btnAudio.addEventListener('pointerdown', (e) => e.stopPropagation());
   btnAudio.addEventListener('click', (e) => {
     e.stopPropagation();
-audioUnlocked = true;
+    audioUnlocked = true;
     audio.unlock();
     const next = !audio.isEnabled();
     audio.setEnabled(next);
@@ -218,7 +226,7 @@ for (const b of buildingList) {
   else if (b.kind === 'shed') shedCount++;
   else if (b.kind === 'hotel') hotelCount++;
   else if (b.kind === 'apartment') apartmentCount++;
-else if (b.kind === 'house') houseCount++;
+  else if (b.kind === 'house') houseCount++;
 }
 
 const civicCount = buildings.userData.civicCount || 0;
@@ -237,7 +245,7 @@ function placeChaseCamera(dt, snap) {
 
   const desiredX = hx + Math.sin(yaw) * COCKPIT.camera.followBack;
   const desiredY = hy + COCKPIT.camera.followUp;
-  const desiredZ = hz + Math.cos(yaw) * COCKPIT.camera.followBack;
+const desiredZ = hz + Math.cos(yaw) * COCKPIT.camera.followBack;
 
   if (snap) {
     camera.position.set(desiredX, desiredY, desiredZ);
@@ -249,7 +257,7 @@ function placeChaseCamera(dt, snap) {
   }
 
   const fwdX = -Math.sin(yaw);
-const fwdZ = -Math.cos(yaw);
+  const fwdZ = -Math.cos(yaw);
 
   const altBlend = smoothstep(
     (hy - COCKPIT.camera.lookGroundBlendStartAlt) /
@@ -266,7 +274,7 @@ const fwdZ = -Math.cos(yaw);
 
   lookTarget.set(
     lowLookX * (1 - altBlend) + highLookX * altBlend,
-    lowLookY * (1 - altBlend) + highLookY * altBlend,
+lowLookY * (1 - altBlend) + highLookY * altBlend,
     lowLookZ * (1 - altBlend) + highLookZ * altBlend
   );
   camera.lookAt(lookTarget);
@@ -285,14 +293,14 @@ let fps = 0;
 function updateStats() {
   if (!statsEl) return;
   const tris = renderer.info.render.triangles;
-const pts = renderer.info.render.points;
+  const pts = renderer.info.render.points;
   statsEl.textContent =
     `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Flyovers ${flyoverCount} · Cars ${carCount} · People ${personCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
 
 function updateFlightHud() {
   if (!flightHudEl) return;
-  const t = heli.getTelemetry();
+const t = heli.getTelemetry();
   const mph = Math.round(t.speed * 2.23694);
   flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${mph} mph`;
 }
@@ -310,10 +318,13 @@ function animate(now) {
   traffic.update(dt);
   crowd.update(elapsed);
   neon.update(elapsed);
-particles.update(elapsed);
+  particles.update(elapsed);
   nightLife.update(elapsed);
   bonfires.update(elapsed);
   dialogue.update(now);
+  combatTargets.update(dt);
+  combat.update(dt);
+  combatHud.update();
   placeChaseCamera(dt, false);
 
   const altitude = heli.group.position.y;
@@ -324,8 +335,7 @@ particles.update(elapsed);
   );
   scene.fog.near = baseFogNear + fogBlend * COCKPIT.atmosphere.fogNearAltExtra;
   scene.fog.far = baseFogFar + fogBlend * COCKPIT.atmosphere.fogFarAltExtra;
-
-  const telemetry = heli.getTelemetry();
+const telemetry = heli.getTelemetry();
   const distFromCentre = Math.hypot(heli.group.position.x, heli.group.position.z);
   const overWater = distFromCentre > worldData.island.radiusX * 0.985;
   audio.update(telemetry, altitude, overWater);
