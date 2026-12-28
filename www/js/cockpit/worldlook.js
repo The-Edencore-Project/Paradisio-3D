@@ -1,0 +1,186 @@
+// Paradisio - world look catalogue: parks, roads, pavement, furniture, neon, atmosphere.
+// Set-once shapes and materials. Live dials stay in cockpit.js.
+
+export const PARKS = {
+  grassYOffset: 0.25,
+  pathYOffset: 0.35,
+  pathInnerFactor: 0.45,
+  pathOuterFactor: 0.55,
+  segments: 32,
+  grassColor: '#2a3b28',
+  pathColor: '#8c8270'
+};
+
+export const ROADS = {
+  noDashTypes: ['industrial', 'back'],
+  surfaceYOffset: 0.35,
+  dashYOffset: 0.40,
+  dashPitch: 28,
+  dashLengthTrim: 4,
+  dashScaleX: 0.42,
+  dashScaleY: 0.02,
+  dashScaleZ: 4.2,
+  dashColor: '#e8dcc0',
+  surfaceColor: '#484d54',
+  surfaceEmissive: '#111317',
+  surfaceEmissiveIntensity: 0.15,
+  surfaceRoughness: 0.88,
+  autoConnectMaxDistance: 600,
+autoConnectMinSkip: 18,
+  autoConnectNearThreshold: 14,
+  autoConnectConeMaxDistance: 700,
+  autoConnectConeMinDot: 0.2,
+  widths: {
+    coastal: 24,
+    arterial: 20,
+    main: 16,
+    industrial: 10,
+    local: 10,
+    street: 16,
+    back: 10
+  }
+};
+
+export const PAVEMENT = {
+  pavementColor: '#5c5952',
+kerbColor: '#848076',
+  pavementHeight: 0.42,
+  kerbHeight: 0.48,
+  kerbWidth: 0.4,
+  forecourtDepth: 18,
+  forecourtColor: '#4f4d48',
+  widths: {
+    coastal: 10,
+    coastalSeaward: 12,
+    arterial: 8,
+    main: 6,
+    industrial: 4
+  },
+  seating: {
+roadTypes: ['coastal', 'arterial'],
+    spacing: 140,
+    benchLength: 3.0,
+    benchDepth: 0.6,
+    benchHeight: 0.45,
+    backrestHeight: 0.5,
+    clusterCount: 3,
+    clusterSpread: 2.2,
+    colour: '#5a4d3f'
+  }
+};
+
+export const FURNITURE = {
+  lampSpacing: {
+    coastal: 95,
+    arterial: 105,
+    main: 120,
+    street: 130,
+    local: 140,
+    industrial: 150,
+    back: 160
+  },
+  bothSidesTypes: ['coastal', 'arterial'],
+  minRoadLength: 60,
+  lampOffsetExtra: 1.2,
+  lampStart: 40,
+  lampEndMargin: 18,
+  poleRadiusTop: 0.18,
+  poleRadiusBottom: 0.24,
+  poleHeight: 9.2,
+  poleY: 4.6,
+  bulbRadius: 0.5,
+  bulbY: 9.4,
+  glowSizeLamp: 5,
+  glowSizeSignal: 4,
+  focusRadius: 550,
+  intersectionGap: 135,
+  maxIntersections: 8,
+  crossingMin: 0.4
+};
+
+export const NEON = {
+  colors: ['#38bdf8', '#ff4fa8', '#ffd166', '#7ef7c8', '#b98cff'],
+  edgeWidth: 0.45,
+  edgeOpacityBase: 0.68,
+  edgePulseAmp: 0.08,
+  edgePulseFreq: 0.55,
+signSkipChance: 0.65,
+  signMaxWidth: 9,
+  signHeight: 1.5,
+  signDepth: 0.22,
+  signOpacityBase: 0.75,
+  signPulseAmp: 0.16,
+  signPulseFreq: 0.65,
+  nightlife: {
+    cx: 980,
+    cz: 440,
+    radius: 230,
+    signBoost: 2,
+    signSizeFactor: 1.25,
+    groundStripCount: 0,
+    stripY: 2.4,
+    stripHeight: 0.5,
+    stripDepth: 0.35,
+    stripLenMin: 3,
+    stripLenRange: 3,
+    stripOffsetExtra: 1.2,
+    colors: ['#ff4fa8', '#38bdf8', '#ffd166', '#7ef7c8', '#ff8844', '#b98cff']
+  },
+  sparkleCount: 700,
+  sparkleSize: 4,
+  sparkleInitialOpacity: 0.5,
+  sparkleOpacityBase: 0.38,
+  sparklePulseAmp: 0.26,
+  sparklePulseFreq: 0.5,
+  sparkleRadiusMinFactor: 1.03,
+  sparkleRadiusSpreadFactor: 0.52,
+  sparklePierExcludeAngle: 1.0,
+  sparklePierExcludeExtra: 180,
+  sparkleYBase: 0.35,
+  sparkleYSpread: 0.15,
+  sparkleColors: ['#bfe9ff', '#ffd9a8']
+};
+
+export const ATMOSPHERE = {
+  ambientColor: '#4a5b7a',
+  ambientIntensity: 0.90,
+moonLightColor: '#dbeafe',
+  moonLightIntensity: 1.40,
+  moonLightPosition: [-860, 1300, 650],
+  shadowMapSize: 1024,
+  harbourGlowColor: '#38bdf8',
+  harbourGlowIntensity: 1.6,
+  harbourGlowDistance: 1300,
+  harbourGlowPosition: [1095, 130, 375],
+  downtownGlowColor: '#ffd166',
+  downtownGlowIntensity: 2.0,
+  downtownGlowDistance: 1600,
+  downtownGlowPosition: [0, 160, -115],
+  moonPosition: [-2800, 1860, -4540],
+  moonScale: 1800,
+  haloScale: 3550,
+  haloOpacity: 0.5,
+  horizonRadius: 6800,
+  horizonHeight: 580,
+  horizonSegments: 64,
+  horizonY: 215,
+  starCount: 1000,
+  starRadius: 7500,
+  starSize: 2.5,
+  starOpacity: 0.8,
+  starColor: '#d6e6ff',
+  moonReflectionStartFactor: 1.06,
+  moonReflectionEndRadius: 4300,
+  moonReflectionCount: 160,
+  moonReflectionOpacity: 0.35,
+  moonReflectionY: 0.30,
+  moonReflectionColor: '#d9c8ff',
+  moonStreakLenMin: 45,
+  moonStreakLenRange: 115,
+  moonStreakWidthMin: 3.5,
+  moonStreakWidthRange: 5.5,
+fogAltExpandStart: 250,
+  fogAltExpandEnd: 3500,
+  fogNearAltExtra: 6000,
+  fogFarAltExtra: 40000
+};
