@@ -97,6 +97,66 @@ pointer-events: none;
     .combat-btn.rocket { bottom: 300px; border-color: rgba(255, 120, 80, 0.7); color: #ffd0b8; }
     .combat-btn.bomb { bottom: 218px; border-color: rgba(255, 190, 80, 0.7); color: #ffe6b0; }
 .combat-btn.cooling { opacity: 0.42; }
+    #combatHull {
+      position: fixed;
+      left: 16px;
+      bottom: 26px;
+      z-index: 45;
+      width: 168px;
+      padding: 6px 8px 7px;
+      border-radius: 10px;
+      background: rgba(8, 12, 26, 0.78);
+      border: 1px solid rgba(78, 205, 196, 0.35);
+      pointer-events: none;
+      font-family: system-ui, sans-serif;
+    }
+    #combatHull .label {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      color: #9fe8df;
+      margin-bottom: 4px;
+    }
+    #combatHull .track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    #combatHull .fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #4ecdc4, #7ce8df);
+      transition: width 0.18s linear, background 0.2s linear;
+    }
+    #combatFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 43;
+      pointer-events: none;
+opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 40, 20, 0) 35%, rgba(255, 30, 15, 0.55) 100%);
+      transition: opacity 0.18s ease-out;
+    }
+    #combatDown {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      z-index: 47;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: rgba(120, 20, 12, 0.9);
+      border: 1px solid rgba(255, 120, 90, 0.7);
+      color: #ffe3d8;
+      font-family: system-ui, sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      display: none;
+      pointer-events: none;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -129,8 +189,23 @@ export function createCombatHud({ combat, camera }) {
   radio.id = 'combatRadio';
   document.body.appendChild(radio);
 
+  const hullBox = document.createElement('div');
+  hullBox.id = 'combatHull';
+  hullBox.innerHTML = '<div class="label">HULL</div><div class="track"><div class="fill"></div></div>';
+  document.body.appendChild(hullBox);
+  const hullFill = hullBox.querySelector('.fill');
+
+  const flash = document.createElement('div');
+  flash.id = 'combatFlash';
+  document.body.appendChild(flash);
+
+  const downMsg = document.createElement('div');
+  downMsg.id = 'combatDown';
+  downMsg.textContent = 'DOWN — PULLING OUT';
+  document.body.appendChild(downMsg);
+
   const rocketBtn = makeButton('ROCKET', 'rocket', () => combat.fireRocket());
-  const bombBtn = makeButton('BOMB', 'bomb', () => combat.fireBomb());
+const bombBtn = makeButton('BOMB', 'bomb', () => combat.fireBomb());
 
   window.addEventListener('keydown', (e) => {
 const k = e.key.toLowerCase();
@@ -160,7 +235,7 @@ const k = e.key.toLowerCase();
         ring.style.display = 'block';
         ring.style.left = ((proj.x * 0.5 + 0.5) * window.innerWidth) + 'px';
         ring.style.top = ((-proj.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-      } else {
+} else {
         ring.style.display = 'none';
       }
     } else {
@@ -179,6 +254,18 @@ const k = e.key.toLowerCase();
 
     rocketBtn.classList.toggle('cooling', s.rocketCooldown > 0);
     bombBtn.classList.toggle('cooling', s.bombCooldown > 0);
+
+    const now = performance.now();
+    const hullPct = Math.max(0, Math.min(1, s.hull / s.hullMax));
+    hullFill.style.width = (hullPct * 100) + '%';
+    hullFill.style.background = hullPct > 0.55
+      ? 'linear-gradient(90deg, #4ecdc4, #7ce8df)'
+      : (hullPct > 0.28
+        ? 'linear-gradient(90deg, #e0b070, #ffd166)'
+        : 'linear-gradient(90deg, #d24b30, #ff7a5c)');
+
+    flash.style.opacity = now < s.hitFlashUntil ? '1' : '0';
+    downMsg.style.display = now < s.downUntil ? 'block' : 'none';
   }
 
   update();
