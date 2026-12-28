@@ -1,9 +1,9 @@
-name: Build Paradisio APK
+name: Build APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -17,61 +17,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      - name: Setup JDK
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Verify web folder
-        run: test -f www/index.html
-
-      - name: Verify Capacitor config
-        run: node -e "const c = require('./capacitor.config.json'); if (!c.appId || !c.webDir) process.exit(1);"
-
-      - name: Vendor Three.js
-        run: |
-          mkdir -p www/vendor
-          cp node_modules/three/build/three.module.js www/vendor/three.module.js
-          test -f www/vendor/three.module.js
-
-      - name: Add Android
-        run: npx cap add android
-
-      - name: Sync
-        run: npx cap sync android
-
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-8.2.1-${{ hashFiles('package.json') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-8.2.1-
-
-      - name: Build APK
+      - name: Build release APK
         working-directory: android
-        run: |
-          set -e
-          attempt=1
-          while [ $attempt -le 3 ]; do
-            if ./gradlew assembleDebug; then
-              exit 0
-            fi
-            echo "Gradle attempt $attempt failed (likely Maven 429), retrying in 20s..."
-            attempt=$((attempt + 1))
-            sleep 20
-          done
-          exit 1
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: paradisio-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: paradisio-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
