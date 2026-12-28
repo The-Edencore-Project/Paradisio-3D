@@ -55,7 +55,7 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, COCKPIT.renderer.maxPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 
@@ -72,7 +72,7 @@ canvas.addEventListener('webglcontextlost', (event) => {
 
 canvas.addEventListener('webglcontextrestored', () => {
   contextLost = false;
-console.info('WebGL context restored');
+  console.info('WebGL context restored');
 }, false);
 
 const scene = new THREE.Scene();
@@ -114,6 +114,7 @@ scene.add(roads);
 const flyovers = createFlyovers(worldData, topY);
 scene.add(flyovers);
 const flyoverZones = flyovers.userData.zones || [];
+
 const pavements = createPavements(worldData, topY, flyoverZones);
 scene.add(pavements);
 
@@ -151,9 +152,10 @@ scene.add(traffic.group);
 
 const crowd = createCrowd(worldData, topY, sessionSeed);
 scene.add(crowd.group);
+
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
-  const before = sceneTriangles;
+const before = sceneTriangles;
   sceneTriangles = applyBudgetGuard(scene, COCKPIT.budgets.targetTriangles, sceneTriangles);
   console.info(`[Paradisio] budget guard: scene triangles ${before} -> ${Math.round(sceneTriangles)}`);
 }
@@ -182,9 +184,9 @@ function unlockAudioOnce() {
 
 if (btnAudio) {
   btnAudio.addEventListener('pointerdown', (e) => e.stopPropagation());
-btnAudio.addEventListener('click', (e) => {
+  btnAudio.addEventListener('click', (e) => {
     e.stopPropagation();
-    audioUnlocked = true;
+audioUnlocked = true;
     audio.unlock();
     const next = !audio.isEnabled();
     audio.setEnabled(next);
@@ -215,8 +217,8 @@ for (const b of buildingList) {
   else if (b.kind === 'villa') villaCount++;
   else if (b.kind === 'shed') shedCount++;
   else if (b.kind === 'hotel') hotelCount++;
-else if (b.kind === 'apartment') apartmentCount++;
-  else if (b.kind === 'house') houseCount++;
+  else if (b.kind === 'apartment') apartmentCount++;
+else if (b.kind === 'house') houseCount++;
 }
 
 const civicCount = buildings.userData.civicCount || 0;
@@ -244,10 +246,10 @@ function placeChaseCamera(dt, snap) {
     camera.position.x += (desiredX - camera.position.x) * k;
     camera.position.y += (desiredY - camera.position.y) * k;
     camera.position.z += (desiredZ - camera.position.z) * k;
-}
+  }
 
   const fwdX = -Math.sin(yaw);
-  const fwdZ = -Math.cos(yaw);
+const fwdZ = -Math.cos(yaw);
 
   const altBlend = smoothstep(
     (hy - COCKPIT.camera.lookGroundBlendStartAlt) /
@@ -282,8 +284,8 @@ let fps = 0;
 
 function updateStats() {
   if (!statsEl) return;
-const tris = renderer.info.render.triangles;
-  const pts = renderer.info.render.points;
+  const tris = renderer.info.render.triangles;
+const pts = renderer.info.render.points;
   statsEl.textContent =
     `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Flyovers ${flyoverCount} · Cars ${carCount} · People ${personCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
@@ -306,9 +308,9 @@ function animate(now) {
 
   heli.update(dt, controls.state, elapsed);
   traffic.update(dt);
-crowd.update(elapsed);
+  crowd.update(elapsed);
   neon.update(elapsed);
-  particles.update(elapsed);
+particles.update(elapsed);
   nightLife.update(elapsed);
   bonfires.update(elapsed);
   dialogue.update(now);
@@ -334,7 +336,7 @@ crowd.update(elapsed);
   if (now - lastStatsTime >= COCKPIT.renderer.statsIntervalMs) {
     fps = Math.round((frameCount * 1000) / (now - lastStatsTime));
     frameCount = 0;
-lastStatsTime = now;
+    lastStatsTime = now;
     updateStats();
   }
 
