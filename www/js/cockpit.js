@@ -9,6 +9,7 @@ export const COCKPIT = {
 
   renderer: {
     maxPixelRatio: 1.5,
+    useEnvironmentMap: false,
     cameraNear: 6.0,
     cameraFar: 16000,
     contextLossReloadMs: 1500,
@@ -49,7 +50,7 @@ export const COCKPIT = {
     boundRadiusMargin: 1300,
     rollFactor: 0.30,
     pitchFactor: 0.14,
-    attitudeLerp: 6,
+attitudeLerp: 6,
     mainRotorSpeed: 26,
     tailRotorSpeed: 38,
     strobePeriod: 1.4,
@@ -95,7 +96,7 @@ export const COCKPIT = {
     surfaceEmissiveIntensity: 0.15,
     surfaceRoughness: 0.88,
     autoConnectMaxDistance: 600,
-    autoConnectMinSkip: 18,
+autoConnectMinSkip: 18,
     autoConnectNearThreshold: 14,
     autoConnectConeMaxDistance: 700,
     autoConnectConeMinDot: 0.2,
@@ -140,7 +141,7 @@ export const COCKPIT = {
     barrierHeight: 1.15,
     barrierColor: '#9aa0a8',
     barrierTopColor: '#cfd4d8',
-    barrierStep: 4.5,
+barrierStep: 4.5,
     barrierOverlap: 1.2,
     barrierTopHeight: 0.16,
     deckLightSpacing: 60,
@@ -183,7 +184,7 @@ export const COCKPIT = {
       industrial: 4
     },
     seating: {
-      roadTypes: ['coastal', 'arterial'],
+roadTypes: ['coastal', 'arterial'],
       spacing: 140,
       benchLength: 3.0,
       benchDepth: 0.6,
@@ -230,7 +231,7 @@ export const COCKPIT = {
     edgeOpacityBase: 0.68,
     edgePulseAmp: 0.08,
     edgePulseFreq: 0.55,
-    signSkipChance: 0.65,
+signSkipChance: 0.65,
     signMaxWidth: 9,
     signHeight: 1.5,
     signDepth: 0.22,
@@ -270,7 +271,7 @@ export const COCKPIT = {
   atmosphere: {
     ambientColor: '#4a5b7a',
     ambientIntensity: 0.90,
-    moonLightColor: '#dbeafe',
+moonLightColor: '#dbeafe',
     moonLightIntensity: 1.40,
     moonLightPosition: [-860, 1300, 650],
     shadowMapSize: 1024,
@@ -305,7 +306,7 @@ export const COCKPIT = {
     moonStreakLenRange: 115,
     moonStreakWidthMin: 3.5,
     moonStreakWidthRange: 5.5,
-    fogAltExpandStart: 250,
+fogAltExpandStart: 250,
     fogAltExpandEnd: 3500,
     fogNearAltExtra: 6000,
     fogFarAltExtra: 40000
@@ -347,7 +348,7 @@ export const COCKPIT = {
     spireHeight: 210,
     spireOffsetX: 0,
     spireOffsetZ: 0,
-    spirePodiumH: 6.4,
+spirePodiumH: 6.4,
     towerCapExtra: 4.2,
 
     signatureCount: 6,
@@ -372,8 +373,7 @@ export const COCKPIT = {
     financialRoadIds: ['downtown_loop', 'downtown_ns_mid', 'downtown_ew_mid', 'downtown_ns_west', 'downtown_ns_east'],
     financialWindow: { floorH: 3.3, colSpacing: 2.8, winW: 1.3, winH: 1.5, litChance: 0.07, baseOffset: 4.0 },
     financialRibbon: { floorH: 3.9, podium: 8, crown: 5, bandH: 0.38, floorLitChance: 0.10 },
-
-    luxuryCount: 10,
+luxuryCount: 10,
     luxuryMinW: 26,
     luxuryWRange: 14,
     luxuryMinD: 24,
@@ -401,7 +401,7 @@ export const COCKPIT = {
     hotelHRange: 26,
     hotelWindow: { floorH: 3.3, colSpacing: 3.2, winW: 1.9, winH: 2.0, litChance: 0.20, baseOffset: 1.5 },
     hotelLobby: { floorH: 3.6, colSpacing: 6.0, winW: 3.4, winH: 2.6, litChance: 0.27, baseOffset: 0.5 },
-    hotelLobbyH: 4.6,
+hotelLobbyH: 4.6,
 
     apartmentCount: 80,
     apartmentPitch: 88,
@@ -437,7 +437,7 @@ export const COCKPIT = {
     homeHeightRange: 1.6,
     homeHeightExtraRange: 0.8,
     homeRoofMin: 2.2,
-    homeRoofRange: 0.8,
+homeRoofRange: 0.8,
     homeGardenMin: 8,
     homeGardenRange: 5,
     homeSidewalkExtra: 3.4,
@@ -476,7 +476,7 @@ export const COCKPIT = {
     villaHRange: 3,
     villaDrivewayMin: 36,
     villaDrivewayRange: 10,
-    villaGardenMin: 55,
+villaGardenMin: 55,
     villaGardenRange: 30,
     villaPoolChance: 0.6,
     villaWindow: { floorH: 3.1, colSpacing: 4.6, winW: 2.4, winH: 2.3, litChance: 0.30, baseOffset: 0.8 },
@@ -504,7 +504,7 @@ export const COCKPIT = {
       { id: 'city_hall', x: -140, z: -325, ry: 0 },
       { id: 'hospital', x: 520, z: -250, ry: 0 },
       { id: 'church', x: -320, z: 300, ry: 0 },
-      { id: 'school_north', x: -260, z: -760, ry: 0 },
+{ id: 'school_north', x: -260, z: -760, ry: 0 },
       { id: 'school_south', x: -300, z: 800, ry: 0 },
       { id: 'fire_station', x: -680, z: 300, ry: 0 },
       { id: 'museum', x: 230, z: 250, ry: 0 },
@@ -541,7 +541,7 @@ export const COCKPIT = {
 
   harbour: {
     baseRadiusOffset: 15,
-    deckTopYOffset: 0.06,
+deckTopYOffset: 0.06,
     buoyExtraRadius: 230
   },
 
@@ -592,7 +592,7 @@ export const COCKPIT = {
     headlightColor: '#fff2cc',
     taillightColor: '#ff3344',
     glowSize: 4.5,
-    palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#555a62'],
+palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#555a62'],
     variants: [
       { name: 'car',   weight: 55, length: 4.2, width: 1.9, height: 0.65, wheelRadius: 0.38 },
       { name: 'van',   weight: 24, length: 5.0, width: 2.0, height: 1.40, wheelRadius: 0.42 },
@@ -602,7 +602,7 @@ export const COCKPIT = {
 
   crowd: {
     enabled: true,
-    count: 1000,
+    count: 350,
     suspiciousEvery: 100,
     templates: ['hat_coat', 'bare_head', 'tall_thin', 'dress', 'worker', 'child'],
     templateWeights: [20, 30, 10, 20, 15, 5],
@@ -621,9 +621,9 @@ export const COCKPIT = {
   },
 
   bonfires: {
-    count: 50,
+    count: 25,
     skipAngleStart: -0.1,
-    skipAngleEnd: 1.1,
+skipAngleEnd: 1.1,
     radiusFactor: 1.0,
     peoplePerFire: 6,
     peopleRadiusMin: 3.5,
@@ -670,7 +670,7 @@ export const COCKPIT = {
     },
     personPool: [
       { line: "Someone on the pavement. Not moving.", reply: "Note it. Keep your eyes on the road." },
-      { line: "That one's been watching us.", reply: "Copy. Mark the position." },
+{ line: "That one's been watching us.", reply: "Copy. Mark the position." },
       { line: "Another loiterer. Chief will want to know.", reply: "Log it. Move on." },
       { line: "See that one? Not a tourist.", reply: "Stay sharp. Note the face." },
       { line: "Someone's out late. Too late.", reply: "Maybe nothing. Maybe not." },
