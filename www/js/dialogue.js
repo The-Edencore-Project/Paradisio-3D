@@ -78,6 +78,16 @@ export function createDialogue(heli, crowd, traffic, sessionSeed) {
   let busyUntil = 0;
   let hideTimer = null;
   let replyTimer = null;
+  let voicesReady = false;
+
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        voicesReady = true;
+      });
+    } catch (_) {}
+  }
 
   function setLine(who, text) {
     box.classList.toggle('copilot', who !== D.responder);
@@ -97,15 +107,42 @@ export function createDialogue(heli, crowd, traffic, sessionSeed) {
     }, D.hudDurationMs);
   }
 
-  function speak(text) {
+  async function speak(text) {
     if (!D.voice || !D.voice.enabled) return;
+
+    // Native Capacitor TTS (Android WebView often lacks Web Speech)
+    try {
+      const cap = window.Capacitor;
+      const tts = cap && cap.Plugins && cap.Plugins.TextToSpeech;
+      if (tts) {
+        await tts.stop();
+        await tts.speak({
+          text,
+          lang: D.voice.lang || 'en-GB',
+          rate: D.voice.rate ?? 1,
+          pitch: D.voice.pitch ?? 1,
+          volume: 1.0,
+          category: 'ambient',
+          queue: false
+        });
+        return;
+      }
+    } catch (_) {}
+
+    // Web fallback
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
+      window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.rate = D.voice.rate ?? 1;
       u.pitch = D.voice.pitch ?? 1;
       u.lang = D.voice.lang || 'en-GB';
       u.volume = 1;
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length) {
+        const v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith('en')) || voices[0];
+        u.voice = v;
+      }
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
