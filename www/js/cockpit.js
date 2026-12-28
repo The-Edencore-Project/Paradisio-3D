@@ -219,7 +219,7 @@ skipAngleEnd: 1.1,
   nightLife: {
     enabled: true,
 startMinutes: 30,
-    durationSeconds: 480,
+durationSeconds: 480,
     toggleEverySeconds: 0.5,
     toggleChance: 0.015,
     offDim: 0.06,
@@ -272,7 +272,9 @@ startMinutes: 30,
     lockConeDeg: 26,
 
     rocketSpeed: 260,
+    rocketDrag: 1.7,          // per-second velocity decay; 260 m/s with 1.7 lands ~150 m
     rocketLife: 2.6,
+    rocketRangeMax: 165,      // hard stop; drag already lands it near 150
     rocketCooldown: 0.7,
     rocketDamage: 70,
 
