@@ -29,3 +29,7 @@ export function findNearestTarget(heliPos, maxRange, lockCone) {
     }
     return nearest;
 }
+export function createTargets() {
+    initTargets();
+}
+
