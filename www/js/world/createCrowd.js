@@ -192,7 +192,6 @@ export function createCrowd(worldData, topY, sessionSeed) {
     const x = p.x + nx * side * offset;
     const z = p.z + nz * side * offset;
 
-    // Mostly facing the road; some facing along pavement
     let yaw;
     if (rand() < (C.faceRoadChance ?? 0.7)) {
       yaw = Math.atan2(-nx * side, -nz * side);
@@ -206,7 +205,7 @@ export function createCrowd(worldData, topY, sessionSeed) {
     const rimIdx = pickWeighted(rand, rimWeights);
     const suspicious = (i % C.suspiciousEvery === 0);
 
-    people.push({ x, z, yaw, tIdx, hScale, rimIdx, suspicious });
+    people.push({ x, z, yaw, tIdx, hScale, rimIdx, suspicious, height: tpl.height * hScale });
     perTemplateCount[tIdx]++;
 
     rimPositions[rimIdx].push(x, baseY + tpl.height * hScale * 0.55, z);
@@ -245,7 +244,13 @@ export function createCrowd(worldData, topY, sessionSeed) {
     group.add(mesh);
   });
 
-  // Long outward shadows
+  // Long shadows pointing away from the moon
+  const moonPos = COCKPIT.atmosphere.moonPosition;
+  const moonHoriz = Math.hypot(moonPos[0], moonPos[2]) || 1;
+  const shadowRatio = moonHoriz / moonPos[1];
+  const shadowDirX = -moonPos[0] / moonHoriz;
+  const shadowDirZ = -moonPos[2] / moonHoriz;
+
   const shadowGeo = new THREE.PlaneGeometry(1, 1);
   shadowGeo.rotateX(-Math.PI / 2);
   const shadowMat = new THREE.MeshBasicMaterial({
@@ -258,19 +263,14 @@ export function createCrowd(worldData, topY, sessionSeed) {
   shadows.name = 'Crowd_Shadows';
   shadows.frustumCulled = false;
 
-  // Recompute outward direction for each person for shadow orientation
-  // Approximate: use yaw-independent outward = away from road. We stored x,z only,
-  // so derive shadow dir from facing (opposite of yaw direction when facing road).
   people.forEach((person, i) => {
-    const outX = -Math.sin(person.yaw);
-    const outZ = -Math.cos(person.yaw);
-    const len = C.shadowLength;
+    const len = person.height * shadowRatio;
     dummy.position.set(
-      person.x + outX * (len * 0.5),
+      person.x + shadowDirX * (len * 0.5),
       baseY + 0.015,
-      person.z + outZ * (len * 0.5)
+      person.z + shadowDirZ * (len * 0.5)
     );
-    dummy.rotation.set(0, Math.atan2(outX, outZ), 0);
+    dummy.rotation.set(0, Math.atan2(shadowDirX, shadowDirZ), 0);
     dummy.scale.set(C.shadowWidth, 1, len);
     dummy.updateMatrix();
     shadows.setMatrixAt(i, dummy.matrix);
