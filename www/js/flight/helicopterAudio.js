@@ -46,7 +46,7 @@ export function createHelicopterAudio() {
   let windGain = null;
 
   function makeNoiseBuffer(seconds = 2.5) {
-    const len = Math.floor(ctx.sampleRate * seconds);
+const len = Math.floor(ctx.sampleRate * seconds);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
@@ -82,7 +82,7 @@ export function createHelicopterAudio() {
     rotorLP.Q.value = 1.2;
 
     rotorChop = ctx.createOscillator();
-    rotorChop.type = 'sine';
+rotorChop.type = 'sine';
     rotorChop.frequency.value = R.chopBaseFreq;
 
     rotorChopDepth = ctx.createGain();
@@ -115,7 +115,7 @@ export function createHelicopterAudio() {
     bladeSlapDepth.gain.value = E.bladeSlapBaseGain * 0.4;
 
     bladeSlapGain = ctx.createGain();
-    bladeSlapGain.gain.value = E.bladeSlapBaseGain * 0.6;
+bladeSlapGain.gain.value = E.bladeSlapBaseGain * 0.6;
 
     bladeSlapLfo.connect(bladeSlapDepth);
     bladeSlapDepth.connect(bladeSlapGain.gain);
@@ -148,8 +148,7 @@ export function createHelicopterAudio() {
     turbine2 = ctx.createOscillator();
     turbine2.type = 'triangle';
     turbine2.frequency.value = E.turbine2BaseFreq;
-
-    turbineFilter = ctx.createBiquadFilter();
+turbineFilter = ctx.createBiquadFilter();
     turbineFilter.type = 'bandpass';
     turbineFilter.frequency.value = (E.turbine1BaseFreq + E.turbine2BaseFreq) * 0.5;
     turbineFilter.Q.value = E.turbineQ;
@@ -182,7 +181,7 @@ export function createHelicopterAudio() {
     // ── Layer 6: Harbour waves (slow swell)
     const waveSrc = ctx.createBufferSource();
     waveSrc.buffer = noiseBuffer;
-    waveSrc.loop = true;
+waveSrc.loop = true;
 
     const waveLP = ctx.createBiquadFilter();
     waveLP.type = 'lowpass';
@@ -218,7 +217,7 @@ export function createHelicopterAudio() {
     windGain.gain.value = 0.0;
 
     windSrc.connect(windBP);
-    windBP.connect(windGain);
+windBP.connect(windGain);
     windGain.connect(master);
 
     // Start everything
@@ -260,7 +259,7 @@ export function createHelicopterAudio() {
     if (on && ctx.state === 'suspended') ctx.resume().catch(() => {});
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(enabled ? A.masterVolume : 0, ctx.currentTime, 0.08);
-  }
+}
 
   function update(telemetry, altitude, overWater) {
     if (!ctx || !synthReady || !enabled) return;
@@ -283,19 +282,19 @@ export function createHelicopterAudio() {
     const slapTarget = E.bladeSlapBaseGain + speedNorm * E.bladeSlapSpeedGain;
     bladeSlapLfo.frequency.setTargetAtTime(E.bladeSlapBaseRate + speedNorm * E.bladeSlapSpeedRate, now, 0.12);
     bladeSlapGain.gain.setTargetAtTime(slapTarget * 0.6, now, 0.15);
-    bladeSlapDepth.gain.setTargetAtTime(slapTarget * 0.4, now, 0.15);
+bladeSlapDepth.gain.setTargetAtTime(slapTarget * 0.4, now, 0.15);
 
     // Engine rumble
-    rumbleOsc.frequency.setTargetAtTime(E.rumbleBaseFreq + speedNorm * E.rumbleSpeedGain, now, 0.12);
-    rumbleGain.gain.setTargetAtTime(E.rumbleBaseGain + speedNorm * E.rumbleSpeedGain, now, 0.15);
+    rumbleOsc.frequency.setTargetAtTime(E.rumbleBaseFreq + speedNorm * E.rumbleFreqGain, now, 0.12);
+    rumbleGain.gain.setTargetAtTime(E.rumbleBaseGain + speedNorm * E.rumbleAmpGain, now, 0.15);
 
     // Dual turbine whine
-    const t1 = E.turbine1BaseFreq + speedNorm * E.turbineSpeedGain;
-    const t2 = E.turbine2BaseFreq + speedNorm * E.turbineSpeedGain;
+    const t1 = E.turbine1BaseFreq + speedNorm * E.turbineFreqGain;
+    const t2 = E.turbine2BaseFreq + speedNorm * E.turbineFreqGain;
     turbine1.frequency.setTargetAtTime(t1, now, 0.15);
     turbine2.frequency.setTargetAtTime(t2, now, 0.15);
     turbineFilter.frequency.setTargetAtTime((t1 + t2) * 0.5, now, 0.15);
-    turbineGain.gain.setTargetAtTime(E.turbineBaseGain + speedNorm * E.turbineSpeedGain, now, 0.15);
+    turbineGain.gain.setTargetAtTime(E.turbineBaseGain + speedNorm * E.turbineAmpGain, now, 0.15);
 
     // Jet exhaust hiss
     hissGain.gain.setTargetAtTime(E.hissBaseGain + speedNorm * E.hissSpeedGain, now, 0.15);
