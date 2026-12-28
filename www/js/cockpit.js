@@ -7,7 +7,7 @@
 
 import { BUILDINGS } from './cockpit/buildings.js';
 import { FLYOVERS } from './cockpit/flyovers.js';
-import { PARKS, ROADS, PAVEMENT, FURNITURE, NEON, ATMOSPHERE } from './cockpit/worldLook.js';
+import { PARKS, ROADS, PAVEMENT, FURNITURE, NEON, ATMOSPHERE } from './cockpit/worldlook.js';
 
 export const COCKPIT = {
   budgets: {
