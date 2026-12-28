@@ -583,7 +583,7 @@ deckTopYOffset: 0.06,
   traffic: {
     enabled: true,
     count: 100,
-    wantedEvery: 100,
+    wantedEvery: 12,
     speed: 20,
     roadTypes: ['coastal', 'arterial', 'main'],
     laneOffsetFraction: 0.2,
@@ -603,7 +603,7 @@ palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#55
   crowd: {
     enabled: true,
     count: 350,
-    suspiciousEvery: 100,
+    suspiciousEvery: 25,
     templates: ['hat_coat', 'bare_head', 'tall_thin', 'dress', 'worker', 'child'],
     templateWeights: [20, 30, 10, 20, 15, 5],
     color: '#06080c',
@@ -687,5 +687,41 @@ skipAngleEnd: 1.1,
       { line: "That vehicle's idling. Wait and see.", reply: "Or don't. We're on patrol." },
       { line: "Dark car, dark windows. Noted.", reply: "We'll circle back." }
     ]
+  },
+
+  combat: {
+    enabled: true,
+
+    lockRange: 520,
+    lockConeDeg: 26,
+
+    rocketSpeed: 260,
+    rocketLife: 2.6,
+    rocketCooldown: 0.7,
+    rocketDamage: 70,
+
+    bombCooldown: 0.95,
+    bombGravity: 46,
+    bombGroundY: 1.9,
+    bombBlast: 24,
+    bombDamage: 140,
+
+    carHp: 90,
+    carPoints: 450,
+    carRadius: 3.4,
+    carRespawn: 22,
+
+    boatCount: 3,
+    boatHp: 140,
+    boatPoints: 700,
+    boatRadius: 5.0,
+    boatSpeed: 9,
+    boatOrbitFactor: 1.16,
+    boatWaterY: 0.35,
+    boatRespawn: 16,
+
+    personRadius: 1.3,
+    suspectPoints: 250,
+    civilianPenalty: 400
   }
 };
