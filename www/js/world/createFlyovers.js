@@ -35,7 +35,7 @@ function nearestCurveU(curve, x, z, samples = 80) {
     const dSq = dx * dx + dz * dz;
     if (dSq < bestDistSq) {
       bestDistSq = dSq;
-      bestU = u;
+bestU = u;
     }
   }
   const step = 1 / samples;
@@ -64,7 +64,7 @@ function pushOutwardTriangle(positions, indices, a, b, c, ex, ey, ez) {
   const cx = positions[c * 3], cy = positions[c * 3 + 1], cz = positions[c * 3 + 2];
 
   const e1x = bx - ax, e1y = by - ay, e1z = bz - az;
-  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
 
   const nx = e1y * e2z - e1z * e2y;
   const ny = e1z * e2x - e1x * e2z;
@@ -106,7 +106,7 @@ function buildDeckGeometry(samples, halfWidth, thickness) {
 
   for (let i = 0; i < n - 1; i++) {
     const a = i * 4;
-    const b = (i + 1) * 4;
+const b = (i + 1) * 4;
 
     const n1x = samples[i].nx;
     const n1z = samples[i].nz;
@@ -134,7 +134,7 @@ function buildDeckGeometry(samples, halfWidth, thickness) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setIndex(indices);
-  geo.computeVertexNormals();
+geo.computeVertexNormals();
   geo.computeBoundingSphere();
   return geo;
 }
@@ -168,8 +168,7 @@ export function createFlyovers(worldData, topY) {
   const roads = worldData.roads || [];
   const elevatedIds = new Set(F.elevatedRoadIds || []);
   const elevatedTypes = new Set(F.elevatedRoadTypes || []);
-
-  const isElevatedCandidate = (road) =>
+const isElevatedCandidate = (road) =>
     elevatedIds.has(road.id) || elevatedTypes.has(road.type);
 
   const isMajorCrossing = (road) => {
@@ -199,7 +198,7 @@ export function createFlyovers(worldData, topY) {
       if (!isMajorCrossing(A.road) || !isMajorCrossing(B.road)) continue;
 
       const samplesA = A.curve.getPoints(Math.max(24, Math.round(A.length / 20)));
-      const samplesB = B.curve.getPoints(Math.max(24, Math.round(B.length / 20)));
+const samplesB = B.curve.getPoints(Math.max(24, Math.round(B.length / 20)));
 
       for (let a = 0; a < samplesA.length - 1; a++) {
         for (let b = 0; b < samplesB.length - 1; b++) {
@@ -222,7 +221,7 @@ export function createFlyovers(worldData, topY) {
               if (r.type === 'coastal') return 3;
               if (r.type === 'arterial') return 2;
               return 1;
-            };
+};
             elevated = score(A.road) >= score(B.road) ? A : B;
           }
 
@@ -262,7 +261,7 @@ export function createFlyovers(worldData, topY) {
   });
 
   const barrierTopMat = new THREE.MeshStandardMaterial({
-    color: F.barrierTopColor,
+color: F.barrierTopColor,
     roughness: 0.8,
     metalness: 0.08
   });
@@ -302,8 +301,7 @@ export function createFlyovers(worldData, topY) {
 
   const dummy = new THREE.Object3D();
   const totalElev = F.deckHeight + F.deckThickness;
-
-  selected.forEach((c) => {
+selected.forEach((c) => {
     const { elevated, x, z } = c;
     const road = elevated.road;
     const curve = elevated.curve;
@@ -312,7 +310,7 @@ export function createFlyovers(worldData, topY) {
     const width = elevated.width;
 
     const uCenter = nearestCurveU(curve, x, z, 80);
-    const dCenter = uCenter * length;
+    let dCenter = uCenter * length;
 
     const halfDeck = Math.max(18, F.intersectionDetectRadius * 0.8);
     const rampLen = Math.min(F.rampLength, length * 0.28);
@@ -337,7 +335,7 @@ export function createFlyovers(worldData, topY) {
 
     const dDeckStart = dCenter - halfDeck;
     const dDeckEnd = dCenter + halfDeck;
-    const deckWidth = Math.max(10, width * F.deckWidthFactor);
+const deckWidth = Math.max(10, width * F.deckWidthFactor);
     const halfDeckWidth = deckWidth / 2;
     const baseRoadY = topY + R.surfaceYOffset;
 
@@ -367,7 +365,7 @@ export function createFlyovers(worldData, topY) {
       if (dRaw >= dDeckStart && dRaw <= dDeckEnd) {
         elev = totalElev;
       } else if (dRaw > dStart && dRaw < dDeckStart) {
-        elev = totalElev * smoothstep((dRaw - dStart) / Math.max(1, dDeckStart - dStart));
+elev = totalElev * smoothstep((dRaw - dStart) / Math.max(1, dDeckStart - dStart));
       } else if (dRaw > dDeckEnd && dRaw < dEnd) {
         elev = totalElev * smoothstep((dEnd - dRaw) / Math.max(1, dEnd - dDeckEnd));
       }
@@ -404,7 +402,7 @@ export function createFlyovers(worldData, topY) {
       const mz = (s1.z + s2.z) / 2;
       const myTop = (s1.yTop + s2.yTop) / 2;
       const dx = s2.x - s1.x;
-      const dz = s2.z - s1.z;
+const dz = s2.z - s1.z;
       const segLen = Math.hypot(dx, dz);
       if (segLen < 0.01) continue;
 
@@ -443,7 +441,7 @@ export function createFlyovers(worldData, topY) {
 
     // Deck streetlights
     const deckLen = dDeckEnd - dDeckStart;
-    const lightStep = Math.min(F.deckLightSpacing, Math.max(14, deckLen * 0.45));
+const lightStep = Math.min(F.deckLightSpacing, Math.max(14, deckLen * 0.45));
     let lightAccum = 0;
 
     for (let i = 0; i < samples.length - 1; i++) {
@@ -473,7 +471,7 @@ export function createFlyovers(worldData, topY) {
 
           deckLightPoleItems.push({
             x: lx,
-            y: myTop + poleH / 2,
+y: myTop + poleH / 2,
             z: lz,
             sx: 0.16,
             sy: poleH,
@@ -513,7 +511,7 @@ export function createFlyovers(worldData, topY) {
         if (segLen < 0.01) continue;
 
         const tx = dx / segLen;
-        const tz = dz / segLen;
+const tz = dz / segLen;
         const yaw = Math.atan2(tx, tz);
 
         underpassShadowItems.push({
@@ -548,7 +546,7 @@ export function createFlyovers(worldData, topY) {
         elev = totalElev;
       } else if (d > dStart && d < dDeckStart) {
         elev = totalElev * smoothstep((d - dStart) / Math.max(1, dDeckStart - dStart));
-      } else if (d > dDeckEnd && d < dEnd) {
+} else if (d > dDeckEnd && d < dEnd) {
         elev = totalElev * smoothstep((dEnd - d) / Math.max(1, dEnd - dDeckEnd));
       }
 
@@ -580,7 +578,7 @@ export function createFlyovers(worldData, topY) {
       if (d >= dDeckStart && d <= dDeckEnd) {
         elev = totalElev;
       } else if (d > dStart && d < dDeckStart) {
-        elev = totalElev * smoothstep((d - dStart) / Math.max(1, dDeckStart - dStart));
+elev = totalElev * smoothstep((d - dStart) / Math.max(1, dDeckStart - dStart));
       } else if (d > dDeckEnd && d < dEnd) {
         elev = totalElev * smoothstep((dEnd - d) / Math.max(1, dEnd - dDeckEnd));
       }
@@ -622,7 +620,7 @@ export function createFlyovers(worldData, topY) {
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
 
   if (barrierItems.length > 0) {
-    const barriers = new THREE.InstancedMesh(unitBox, barrierMat, barrierItems.length);
+const barriers = new THREE.InstancedMesh(unitBox, barrierMat, barrierItems.length);
     barriers.name = 'Flyover_Barriers';
     barrierItems.forEach((it, i) => {
       dummy.position.set(it.x, it.y, it.z);
@@ -651,7 +649,7 @@ export function createFlyovers(worldData, topY) {
 
   if (pierItems.length > 0) {
     const piers = new THREE.InstancedMesh(unitBox, pierMat, pierItems.length);
-    piers.name = 'Flyover_Piers';
+piers.name = 'Flyover_Piers';
     pierItems.forEach((it, i) => {
       dummy.position.set(it.x, it.y, it.z);
       dummy.rotation.set(0, it.ry, 0);
@@ -682,7 +680,7 @@ export function createFlyovers(worldData, topY) {
     dashes.name = 'Flyover_Dashes';
     dashItems.forEach((it, i) => {
       dummy.position.set(it.x, it.y, it.z);
-      dummy.rotation.set(0, it.ry, 0);
+dummy.rotation.set(0, it.ry, 0);
       dummy.scale.set(it.sx, it.sy, it.sz);
       dummy.updateMatrix();
       dashes.setMatrixAt(i, dummy.matrix);
@@ -710,7 +708,7 @@ export function createFlyovers(worldData, topY) {
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, deckLightBulbItems.length);
     bulbs.name = 'Flyover_Light_Bulbs';
     deckLightBulbItems.forEach((it, i) => {
-      dummy.position.set(it.x, it.y, it.z);
+dummy.position.set(it.x, it.y, it.z);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
