@@ -28,7 +28,7 @@
       <div class="splash-thunderoll">THUNDEROLL — HARBOUR CITY NIGHT PATROL</div>
       <div class="splash-motto">One island. Many lives.</div>
       <div class="splash-tap" id="splashTap">TAP TO BEGIN</div>
-    </div>
+</div>
   </div>
 
   <div class="hud-title">PARADISIO</div>
@@ -54,10 +54,23 @@
   </div>
 
   <script>
-    window.addEventListener('error', (e) => {
-      const el = document.getElementById('stats');
-      if (el) el.textContent = 'ERR: ' + (e.message || e.error || e);
-    });
+    (function () {
+      const show = (tag, msg) => {
+const el = document.getElementById('stats');
+        if (el) el.textContent = tag + ': ' + msg;
+      };
+
+      window.addEventListener('error', (e) => {
+        show('ERR', e.message || e.error || e);
+      });
+
+      // main.js runs as a module with top-level await, so a failure during
+      // world build arrives as a rejection, not as a window error.
+      window.addEventListener('unhandledrejection', (e) => {
+        const r = e.reason;
+        show('ERR', (r && (r.stack || r.message)) || r);
+      });
+    })();
 
     (function () {
       const splash = document.getElementById('splash');
