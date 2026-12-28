@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
+import { createEnemyFire } from './enemyFire.js';
 
 const _p = new THREE.Vector3();
 const _q = new THREE.Vector3();
@@ -25,8 +26,15 @@ export function createCombat({ scene, heli, targets }) {
     radioWho: '',
     radioUntil: 0,
     locked: null,
-    lockDistance: 0
+    lockDistance: 0,
+    hull: C.hullMax,
+    hullMax: C.hullMax,
+    hitFlashUntil: 0,
+    lastHitAt: -99999,
+    downUntil: 0
   };
+
+  const enemyFire = createEnemyFire({ scene, heli, targets });
 
   const rockets = [];
   const bombs = [];
@@ -34,7 +42,7 @@ export function createCombat({ scene, heli, targets }) {
 
   // ---------- shared geometry ----------
   const rocketBodyGeo = new THREE.CylinderGeometry(0.16, 0.16, 1.7, 6);
-  const rocketNoseGeo = new THREE.ConeGeometry(0.2, 0.7, 6);
+const rocketNoseGeo = new THREE.ConeGeometry(0.2, 0.7, 6);
   const rocketFlameGeo = new THREE.ConeGeometry(0.26, 1.5, 6);
   const rocketBodyMat = new THREE.MeshLambertMaterial({ color: '#c8ccd8' });
   const rocketNoseMat = new THREE.MeshBasicMaterial({ color: '#ff5533' });
@@ -53,7 +61,7 @@ const rocketFlameMat = new THREE.MeshBasicMaterial({
   const ringGeo = new THREE.RingGeometry(3.0, 6.2, 20);
   const flashBaseMat = new THREE.MeshBasicMaterial({
     color: '#ffd27a', transparent: true, opacity: 0.95,
-    blending: THREE.AdditiveBlending, depthWrite: false
+blending: THREE.AdditiveBlending, depthWrite: false
   });
   const ringBaseMat = new THREE.MeshBasicMaterial({
     color: '#ff8c42', transparent: true, opacity: 0.9, side: THREE.DoubleSide,
@@ -83,7 +91,7 @@ function say(who, text, seconds) {
   }
 
   function removeTarget(t) {
-    t.active = false;
+t.active = false;
     if (t.kind === 'boat') {
       t.setActive(false);
       t.respawnAt = C.boatRespawn;
@@ -115,7 +123,7 @@ t.respawnAt = C.carRespawn;
       const p = t.getPosition(_p);
       const d = Math.hypot(p.x - x, p.z - z);
       const dy = Math.abs(p.y - y);
-      if (d > radius + t.radius) continue;
+if (d > radius + t.radius) continue;
       if (dy > radius + 6) continue;
       hits += 1;
       t.hp -= damage;
@@ -125,7 +133,7 @@ t.respawnAt = C.carRespawn;
     return hits;
   }
 function fireRocket() {
-if (state.rocketCooldown > 0) return false;
+    if (state.rocketCooldown > 0) return false;
     state.rocketCooldown = C.rocketCooldown;
     const yaw = heli.group.rotation.y;
     const dir = forwardOf(heli, _q);
@@ -147,7 +155,7 @@ if (state.rocketCooldown > 0) return false;
 
     group.position.set(
       heli.group.position.x + dir.x * 3.2,
-      heli.group.position.y - 0.5,
+heli.group.position.y - 0.5,
       heli.group.position.z + dir.z * 3.2
     );
     scene.add(group);
@@ -158,7 +166,7 @@ if (state.rocketCooldown > 0) return false;
       vx: dir.x * C.rocketSpeed,
       vz: dir.z * C.rocketSpeed,
       startX: group.position.x,
-startZ: group.position.z,
+      startZ: group.position.z,
       age: 0
     });
     return true;
@@ -186,7 +194,7 @@ startZ: group.position.z,
     scene.add(group);
 
     const speed = heli.getTelemetry ? heli.getTelemetry().speed : 0;
-    bombs.push({
+bombs.push({
       mesh: group,
       vx: dir.x * (speed * 0.85),
       vz: dir.z * (speed * 0.85),
@@ -196,9 +204,42 @@ startZ: group.position.z,
     return true;
   }
 
+  function takeDamage(amount) {
+    const now = performance.now();
+    if (now < state.downUntil) return;
+    if (now - state.lastHitAt < 250) return; // one hit per quarter second
+
+    state.lastHitAt = now;
+    state.hull = Math.max(0, state.hull - amount);
+    state.hitFlashUntil = now + 260;
+
+    if (state.hull <= 0) {
+      state.downUntil = now + C.downSeconds * 1000;
+      say('CHIEF', 'You are hit. Get out of there. We are logging this.', 6);
+    }
+  }
+
+  function updateHull(dt) {
+    const now = performance.now();
+
+    if (state.downUntil > 0 && now >= state.downUntil) {
+      state.downUntil = 0;
+      state.hull = Math.round(C.hullMax * 0.6);
+      state.lastHitAt = now;
+      say('CO-PILOT', 'Hull patched. Stay off their guns.', 5);
+      return;
+    }
+
+    if (now < state.downUntil) return;
+
+    if (now - state.lastHitAt > C.hullRegenDelay * 1000 && state.hull < C.hullMax) {
+state.hull = Math.min(C.hullMax, state.hull + C.hullRegenPerSec * dt);
+    }
+  }
+
   function updateLock() {
     const pos = heli.group.position;
-const dir = forwardOf(heli, _q);
+    const dir = forwardOf(heli, _q);
     let best = null;
     let bestScore = Infinity;
 let bestDist = 0;
@@ -221,7 +262,7 @@ let bestDist = 0;
         bestScore = score;
         bestDist = dist;
         best = t;
-      }
+}
     }
     state.locked = best;
     state.lockDistance = best ? bestDist : 0;
@@ -230,7 +271,7 @@ let bestDist = 0;
   function update(dt) {
     clock += dt;
     if (state.rocketCooldown > 0) state.rocketCooldown -= dt;
-if (state.bombCooldown > 0) state.bombCooldown -= dt;
+    if (state.bombCooldown > 0) state.bombCooldown -= dt;
 
     // rockets
     for (let i = rockets.length - 1; i >= 0; i--) {
@@ -259,12 +300,12 @@ if (state.bombCooldown > 0) state.bombCooldown -= dt;
         const p = hit.getPosition(_p);
         spawnExplosion(p.x, Math.max(p.y, 1.4), p.z, hit.kind === 'boat');
         hit.hp -= C.rocketDamage;
-        if (hit.hp <= 0) removeTarget(hit);
+if (hit.hp <= 0) removeTarget(hit);
         else spawnExplosion(p.x, p.y, p.z, false);
         scene.remove(r.mesh);
         rockets.splice(i, 1);
         continue;
-}
+      }
 
       const travelled = Math.hypot(r.mesh.position.x - r.startX, r.mesh.position.z - r.startZ);
       if (r.age > C.rocketLife || travelled > C.rocketRangeMax || r.mesh.position.y < 0.8) {
@@ -317,6 +358,8 @@ if (state.bombCooldown > 0) state.bombCooldown -= dt;
       e.ringMat.opacity = 0.9 * (1 - t) * (1 - t);
     }
 
+    enemyFire.update(dt, takeDamage);
+    updateHull(dt);
     updateLock();
   }
 
