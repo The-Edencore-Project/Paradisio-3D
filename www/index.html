@@ -16,6 +16,8 @@
 <body>
   <canvas id="world"></canvas>
 
+  <div id="bootlog" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:44vh;overflow:auto;padding:10px 12px;background:rgba(8,3,3,0.94);border-top:2px solid #ff5a3c;color:#ffd9cf;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap;display:none;"></div>
+
   <div id="splash" class="splash">
     <div class="splash-inner">
       <div class="splash-kicker">ISLAND CITY</div>
@@ -23,12 +25,12 @@
       <div class="splash-lines">
         <p>They built paradise on the water.</p>
         <p>Now organised crime, terrorism and rogue states use it as a crossroads.</p>
-        <p>The city bought the best gunship money can make.</p>
+<p>The city bought the best gunship money can make.</p>
       </div>
       <div class="splash-thunderoll">THUNDEROLL — HARBOUR CITY NIGHT PATROL</div>
       <div class="splash-motto">One island. Many lives.</div>
       <div class="splash-tap" id="splashTap">TAP TO BEGIN</div>
-</div>
+    </div>
   </div>
 
   <div class="hud-title">PARADISIO</div>
@@ -47,7 +49,7 @@
         <button class="ctrl-btn small" id="btnDown" aria-label="Descend">▼</button>
       </div>
       <div class="pad-col">
-        <button class="ctrl-btn" id="btnForward" aria-label="Throttle">⏩</button>
+<button class="ctrl-btn" id="btnForward" aria-label="Throttle">⏩</button>
         <button class="ctrl-btn small" id="btnBackward" aria-label="Brake">⏪</button>
       </div>
     </div>
@@ -55,23 +57,33 @@
 
   <script>
     (function () {
-      const show = (tag, msg) => {
-const el = document.getElementById('stats');
-        if (el) el.textContent = tag + ': ' + msg;
+      const box = document.getElementById('bootlog');
+      const lines = [];
+
+      window.__boot = function (msg) {
+        lines.push(msg);
+        if (box) {
+          box.style.display = 'block';
+          box.textContent = lines.join('\n');
+        }
+        const splash = document.getElementById('splash');
+        if (splash && lines.length > 1) splash.style.display = 'none';
       };
 
-      window.addEventListener('error', (e) => {
-        show('ERR', e.message || e.error || e);
+      window.addEventListener('error', function (e) {
+        window.__boot('ERROR: ' + (e.message || e.error || e));
       });
 
-      // main.js runs as a module with top-level await, so a failure during
-      // world build arrives as a rejection, not as a window error.
-      window.addEventListener('unhandledrejection', (e) => {
+      window.addEventListener('unhandledrejection', function (e) {
         const r = e.reason;
-        show('ERR', (r && (r.stack || r.message)) || r);
+        window.__boot('REJECT: ' + ((r && (r.stack || r.message)) || r));
       });
-    })();
 
+      window.__boot('1 html loaded');
+    })();
+  </script>
+
+  <script>
     (function () {
       const splash = document.getElementById('splash');
       if (!splash) return;
@@ -85,6 +97,13 @@ const el = document.getElementById('stats');
       setTimeout(hide, 4200);
     })();
   </script>
-  <script type="module" src="./js/main.js"></script>
+
+  <script type="module">
+    window.__boot('2 importing main.js');
+    import('./js/main.js')
+      .then(() => window.__boot('3 main.js done, world built'))
+      .catch((e) => window.__boot('4 IMPORT FAIL: ' + ((e && (e.stack || e.message)) || e)));
+  </script>
+
 </body>
 </html>
