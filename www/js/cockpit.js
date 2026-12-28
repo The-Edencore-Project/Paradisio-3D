@@ -298,6 +298,26 @@ durationSeconds: 480,
     boatWaterY: 0.35,
     boatRespawn: 16,
 
+    hullMax: 100,
+    hullRegenPerSec: 2.5,
+    hullRegenDelay: 6,
+    downSeconds: 3,
+
+    enemyFire: {
+      carRange: 260,
+      carCooldown: 2.4,
+      carBurst: 3,
+      carDamage: 6,
+      boatRange: 320,
+      boatCooldown: 3.6,
+      boatBurst: 2,
+      boatDamage: 9,
+      bulletSpeed: 150,
+      bulletLife: 3.0,
+      bulletHitRadius: 4.5,
+      spreadDeg: 2.5
+    },
+
     personRadius: 1.3,
     suspectPoints: 250,
     civilianPenalty: 400
