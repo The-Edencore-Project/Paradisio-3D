@@ -8,6 +8,20 @@ function scaledMerge(parts) {
   return transformGeo(mergeGeos(parts), { sx: HS, sy: HS, sz: HS });
 }
 
+function makeBeamGradient() {
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.55, 'rgba(255,255,255,0.35)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 16, 128);
+  return new THREE.CanvasTexture(c);
+}
+
 export function createHelicopter(worldData) {
   const F = COCKPIT.flight;
 
@@ -15,31 +29,62 @@ export function createHelicopter(worldData) {
   group.name = 'Paradisio_Helicopter';
   group.rotation.order = 'YXZ';
 
-  const bodyMat = new THREE.MeshStandardMaterial({ color: '#33486b', roughness: 0.6, metalness: 0.2 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: '#0f141d', roughness: 0.7 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: '#0c131e', roughness: 0.25, metalness: 0.5 });
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: '#33486b',
+    roughness: 0.22,
+    metalness: 0.85,
+    envMapIntensity: 1.6
+  });
+  const darkMat = new THREE.MeshStandardMaterial({
+    color: '#0f141d',
+    roughness: 0.5,
+    metalness: 0.6,
+    envMapIntensity: 1.2
+  });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: '#0c131e',
+    roughness: 0.08,
+    metalness: 0.9,
+    envMapIntensity: 1.8
+  });
+
+  const fuselage = new THREE.CapsuleGeometry(0.72, 2.6, 8, 16);
+  fuselage.rotateX(Math.PI / 2);
+  fuselage.translate(0, 0.5, 0);
 
   const bodyMesh = new THREE.Mesh(
     scaledMerge([
-      new THREE.BoxGeometry(2.0, 1.0, 4.2),
-      transformGeo(new THREE.BoxGeometry(0.5, 0.5, 3.4), { y: 0.22, z: 3.4 }),
-      transformGeo(new THREE.BoxGeometry(0.14, 1.1, 0.75), { y: 0.75, z: 5.1 })
+      fuselage,
+      transformGeo(new THREE.CylinderGeometry(0.22, 0.3, 3.2, 12), {
+        x: 0, y: 0.55, z: 3.2, rx: Math.PI / 2
+      }),
+      transformGeo(new THREE.BoxGeometry(0.12, 1.0, 0.6), {
+        y: 0.95, z: 4.8
+      })
     ]),
     bodyMat
   );
   group.add(bodyMesh);
 
   const cockpit = new THREE.Mesh(
-    scaledMerge([transformGeo(new THREE.BoxGeometry(1.5, 0.72, 1.7), { y: 0.2, z: -1.9 })]),
+    scaledMerge([
+      transformGeo(new THREE.SphereGeometry(0.9, 16, 12), {
+        x: 0, y: 0.55, z: -1.25, sx: 0.95, sy: 0.72, sz: 1.15
+      })
+    ]),
     glassMat
   );
   group.add(cockpit);
 
   const darkMesh = new THREE.Mesh(
     scaledMerge([
-      transformGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 8), { y: 0.72 }),
-      transformGeo(new THREE.BoxGeometry(0.12, 0.12, 3.4), { x: -0.95, y: -0.82, z: 0.2 }),
-      transformGeo(new THREE.BoxGeometry(0.12, 0.12, 3.4), { x: 0.95, y: -0.82, z: 0.2 }),
+      transformGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 10), { y: 0.95 }),
+      transformGeo(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8), {
+        x: -0.95, y: -0.82, z: 0.2, rx: Math.PI / 2
+      }),
+      transformGeo(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8), {
+        x: 0.95, y: -0.82, z: 0.2, rx: Math.PI / 2
+      }),
       transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: -0.779, y: -0.55, z: -1.0 }),
       transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: -0.779, y: -0.55, z: 1.2 }),
       transformGeo(new THREE.BoxGeometry(0.1, 0.5, 0.1), { x: 0.779, y: -0.55, z: -1.0 }),
@@ -57,7 +102,7 @@ export function createHelicopter(worldData) {
     ]),
     darkMat
   );
-  mainRotor.position.set(0, 0.98 * HS, 0);
+  mainRotor.position.set(0, 1.05 * HS, 0);
   group.add(mainRotor);
 
   const tailBladeGeo = new THREE.BoxGeometry(0.06, 1.5, 0.24);
@@ -74,37 +119,41 @@ export function createHelicopter(worldData) {
   const navMat = new THREE.MeshBasicMaterial({ vertexColors: true });
   const navMesh = new THREE.Mesh(
     scaledMerge([
-      paintGeo(transformGeo(new THREE.SphereGeometry(0.12, 6, 6), { x: -1.05, y: 0.15, z: -0.6 }), '#ff3344'),
-      paintGeo(transformGeo(new THREE.SphereGeometry(0.12, 6, 6), { x: 1.05, y: 0.15, z: -0.6 }), '#33ff88')
+      paintGeo(transformGeo(new THREE.SphereGeometry(0.12, 8, 8), { x: -1.05, y: 0.15, z: -0.6 }), '#ff3344'),
+      paintGeo(transformGeo(new THREE.SphereGeometry(0.12, 8, 8), { x: 1.05, y: 0.15, z: -0.6 }), '#33ff88')
     ]),
     navMat
   );
   group.add(navMesh);
 
   const strobe = new THREE.Mesh(
-    transformGeo(new THREE.SphereGeometry(0.11, 6, 6), { sx: HS, sy: HS, sz: HS }),
+    transformGeo(new THREE.SphereGeometry(0.11, 8, 8), { sx: HS, sy: HS, sz: HS }),
     new THREE.MeshBasicMaterial({ color: '#ffffff' })
   );
-  strobe.position.set(0, 1.35 * HS, 5.3 * HS);
+  strobe.position.set(0, 1.45 * HS, 5.3 * HS);
   group.add(strobe);
 
+  const beamTex = makeBeamGradient();
   const searchBeamMat = new THREE.MeshBasicMaterial({
+    map: beamTex,
     color: '#9eeeff',
     transparent: true,
-    opacity: 0.05,
+    opacity: 0.14,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide
   });
-  const searchBeam = new THREE.Mesh(
-    transformGeo(new THREE.ConeGeometry(2.6, 9, 14, 1, true), { sx: HS, sy: HS, sz: HS }),
-    searchBeamMat
-  );
-  searchBeam.position.set(0, -4.8 * HS, -1.6 * HS);
+  const beamGeo = new THREE.ConeGeometry(3.4, 15, 18, 1, true);
+  beamGeo.translate(0, -7.5, 0);
+  beamGeo.rotateX(Math.PI / 2);
+  const searchBeam = new THREE.Mesh(beamGeo, searchBeamMat);
+  searchBeam.position.set(0, -0.5, -2.4);
+  searchBeam.rotation.x = -0.10;
   group.add(searchBeam);
 
   let speed = 0;
   let yaw = 0;
+  let yawInput = 0;
   let climbSpeed = 0;
 
   group.position.set(0, F.startAlt, F.startZ);
@@ -116,8 +165,10 @@ export function createHelicopter(worldData) {
   const maxRadius = islandRadius + F.boundRadiusMargin;
 
   function update(dt, controls, time) {
-    const turnInput = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
-    yaw += turnInput * F.yawRate * dt;
+    const turnRaw = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
+    const yawResp = F.yawResponse ?? 6;
+    yawInput += (turnRaw - yawInput) * Math.min(yawResp * dt, 1);
+    yaw += yawInput * F.yawRate * dt;
 
     if (controls.forward) {
       speed = Math.min(speed + F.accel * dt, F.maxSpeed);
@@ -181,7 +232,7 @@ export function createHelicopter(worldData) {
 
     group.rotation.y = yaw;
 
-    const targetRoll = turnInput * F.rollFactor;
+    const targetRoll = yawInput * F.rollFactor;
     const targetPitch = -(speed / F.maxSpeed) * F.pitchFactor - (climbSpeed / F.maxClimb) * 0.06;
 
     group.rotation.z += (targetRoll - group.rotation.z) * Math.min(F.attitudeLerp * dt, 1);
