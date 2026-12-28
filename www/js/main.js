@@ -131,7 +131,7 @@ scene.add(buildings);
 const nightLife = createNightLife(buildings, worldData);
 
 const palms = createPalms(worldData, topY);
-scene.add(palms);
+scene.add(palms.group);
 
 const harbour = createHarbour(worldData, topY);
 scene.add(harbour);
@@ -202,8 +202,7 @@ if (btnAudio) {
   });
 }
 
-const palmTrunks = palms.getObjectByName('Palm_Trunks');
-const palmCount = palmTrunks ? palmTrunks.count : 0;
+const palmCount = palms.palmCount || 0;
 
 const dashMesh = roads.getObjectByName('Road_Centre_Dashes');
 const dashCount = dashMesh ? dashMesh.count : 0;
@@ -246,8 +245,7 @@ function placeChaseCamera(dt, snap) {
   const desiredX = hx + Math.sin(yaw) * COCKPIT.camera.followBack;
   const desiredY = hy + COCKPIT.camera.followUp;
 const desiredZ = hz + Math.cos(yaw) * COCKPIT.camera.followBack;
-
-  if (snap) {
+if (snap) {
     camera.position.set(desiredX, desiredY, desiredZ);
   } else {
     const k = 1 - Math.exp(-COCKPIT.camera.lerp * dt);
@@ -275,7 +273,7 @@ const desiredZ = hz + Math.cos(yaw) * COCKPIT.camera.followBack;
   lookTarget.set(
     lowLookX * (1 - altBlend) + highLookX * altBlend,
 lowLookY * (1 - altBlend) + highLookY * altBlend,
-    lowLookZ * (1 - altBlend) + highLookZ * altBlend
+lowLookZ * (1 - altBlend) + highLookZ * altBlend
   );
   camera.lookAt(lookTarget);
 }
@@ -302,7 +300,7 @@ function updateFlightHud() {
   if (!flightHudEl) return;
 const t = heli.getTelemetry();
   const mph = Math.round(t.speed * 2.23694);
-  flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${mph} mph`;
+flightHudEl.textContent = `Height ${Math.round(t.altitude)} m · Speed ${mph} mph`;
 }
 
 updateStats();
@@ -321,6 +319,7 @@ function animate(now) {
   particles.update(elapsed);
   nightLife.update(elapsed);
   bonfires.update(elapsed);
+  palms.update(heli.group.position);
   dialogue.update(now);
   combatTargets.update(dt);
   combat.update(dt);
@@ -336,7 +335,7 @@ function animate(now) {
   scene.fog.near = baseFogNear + fogBlend * COCKPIT.atmosphere.fogNearAltExtra;
   scene.fog.far = baseFogFar + fogBlend * COCKPIT.atmosphere.fogFarAltExtra;
 const telemetry = heli.getTelemetry();
-  const distFromCentre = Math.hypot(heli.group.position.x, heli.group.position.z);
+const distFromCentre = Math.hypot(heli.group.position.x, heli.group.position.z);
   const overWater = distFromCentre > worldData.island.radiusX * 0.985;
   audio.update(telemetry, altitude, overWater);
 
