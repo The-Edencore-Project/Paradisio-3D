@@ -5,7 +5,6 @@ export const COCKPIT = {
     hardTriangles: 1000000
   },
 
-  // null = fresh per launch; a number = pinned for deterministic testing
   sessionSeed: null,
 
   renderer: {
@@ -43,11 +42,12 @@ export const COCKPIT = {
     accel: 52,
     brake: 64,
     drag: 0.38,
-    yawRate: 1.35,
+    yawRate: 0.95,
+    yawResponse: 6,
     waterMinAlt: 4.0,
     landClearance: 1.7,
     boundRadiusMargin: 1300,
-    rollFactor: 0.36,
+    rollFactor: 0.30,
     pitchFactor: 0.14,
     attitudeLerp: 6,
     mainRotorSpeed: 26,
@@ -121,7 +121,6 @@ export const COCKPIT = {
       'downtown_ew_mid',
       'east_avenue',
       'north_arterial',
-      'northeast_arterial',
       'south_arterial'
     ],
     maxFlyovers: 10,
@@ -269,18 +268,18 @@ export const COCKPIT = {
   },
 
   atmosphere: {
-    ambientColor: '#334155',
-    ambientIntensity: 0.55,
-    moonLightColor: '#bfdbfe',
-    moonLightIntensity: 0.75,
+    ambientColor: '#4a5b7a',
+    ambientIntensity: 0.90,
+    moonLightColor: '#dbeafe',
+    moonLightIntensity: 1.40,
     moonLightPosition: [-860, 1300, 650],
     shadowMapSize: 1024,
     harbourGlowColor: '#38bdf8',
-    harbourGlowIntensity: 1.4,
+    harbourGlowIntensity: 1.6,
     harbourGlowDistance: 1300,
     harbourGlowPosition: [1095, 130, 375],
     downtownGlowColor: '#ffd166',
-    downtownGlowIntensity: 1.8,
+    downtownGlowIntensity: 2.0,
     downtownGlowDistance: 1600,
     downtownGlowPosition: [0, 160, -115],
     moonPosition: [-2800, 1860, -4540],
@@ -314,7 +313,7 @@ export const COCKPIT = {
 
   water: {
     size: 14000,
-    color: '#0c2c40',
+    color: '#10384f',
     roughness: 0.35,
     metalness: 0.25,
     edgeColor: '#38bdf8',
@@ -325,7 +324,7 @@ export const COCKPIT = {
   },
 
   buildings: {
-    windowLitScale: 0.35,
+    windowLitScale: 0.65,
     palettes: {
       warmDim: ['#e0b070', '#d0a060', '#c09050', '#b08448'],
       warmBright: ['#ffd488', '#ffc070', '#f0b060', '#e0a050'],
@@ -381,7 +380,7 @@ export const COCKPIT = {
     luxuryDRange: 12,
     luxuryMinH: 60,
     luxuryHRange: 70,
-    luxuryRoadIds: ['east_avenue', 'northeast_arterial', 'north_arterial', 'south_arterial'],
+    luxuryRoadIds: ['east_avenue', 'north_arterial', 'south_arterial'],
     luxuryWindow: { floorH: 3.2, colSpacing: 3.6, winW: 1.6, winH: 1.8, litChance: 0.05, baseOffset: 3.5 },
 
     podium: { floorH: 2.9, colSpacing: 5.5, winW: 3.0, winH: 2.4, litChance: 0.4, baseOffset: 0.4 },
@@ -393,7 +392,7 @@ export const COCKPIT = {
     hotelFallbackStep: 70,
     hotelClearance: 8.5,
     hotelPlinth: { pad: 1.2, height: 0.30, color: '#33353c' },
-    hotelRoadIds: ['harbour_road', 'east_avenue', 'harbour_quay_1', 'harbour_quay_2'],
+    hotelRoadIds: ['harbour_road', 'east_avenue'],
     hotelMinW: 38,
     hotelWRange: 20,
     hotelMinD: 24,
@@ -412,7 +411,7 @@ export const COCKPIT = {
     apartmentCornerClearance: 4.0,
     apartmentClearance: 7.5,
     apartmentDowntownExclusion: 420,
-    apartmentRoadIds: ['east_avenue', 'north_arterial', 'northeast_arterial', 'south_arterial', 'west_link'],
+    apartmentRoadIds: ['east_avenue', 'north_arterial', 'south_arterial', 'west_link'],
     apartmentMinW: 22,
     apartmentWRange: 12,
     apartmentMinD: 14,
@@ -583,9 +582,9 @@ export const COCKPIT = {
 
   traffic: {
     enabled: true,
-    count: 200,
+    count: 100,
     wantedEvery: 100,
-    speed: 22,
+    speed: 20,
     roadTypes: ['coastal', 'arterial', 'main'],
     laneOffsetFraction: 0.2,
     cabinColor: '#1a1d24',
@@ -595,10 +594,9 @@ export const COCKPIT = {
     glowSize: 4.5,
     palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#555a62'],
     variants: [
-      { name: 'car',   weight: 65, length: 4.2, width: 1.9, height: 0.65, wheelRadius: 0.38 },
-      { name: 'van',   weight: 15, length: 5.0, width: 2.0, height: 1.40, wheelRadius: 0.42 },
-      { name: 'lorry', weight: 8,  length: 6.5, width: 2.2, height: 1.80, wheelRadius: 0.50 },
-      { name: 'bike',  weight: 12, length: 2.0, width: 0.6, height: 0.50, wheelRadius: 0.30 }
+      { name: 'car',   weight: 55, length: 4.2, width: 1.9, height: 0.65, wheelRadius: 0.38 },
+      { name: 'van',   weight: 24, length: 5.0, width: 2.0, height: 1.40, wheelRadius: 0.42 },
+      { name: 'lorry', weight: 21, length: 6.5, width: 2.2, height: 1.80, wheelRadius: 0.50 }
     ]
   },
 
@@ -620,6 +618,39 @@ export const COCKPIT = {
     heightScaleRange: [0.92, 1.08],
     placementOffsetFraction: 0.35,
     faceRoadChance: 0.7
+  },
+
+  bonfires: {
+    count: 50,
+    skipAngleStart: -0.1,
+    skipAngleEnd: 1.1,
+    radiusFactor: 1.0,
+    peoplePerFire: 6,
+    peopleRadiusMin: 3.5,
+    peopleRadiusMax: 5.5,
+    fireHeight: 4.0,
+    flameRadius: 1.3,
+    flameOpacity: 0.85,
+    glowSize: 11,
+    glowColor: '#ffb347',
+    logColor: '#3a2a1c',
+    personColor: '#080a0e',
+    rimColor: '#ffb347',
+    rimPointSize: 4,
+    rimOpacity: 0.8
+  },
+
+  nightLife: {
+    enabled: true,
+    startMinutes: 30,
+    durationSeconds: 480,
+    toggleEverySeconds: 0.5,
+    toggleChance: 0.015,
+    offDim: 0.06,
+    tvSleepBase: 0.75,
+    tvSleepRange: 0.35,
+    normalSleepBase: 0.05,
+    normalSleepRange: 0.85
   },
 
   dialogue: {
