@@ -1,5 +1,5 @@
 export const AUDIO_CONFIG = {
-  masterVolume: 0.82,
+  masterVolume: 1.0,
   enabledByDefault: true,
   loadTimeoutMs: 3000,
 
@@ -10,47 +10,47 @@ export const AUDIO_CONFIG = {
     chopBaseFreq: 7.0,
     chopSpeedGain: 3.6,
     lowpassFreq: 190,
-    baseGain: 0.26,
-    speedGain: 0.12
+    baseGain: 0.50,
+    speedGain: 0.28
   },
 
   engine: {
     rumbleBaseFreq: 62,
     rumbleSpeedGain: 22,
     rumbleLowpassFreq: 140,
-    rumbleBaseGain: 0.16,
-    rumbleSpeedGain: 0.08,
+    rumbleBaseGain: 0.30,
+    rumbleSpeedGain: 0.16,
 
     turbine1BaseFreq: 680,
     turbine2BaseFreq: 710,
     turbineSpeedGain: 260,
     turbineQ: 4.2,
-    turbineBaseGain: 0.045,
-    turbineSpeedGain: 0.035,
+    turbineBaseGain: 0.09,
+    turbineSpeedGain: 0.08,
 
     hissBandpassFreq: 1450,
     hissQ: 0.7,
-    hissBaseGain: 0.03,
-    hissSpeedGain: 0.07,
+    hissBaseGain: 0.06,
+    hissSpeedGain: 0.14,
 
     bladeSlapNoiseFreq: 520,
     bladeSlapNoiseQ: 1.1,
     bladeSlapBaseRate: 6.6,
     bladeSlapSpeedRate: 3.4,
-    bladeSlapBaseGain: 0.14,
-    bladeSlapSpeedGain: 0.08
+    bladeSlapBaseGain: 0.30,
+    bladeSlapSpeedGain: 0.18
   },
 
   ambience: {
     waveLowpassFreq: 420,
     waveSwellFreq: 0.14,
     waveSwellDepth: 0.14,
-    waveBaseGain: 0.085,
-    waveWaterGain: 0.105,
-    waveLandGain: 0.02,
+    waveBaseGain: 0.12,
+    waveWaterGain: 0.16,
+    waveLandGain: 0.04,
     windBandpassFreq: 380,
     windQ: 0.8,
-    windMaxGain: 0.11
+    windMaxGain: 0.14
   },
 
   particles: {
