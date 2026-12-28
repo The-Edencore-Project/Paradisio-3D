@@ -125,7 +125,7 @@ t.respawnAt = C.carRespawn;
     return hits;
   }
 function fireRocket() {
-    if (state.rocketCooldown > 0) return false;
+if (state.rocketCooldown > 0) return false;
     state.rocketCooldown = C.rocketCooldown;
     const yaw = heli.group.rotation.y;
     const dir = forwardOf(heli, _q);
@@ -157,7 +157,7 @@ function fireRocket() {
 }
 
   function fireBomb() {
-    if (state.bombCooldown > 0) return false;
+if (state.bombCooldown > 0) return false;
     state.bombCooldown = C.bombCooldown;
     const yaw = heli.group.rotation.y;
     const dir = forwardOf(heli, _q);
@@ -194,8 +194,9 @@ function fireRocket() {
     let best = null;
     let bestScore = Infinity;
 let bestDist = 0;
-    for (const t of list) {
+for (const t of list) {
       if (!t.active) continue;
+      if (t.lockable === false) continue;
       const p = t.getPosition(_p);
       const dx = p.x - pos.x;
       const dy = p.y - pos.y;
@@ -222,8 +223,7 @@ let bestDist = 0;
     clock += dt;
     if (state.rocketCooldown > 0) state.rocketCooldown -= dt;
     if (state.bombCooldown > 0) state.bombCooldown -= dt;
-
-    // rockets
+// rockets
     for (let i = rockets.length - 1; i >= 0; i--) {
 const r = rockets[i];
       r.age += dt;
@@ -254,7 +254,7 @@ const r = rockets[i];
 
       if (r.age > C.rocketLife || r.mesh.position.y < 0.8) {
         spawnExplosion(r.mesh.position.x, Math.max(r.mesh.position.y, 1.2), r.mesh.position.z, false);
-        scene.remove(r.mesh);
+scene.remove(r.mesh);
         rockets.splice(i, 1);
 }
     }
