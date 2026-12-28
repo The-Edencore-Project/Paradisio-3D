@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { COCKPIT } from '../cockpit.js';
 
 const _dir = new THREE.Vector3();
+const _from = new THREE.Vector3();
+const _z = new THREE.Vector3(0, 0, 1);
 
-// Enemy return fire: gun cars and narco boats shoot at the helicopter.
-// Bullets are simple tracers travelling in a straight line; no gravity.
+// Enemy return fire.
+// Gun cars work in crews of three: they halt, bunch up, and fire volleys together.
+// Narco boats fire on their own.
 export function createEnemyFire({ scene, heli, targets }) {
-  const C = COCKPIT.combat;
   const E = COCKPIT.combat.enemyFire;
   const list = targets.list;
 
@@ -29,40 +31,78 @@ export function createEnemyFire({ scene, heli, targets }) {
     depthWrite: false
   });
 
-  function aimPoint(target, out) {
-    const p = target.getPosition(out);
-    p.y += target.kind === 'boat' ? 2.6 : 1.4;
-return p;
+  // ---------- crews ----------
+  const crews = [];
+const carTargets = list.filter((t) => t.kind === 'car' && t.car);
+
+  for (const t of carTargets) {
+    t.baseSpeed = t.car.speed;
   }
 
-  function spread() {
+  const byRoad = new Map();
+  for (const t of carTargets) {
+    const entry = t.car.roadEntry;
+    const key = entry && entry.road ? entry.road.id : 'road';
+    if (!byRoad.has(key)) byRoad.set(key, []);
+    byRoad.get(key).push(t);
+  }
+
+  for (const group of byRoad.values()) {
+    group.sort((a, b) => a.car.dist - b.car.dist);
+    for (let i = 0; i < group.length; i += E.squadSize) {
+      crews.push({
+        members: group.slice(i, i + E.squadSize),
+        state: 'idle',
+        volleyTimer: 0
+      });
+    }
+  }
+
+  function halt(member, on) {
+    if (!member.car) return;
+    member.car.speed = on ? 0 : member.baseSpeed;
+  }
+
+  function bunch(crew, dt) {
+    const alive = crew.members.filter((m) => m.active && m.car);
+    if (!alive.length) return;
+    const lead = alive[0].car;
+
+    for (let i = 1; i < alive.length; i++) {
+      const m = alive[i];
+const target = lead.dist - i * E.bunchSpacing * lead.dir;
+      m.car.dist += (target - m.car.dist) * Math.min(1, dt * 2.2);
+    }
+  }
+
+  function spreadErr(dist) {
     const s = (E.spreadDeg * Math.PI) / 180;
-    return (Math.random() - 0.5) * s;
+    return 0.006 * dist + (Math.random() - 0.5) * s;
   }
 
   function fire(target, count, damage) {
-    const from = aimPoint(target, new THREE.Vector3());
+    const p = target.getPosition(_from);
+    p.y += target.kind === 'boat' ? 2.6 : 1.4;
     const heliPos = heli.group.position;
 
     for (let i = 0; i < count; i++) {
-      _dir.set(heliPos.x - from.x, heliPos.y - from.y, heliPos.z - from.z);
+      _dir.set(heliPos.x - p.x, heliPos.y - p.y, heliPos.z - p.z);
       const dist = _dir.length() || 1;
       _dir.normalize();
 
-      // aim error grows with distance: close shots are dangerous, long shots are a warning
-      const error = 0.006 * dist + spread();
-      _dir.x += (Math.random() - 0.5) * error;
-      _dir.y += (Math.random() - 0.5) * error;
-      _dir.z += (Math.random() - 0.5) * error;
+      const err = spreadErr(dist);
+      _dir.x += (Math.random() - 0.5) * err;
+      _dir.y += (Math.random() - 0.5) * err;
+      _dir.z += (Math.random() - 0.5) * err;
       _dir.normalize();
 
       const mesh = new THREE.Mesh(tracerGeo, tracerMat);
-      mesh.position.copy(from);
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), _dir.clone());
+      mesh.position.copy(p);
+      mesh.quaternion.setFromUnitVectors(_z, _dir.clone());
       scene.add(mesh);
 
       const flash = new THREE.Mesh(muzzleGeo, muzzleMat);
-flash.position.copy(from);
+flash.position.copy(p);
       scene.add(flash);
       setTimeout(() => {
         scene.remove(flash);
@@ -79,33 +119,77 @@ flash.position.copy(from);
     }
   }
 
-  function update(dt, onHit) {
-    const heliPos = heli.group.position;
+  function updateCrews(dt, heliPos) {
+    for (const crew of crews) {
+      let alive = 0;
+      let nearest = Infinity;
 
-    // ---------- firing ----------
-    for (const t of list) {
-      if (!t.active) continue;
-      if (t.kind !== 'car' && t.kind !== 'boat') continue;
+      for (const m of crew.members) {
+        if (!m.active) continue;
+        alive += 1;
+        const p = m.getPosition(_from);
+        const d = Math.hypot(p.x - heliPos.x, p.y - heliPos.y, p.z - heliPos.z);
+        if (d < nearest) nearest = d;
+      }
 
-      const cfg = t.kind === 'car'
-        ? { range: E.carRange, cooldown: E.carCooldown, burst: E.carBurst, damage: E.carDamage }
-        : { range: E.boatRange, cooldown: E.boatCooldown, burst: E.boatBurst, damage: E.boatDamage };
-
-      const p = t.getPosition(new THREE.Vector3());
-      const dist = Math.hypot(p.x - heliPos.x, p.y - heliPos.y, p.z - heliPos.z);
-      if (dist > cfg.range) {
-        if (t.fireTimer) t.fireTimer = Math.min(t.fireTimer, cfg.cooldown * 0.5);
+      if (!alive) {
+        crew.state = 'idle';
         continue;
       }
 
-      t.fireTimer = (t.fireTimer || 0) + dt;
-      if (t.fireTimer >= cfg.cooldown) {
-        t.fireTimer = 0;
-        fire(t, cfg.burst, cfg.damage);
+      if (crew.state === 'idle') {
+        if (nearest < E.engageRange) {
+          crew.state = 'engaging';
+          crew.volleyTimer = 0.35;
+          for (const m of crew.members) halt(m, true);
+        }
+        continue;
+}
+
+      if (nearest > E.disengageRange) {
+        crew.state = 'idle';
+        for (const m of crew.members) halt(m, false);
+        continue;
+      }
+
+      bunch(crew, dt);
+
+      crew.volleyTimer -= dt;
+      if (crew.volleyTimer <= 0) {
+        crew.volleyTimer = E.squadVolley;
+        let stagger = 0;
+        for (const m of crew.members) {
+          if (!m.active) continue;
+          const shooter = m;
+          setTimeout(() => {
+            if (shooter.active) fire(shooter, E.carBurst, E.carDamage);
+          }, Math.round(stagger * 1000));
+          stagger += E.carStagger;
+        }
       }
     }
+  }
 
-    // ---------- bullets ----------
+  function updateBoats(dt, heliPos) {
+    for (const t of list) {
+      if (!t.active || t.kind !== 'boat') continue;
+      const p = t.getPosition(_from);
+      const dist = Math.hypot(p.x - heliPos.x, p.y - heliPos.y, p.z - heliPos.z);
+      if (dist > E.boatRange) continue;
+      t.fireTimer = (t.fireTimer || 0) + dt;
+      if (t.fireTimer >= E.boatCooldown) {
+        t.fireTimer = 0;
+        fire(t, E.boatBurst, E.boatDamage);
+      }
+    }
+  }
+
+  function update(dt, onHit) {
+    const heliPos = heli.group.position;
+
+    updateCrews(dt, heliPos);
+    updateBoats(dt, heliPos);
+
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       b.age += dt;
@@ -116,9 +200,8 @@ flash.position.copy(from);
       const dx = heliPos.x - b.mesh.position.x;
       const dy = heliPos.y - b.mesh.position.y;
       const dz = heliPos.z - b.mesh.position.z;
-      const hit = Math.sqrt(dx * dx + dy * dy + dz * dz) < E.bulletHitRadius;
 
-      if (hit) {
+      if (Math.sqrt(dx * dx + dy * dy + dz * dz) < E.bulletHitRadius) {
         onHit(b.damage);
         scene.remove(b.mesh);
         bullets.splice(i, 1);
@@ -132,5 +215,5 @@ flash.position.copy(from);
     }
   }
 
-  return { update, bullets };
+  return { update, bullets, crews };
 }
