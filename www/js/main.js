@@ -41,7 +41,6 @@ const response = await fetch('./data/world.json');
 const worldData = await response.json();
 
 worldData.roads = prepareRoadNetwork(worldData.roads);
-
 const sessionSeed = COCKPIT.sessionSeed != null
   ? (COCKPIT.sessionSeed >>> 0)
   : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
@@ -73,14 +72,16 @@ canvas.addEventListener('webglcontextlost', (event) => {
 
 canvas.addEventListener('webglcontextrestored', () => {
   contextLost = false;
-  console.info('WebGL context restored');
+console.info('WebGL context restored');
 }, false);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(worldData.night.skyColour);
 
-const envMap = createEnvironment(renderer);
-scene.environment = envMap;
+if (COCKPIT.renderer.useEnvironmentMap) {
+  const envMap = createEnvironment(renderer);
+  scene.environment = envMap;
+}
 
 const camera = new THREE.PerspectiveCamera(
   worldData.camera.fov,
@@ -113,7 +114,6 @@ scene.add(roads);
 const flyovers = createFlyovers(worldData, topY);
 scene.add(flyovers);
 const flyoverZones = flyovers.userData.zones || [];
-
 const pavements = createPavements(worldData, topY, flyoverZones);
 scene.add(pavements);
 
@@ -151,7 +151,6 @@ scene.add(traffic.group);
 
 const crowd = createCrowd(worldData, topY, sessionSeed);
 scene.add(crowd.group);
-
 let sceneTriangles = countSceneTriangles(scene);
 if (sceneTriangles > COCKPIT.budgets.targetTriangles) {
   const before = sceneTriangles;
@@ -183,7 +182,7 @@ function unlockAudioOnce() {
 
 if (btnAudio) {
   btnAudio.addEventListener('pointerdown', (e) => e.stopPropagation());
-  btnAudio.addEventListener('click', (e) => {
+btnAudio.addEventListener('click', (e) => {
     e.stopPropagation();
     audioUnlocked = true;
     audio.unlock();
@@ -216,7 +215,7 @@ for (const b of buildingList) {
   else if (b.kind === 'villa') villaCount++;
   else if (b.kind === 'shed') shedCount++;
   else if (b.kind === 'hotel') hotelCount++;
-  else if (b.kind === 'apartment') apartmentCount++;
+else if (b.kind === 'apartment') apartmentCount++;
   else if (b.kind === 'house') houseCount++;
 }
 
@@ -245,7 +244,7 @@ function placeChaseCamera(dt, snap) {
     camera.position.x += (desiredX - camera.position.x) * k;
     camera.position.y += (desiredY - camera.position.y) * k;
     camera.position.z += (desiredZ - camera.position.z) * k;
-  }
+}
 
   const fwdX = -Math.sin(yaw);
   const fwdZ = -Math.cos(yaw);
@@ -283,7 +282,7 @@ let fps = 0;
 
 function updateStats() {
   if (!statsEl) return;
-  const tris = renderer.info.render.triangles;
+const tris = renderer.info.render.triangles;
   const pts = renderer.info.render.points;
   statsEl.textContent =
     `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Flyovers ${flyoverCount} · Cars ${carCount} · People ${personCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
@@ -307,7 +306,7 @@ function animate(now) {
 
   heli.update(dt, controls.state, elapsed);
   traffic.update(dt);
-  crowd.update(elapsed);
+crowd.update(elapsed);
   neon.update(elapsed);
   particles.update(elapsed);
   nightLife.update(elapsed);
@@ -335,7 +334,7 @@ function animate(now) {
   if (now - lastStatsTime >= COCKPIT.renderer.statsIntervalMs) {
     fps = Math.round((frameCount * 1000) / (now - lastStatsTime));
     frameCount = 0;
-    lastStatsTime = now;
+lastStatsTime = now;
     updateStats();
   }
 
