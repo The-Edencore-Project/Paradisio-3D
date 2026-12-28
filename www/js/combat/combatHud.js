@@ -9,7 +9,7 @@ function ensureStyle() {
   style.textContent = `
     #combatHud {
       position: fixed;
-      top: 104px;
+      top: 150px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 45;
