@@ -1,19 +1,21 @@
 {
   "name": "paradisio",
   "version": "0.7.0",
-  "description": "Paradisio Island City",
   "private": true,
-  "type": "module",
+  "description": "Paradisio Island City",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync": "cap sync",
+    "add:android": "cap add android",
+    "open:android": "cap open android",
+    "build:android": "npm run build && cap sync android"
   },
   "dependencies": {
-    "@capacitor-community/text-to-speech": "^6.0.0",
+    "@capacitor-community/text-to-speech": "PIN_EXACT_VERSION_HERE",
     "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2",
-    "three": "^0.160.0"
+    "@capacitor/core": "^6.1.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",
