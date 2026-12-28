@@ -16,17 +16,17 @@ export const AUDIO_CONFIG = {
 
   engine: {
     rumbleBaseFreq: 62,
-    rumbleSpeedGain: 22,
+    rumbleFreqGain: 22,
     rumbleLowpassFreq: 140,
     rumbleBaseGain: 0.30,
-    rumbleSpeedGain: 0.16,
+    rumbleAmpGain: 0.16,
 
     turbine1BaseFreq: 680,
     turbine2BaseFreq: 710,
-    turbineSpeedGain: 260,
+    turbineFreqGain: 260,
     turbineQ: 4.2,
     turbineBaseGain: 0.09,
-    turbineSpeedGain: 0.08,
+    turbineAmpGain: 0.08,
 
     hissBandpassFreq: 1450,
     hissQ: 0.7,
