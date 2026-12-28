@@ -89,6 +89,7 @@ const C = COCKPIT.combat;
       id: nextId++,
       kind: 'boat',
       suspect: true,
+      lockable: true,
       radius: C.boatRadius,
       points: C.boatPoints,
       hp: C.boatHp,
@@ -99,7 +100,7 @@ const C = COCKPIT.combat;
       boat,
       position: new THREE.Vector3(),
       getPosition(out) {
-        return out.copy(t.position);
+return out.copy(t.position);
 },
       setActive(on) {
         mesh.visible = on;
@@ -126,6 +127,7 @@ const C = COCKPIT.combat;
       id: nextId++,
       kind: 'car',
       suspect: true,
+      lockable: true,
       radius: C.carRadius,
       points: C.carPoints,
       hp: C.carHp,
@@ -136,7 +138,7 @@ const C = COCKPIT.combat;
       position: new THREE.Vector3(),
       getPosition(out) {
         return out.set(car.x, 1.3, car.z);
-      },
+},
       setActive(on) {
 t.active = on;
       }
@@ -170,7 +172,7 @@ t.active = on;
       if (d < bestD) { bestD = d; best = i; }
     }
     if (best >= 0) suspectSet.add(best);
-  }
+}
 
   for (let i = 0; i < people.length; i++) {
 const p = people[i];
@@ -179,6 +181,7 @@ const p = people[i];
       id: nextId++,
       kind: 'person',
       suspect: isSuspect,
+      lockable: isSuspect,
       radius: C.personRadius,
       points: isSuspect ? C.suspectPoints : C.civilianPenalty,
       hp: 1,
