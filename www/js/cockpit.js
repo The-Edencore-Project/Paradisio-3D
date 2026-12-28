@@ -273,7 +273,7 @@ durationSeconds: 480,
 
     rocketSpeed: 260,
     rocketDrag: 1.7,          // per-second velocity decay; 260 m/s with 1.7 lands ~150 m
-    rocketLife: 2.6,
+rocketLife: 2.6,
     rocketRangeMax: 165,      // hard stop; drag already lands it near 150
     rocketCooldown: 0.7,
     rocketDamage: 70,
@@ -304,14 +304,22 @@ durationSeconds: 480,
     downSeconds: 3,
 
     enemyFire: {
-      carRange: 260,
-      carCooldown: 2.4,
-      carBurst: 3,
-      carDamage: 6,
+      // gun cars fight in crews: they halt, bunch, and volley together
+      squadSize: 3,
+      engageRange: 420,
+      disengageRange: 580,
+      squadVolley: 2.6,
+      bunchSpacing: 11,
+      carBurst: 2,
+      carDamage: 5,
+      carStagger: 0.14,
+
+      // boats fire alone
       boatRange: 320,
       boatCooldown: 3.6,
       boatBurst: 2,
       boatDamage: 9,
+
       bulletSpeed: 150,
       bulletLife: 3.0,
       bulletHitRadius: 4.5,
