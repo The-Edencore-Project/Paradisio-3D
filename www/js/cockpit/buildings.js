@@ -22,6 +22,11 @@ export const BUILDINGS = {
   spireHeight: 210,
   spireOffsetX: 0,
   spireOffsetZ: 0,
+  spireLift: 26,              // metres the spire is raised on its corner piers
+  spireSlabHeight: 4.0,       // depth of the transfer slab the tower springs from
+  spireSlabPad: 8.0,          // slab overhang beyond the tower footprint
+  spirePierSize: 7.0,         // square section of each corner pier
+  spirePierEdgeInset: 1.5,    // pier face inset from the tower face
   towerCapExtra: 4.2,
 
   signatureCount: 6,
