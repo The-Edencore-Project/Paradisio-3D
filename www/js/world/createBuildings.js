@@ -479,23 +479,69 @@ return { x: px, z: pz };
   {
     const w = B.spireWidth, d = B.spireDepth, h = B.spireHeight;
     const x = dcx + B.spireOffsetX, z = dcz + B.spireOffsetZ;
+    const lift = B.spireLift ?? 0;
 
-    buildingItems.push({ x, z, w, h, d, ry: 0, color: new THREE.Color('#2c313c'), kind: 'tower' });
+    // The spire stands over the downtown crossroads. Instead of blocking it,
+    // the tower is raised on four corner piers with a deep transfer slab:
+    // an open undercroft, so the crossroads runs clean beneath it and the
+    // tower appears to float above the traffic.
+    if (lift > 0) {
+      const slabH = B.spireSlabHeight ?? 4.0;
+      const slabPad = B.spireSlabPad ?? 8.0;
+      const pier = B.spirePierSize ?? 7.0;
+      const pierCentre = w / 2 - (B.spirePierEdgeInset ?? 1.5) - pier / 2;
+      const pierColor = new THREE.Color('#232833');
+      const slabColor = new THREE.Color('#1d2129');
+
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          buildingItems.push({
+            x: x + sx * pierCentre,
+            z: z + sz * pierCentre,
+            w: pier, h: lift - slabH, d: pier,
+            ry: 0, color: pierColor, kind: 'detail'
+          });
+        }
+      }
+
+      buildingItems.push({
+        x, z, w: w + slabPad, h: slabH, d: d + slabPad,
+        ry: 0, color: slabColor, kind: 'detail', baseY: topY + lift - slabH
+      });
+
+      // warm lobby light washing the underside edge of the slab
+      const bandH = 1.5;
+      const bandY = topY + lift - slabH - bandH / 2 - 0.1;
+      const bandColor = new THREE.Color('#ffd9a0');
+      const half = (w + slabPad) / 2;
+      for (const [lx, lz, bsx, bsz] of [
+        [0, half + 0.15, w + slabPad - 6, 0.3],
+        [0, -half - 0.15, w + slabPad - 6, 0.3],
+        [half + 0.15, 0, 0.3, d + slabPad - 6],
+        [-half - 0.15, 0, 0.3, d + slabPad - 6]
+      ]) {
+        windowItems.push({ x: x + lx, y: bandY, z: z + lz, sx: bsx, sy: bandH, sz: bsz, ry: 0, color: bandColor });
+      }
+    }
+
+    const baseTop = topY + lift;
+
+    buildingItems.push({ x, z, w, h, d, ry: 0, color: new THREE.Color('#2c313c'), kind: 'tower', baseY: baseTop });
     placed.push({ x, z, r: Math.max(w, d) / 2 + 10 });
 
-    addPunchedWindows(windowItems, x, z, topY, w, d, h, 0, B.signatureWindow, { occupancy: 0.45 });
-    addTowerCap(buildingItems, x, z, w, d, h, 0, topY, 1);
+    addPunchedWindows(windowItems, x, z, baseTop, w, d, h, 0, B.signatureWindow, { occupancy: 0.45 });
+    addTowerCap(buildingItems, x, z, w, d, h, 0, baseTop, 1);
 
     const spireMat = new THREE.MeshLambertMaterial({ color: '#222630' });
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.7, 46, 8), spireMat);
-    mast.position.set(x, topY + h + B.towerCapExtra + 23, z);
+    mast.position.set(x, baseTop + h + B.towerCapExtra + 23, z);
     group.add(mast);
 
     const beacon = new THREE.Mesh(
       new THREE.SphereGeometry(1.6, 8, 8),
       new THREE.MeshBasicMaterial({ color: '#ff3344' })
     );
-    beacon.position.set(x, topY + h + B.towerCapExtra + 47.5, z);
+    beacon.position.set(x, baseTop + h + B.towerCapExtra + 47.5, z);
     group.add(beacon);
   }
 
