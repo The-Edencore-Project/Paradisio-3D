@@ -135,27 +135,40 @@ export function createAtmosphere(worldData) {
   horizon.position.y = A.horizonY;
   group.add(horizon);
 
-  const starPositions = [];
+  // ---- G12 star field: fine pin-prick stars, a few bright ones, faint constellation figures
   let seed = 1337;
   const rnd = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (let i = 0; i < A.starCount; i++) {
+  const dirFromAngles = (theta, phi, r) => [
+    Math.sin(phi) * Math.cos(theta) * r,
+    Math.cos(phi) * r,
+    Math.sin(phi) * Math.sin(theta) * r
+  ];
+
+  // 1. base field — small, varied brightness, cool/warm tints
+  const starCount = Math.round(A.starCount * 1.7);
+  const starPositions = new Float32Array(starCount * 3);
+  const starColours = new Float32Array(starCount * 3);
+  const STAR_TINTS = [[0.82, 0.90, 1.0], [0.95, 0.97, 1.0], [1.0, 0.95, 0.86], [0.88, 0.94, 1.0]];
+  for (let i = 0; i < starCount; i++) {
     const theta = rnd() * Math.PI * 2;
     const phi = Math.acos(0.18 + rnd() * 0.82);
-    const r = A.starRadius;
-    starPositions.push(
-      Math.sin(phi) * Math.cos(theta) * r,
-      Math.cos(phi) * r,
-      Math.sin(phi) * Math.sin(theta) * r
-    );
+    const p = dirFromAngles(theta, phi, A.starRadius);
+    starPositions[i * 3] = p[0]; starPositions[i * 3 + 1] = p[1]; starPositions[i * 3 + 2] = p[2];
+    const tint = STAR_TINTS[Math.floor(rnd() * STAR_TINTS.length)];
+    const b = 0.28 + Math.pow(rnd(), 2.2) * 0.72;   // most are faint, a few near full
+    starColours[i * 3] = tint[0] * b;
+    starColours[i * 3 + 1] = tint[1] * b;
+    starColours[i * 3 + 2] = tint[2] * b;
   }
   const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starColours, 3));
   const starMat = new THREE.PointsMaterial({
-    size: A.starSize,
-    color: A.starColor,
+    size: A.starSize * 0.62,           // G12: pin-pricks, not bulbs
+    vertexColors: true,
     transparent: true,
     opacity: A.starOpacity,
     depthWrite: false,
@@ -166,6 +179,59 @@ export function createAtmosphere(worldData) {
   stars.name = 'Night_Stars';
   stars.frustumCulled = false;
   group.add(stars);
+
+  // 2. bright stars + six stick-figure constellations ("more astrological")
+  const brightPos = [], brightCol = [], linePos = [];
+  const pushBright = (x, y, z, b) => {
+    brightPos.push(x, y, z);
+    brightCol.push(b, b * 0.98, b * 0.94);
+  };
+  const brightR = A.starRadius * 0.999;
+  for (let i = 0; i < 46; i++) {
+    const theta = rnd() * Math.PI * 2;
+    const phi = Math.acos(0.22 + rnd() * 0.74);
+    const p = dirFromAngles(theta, phi, brightR);
+    pushBright(p[0], p[1], p[2], 0.85 + rnd() * 0.15);
+  }
+  const CONSTELLATIONS = 6;
+  for (let c = 0; c < CONSTELLATIONS; c++) {
+    let theta = (c / CONSTELLATIONS) * Math.PI * 2 + rnd() * 0.5;
+    let phi = 0.45 + rnd() * 0.75;                 // zenith angle: well above the horizon
+    let prev = null;
+    const nodes = 4 + Math.floor(rnd() * 2);       // 4 or 5 stars per figure
+    for (let k = 0; k < nodes; k++) {
+      const p = dirFromAngles(theta, phi, brightR);
+      pushBright(p[0], p[1], p[2], 1.0);
+      if (prev) linePos.push(prev[0], prev[1], prev[2], p[0], p[1], p[2]);
+      prev = p;
+      theta += (rnd() - 0.5) * 0.30;               // angular hop to the next star
+      phi = Math.max(0.25, Math.min(1.35, phi + (rnd() - 0.5) * 0.24));
+    }
+  }
+  const brightGeo = new THREE.BufferGeometry();
+  brightGeo.setAttribute('position', new THREE.Float32BufferAttribute(brightPos, 3));
+  brightGeo.setAttribute('color', new THREE.Float32BufferAttribute(brightCol, 3));
+  const brightMat = new THREE.PointsMaterial({
+    size: A.starSize * 1.05,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.95,
+    depthWrite: false,
+    sizeAttenuation: false,
+    fog: false
+  });
+  const brightStars = new THREE.Points(brightGeo, brightMat);
+  brightStars.name = 'Night_Bright_Stars';
+  brightStars.frustumCulled = false;
+  group.add(brightStars);
+
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xa9ccff, transparent: true, opacity: 0.34, depthWrite: false, fog: false });
+  const constellationLines = new THREE.LineSegments(lineGeo, lineMat);
+  constellationLines.name = 'Night_Constellations';
+  constellationLines.frustumCulled = false;
+  group.add(constellationLines);
 
   const dirLen = Math.hypot(moonPosition.x, moonPosition.z) || 1;
   const nx = moonPosition.x / dirLen;
