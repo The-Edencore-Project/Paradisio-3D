@@ -24,7 +24,8 @@ function makeBeamGradient() {
 }
 
 export function createHelicopter(worldData) {
-  const F = COCKPIT.flight;
+  // COCKPIT.flight is the base envelope; a world can override it (Garden City preview does).
+  const F = { ...COCKPIT.flight, ...(worldData.flight || {}) };
 
   const group = new THREE.Group();
   group.name = 'Paradisio_Helicopter';
@@ -167,11 +168,16 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   const maxRadius = islandRadius + F.boundRadiusMargin;
 
   function update(dt, controls, time) {
-const turnRaw = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
+    // Keyboard booleans + analog touch stick (steer/climb are -1..1).
+    const keyTurn = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
+    const touchTurn = typeof controls.steer === 'number' ? controls.steer : 0;
+    const turnRaw = Math.max(-1, Math.min(1, keyTurn - touchTurn));
     const yawResp = F.yawResponse ?? 6;
     yawInput += (turnRaw - yawInput) * Math.min(yawResp * dt, 1);
     yaw += yawInput * F.yawRate * dt;
 
+    // Throttle: keyboard hold-to-fly, or the sticky touch slider / pad hold.
+    const cruise = typeof controls.throttle === 'number' ? controls.throttle : 0;
     if (controls.forward) {
       speed = Math.min(speed + F.accel * dt, F.maxSpeed);
     } else if (controls.backward) {
@@ -180,12 +186,21 @@ const turnRaw = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
       } else {
         speed = Math.max(speed - F.accel * 0.6 * dt, -F.maxReverse);
       }
+    } else if (controls.touch) {
+      // Slider > 0 = sticky cruise at that speed. Slider at zero + pad held = padCruise.
+      // Slider at zero + pad released = brake to a hover.
+      const frac = cruise > 0 ? cruise : (controls.flyHold ? (F.padCruise ?? 0.4) : 0);
+      const target = frac * F.maxSpeed;
+      if (speed < target) speed = Math.min(speed + F.accel * dt, target);
+      else speed = Math.max(speed - F.brake * dt, target);
     } else {
       speed *= Math.exp(-F.drag * dt);
       if (Math.abs(speed) < 0.05) speed = 0;
     }
 
-    const climbInput = (controls.up ? 1 : 0) - (controls.down ? 1 : 0);
+    const keyClimb = (controls.up ? 1 : 0) - (controls.down ? 1 : 0);
+    const touchClimb = typeof controls.climb === 'number' ? controls.climb : 0;
+    const climbInput = Math.max(-1, Math.min(1, keyClimb + touchClimb));
     const maxDescend = F.maxDescend ?? F.maxClimb;
     const climbResp = F.climbResponse ?? 11;
     const descentResp = F.descentResponse ?? 13;
@@ -195,11 +210,11 @@ const turnRaw = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
     if (climbInput > 0) {
       const distToCeil = F.maxAlt - group.position.y;
       const ceilFactor = distToCeil < softZone ? Math.max(0, distToCeil / softZone) : 1;
-targetClimb = F.maxClimb * ceilFactor;
+      targetClimb = F.maxClimb * ceilFactor * climbInput;
     } else if (climbInput < 0) {
       const distToFloor = group.position.y - F.waterMinAlt;
       const floorFactor = distToFloor < softZone * 0.5 ? Math.max(0, distToFloor / (softZone * 0.5)) : 1;
-      targetClimb = -maxDescend * floorFactor;
+      targetClimb = -maxDescend * floorFactor * (-climbInput);
     }
 
     const response = climbInput >= 0 ? climbResp : descentResp;
