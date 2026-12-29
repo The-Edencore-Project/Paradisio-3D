@@ -107,14 +107,18 @@ export function createStreetFurniture(worldData, topY) {
   });
 
   if (lampPositions.length > 0) {
-    const poleGeo = new THREE.CylinderGeometry(F.poleRadiusTop, F.poleRadiusBottom, F.poleHeight, 6);
+    // Open-ended: the foot is in the pavement and the top sits inside the bulb.
+    // 12 tris per pole instead of 24.
+    const poleGeo = new THREE.CylinderGeometry(F.poleRadiusTop, F.poleRadiusBottom, F.poleHeight, 6, 1, true);
     const poleMat = new THREE.MeshStandardMaterial({ color: '#1c222d', roughness: 0.8, metalness: 0.2 });
 
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, lampPositions.length);
     poles.name = 'Street_Lamp_Poles';
     poles.frustumCulled = false;
 
-    const bulbGeo = new THREE.SphereGeometry(F.bulbRadius, 8, 6);
+    // The halo sprite does the visual work at night, so the bulb mesh can be
+    // coarse: 36 tris instead of 80, saving ~19k tris across 436 lamps.
+    const bulbGeo = new THREE.SphereGeometry(F.bulbRadius, 6, 4);
     const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffe2b4' });
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPositions.length);
     bulbs.name = 'Street_Lamp_Bulbs';
