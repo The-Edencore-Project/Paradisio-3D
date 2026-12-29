@@ -3,7 +3,7 @@
 // Loaded by index.html instead of main.js while GARDEN_PREVIEW is on.
 // Builds ONLY the new world (land, sea, roads, castle towers, landmarks, green layer)
 // and flies the gunship over it with the normal cockpit controls, flight model and HUD.
-// Life layer: lamps, tower corner lights, skyline glow and ring traffic.
+// Life layer: lamps, tower corner lights, skyline glow and ring traffic. Palms (G14): boulevard rows.
 // Ambience layer (G11): sweeping searchlights, pulsing keep beacons, sky lanterns and boats.
 // Still no crowd, combat or cone collision — those are later passes.
 
@@ -17,6 +17,7 @@ import { createGardenRoads } from './world/createGardenRoads.js';
 import { createGardenTowers } from './world/createGardenTowers.js';
 import { createGardenLandmarks } from './world/createGardenLandmarks.js';
 import { createGardenGreen } from './world/createGardenGreen.js';
+import { createGardenPalms } from './world/createGardenPalms.js';
 import { createGardenLife } from './world/createGardenLife.js';
 import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
@@ -81,6 +82,8 @@ export async function startGardenPreview() {
   scene.add(createGardenTowers(gardenWorld));
   scene.add(createGardenLandmarks(gardenWorld));
   scene.add(createGardenGreen(gardenWorld));
+  const palms = createGardenPalms(gardenWorld);   // G14: the Director's palm, in rows along the boulevards
+  scene.add(palms.group);
   const life = createGardenLife(gardenWorld);
   scene.add(life.group);
   const ambience = createGardenAmbience(gardenWorld);
