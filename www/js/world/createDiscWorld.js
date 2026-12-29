@@ -1,0 +1,135 @@
+// www/js/world/createDiscWorld.js
+// Paradisio-3D — G17: Disc World as an island of the archipelago.
+// Builds the ORIGINAL night-city island (everything main.js used to build) into one group,
+// so the combined preview can set it down beside Garden City. The Disc World modules are
+// the originals, unchanged — only the sky, the sea and the HUD come from the host now.
+// Local coordinates are the old island's own (origin at its centre); the host moves the group.
+
+import * as THREE from 'three';
+import { COCKPIT } from '../cockpit.js';
+import { prepareRoadNetwork } from './roadNetwork.js';
+import { createIsland } from './createIsland.js';
+import { createParks } from './createParks.js';
+import { createRoads } from './createRoads.js';
+import { createPavements } from './createPavements.js';
+import { createSeating } from './createSeating.js';
+import { createBuildings } from './createBuildings.js';
+import { createNightLife } from './createNightLife.js';
+import { createPalms } from './createPalms.js';
+import { createHarbour } from './createHarbour.js';
+import { createBonfires } from './createBonfires.js';
+import { createCruiseShips } from './createCruiseShips.js';
+import { createStreetFurniture } from './createStreetFurniture.js';
+import { createNeon } from './createNeon.js';
+import { createParticles } from './createParticles.js';
+import { createTraffic } from './createTraffic.js';
+import { createCrowd } from './createCrowd.js';
+
+// The shallow shelf around Disc World — same two blues as Garden City's halo
+// (createGardenLand.js COL.haloInner / COL.haloOuter).
+const HALO_INNER = 0x2ec4d6;
+const HALO_OUTER = 0x0e4c74;
+const HALO_WIDTHS = [90, 170];   // metres beyond the shore, same bands as GARDEN.coast.haloWidths
+
+export function createDiscWorld(worldData, opts = {}) {
+  const seed = (opts.seed ?? 1) >>> 0;
+  const group = new THREE.Group();
+  group.name = 'DiscWorld';
+
+  // roads get the same network pass main.js ran (junctions, auto-connect) — on a copy so the
+  // fetched worldData can be reused for the flight envelope.
+  const data = { ...worldData, roads: prepareRoadNetwork(worldData.roads.map((r) => ({ ...r }))) };
+
+  const island = createIsland(data);
+  group.add(island);
+  const topY = island.userData.topY;
+  const R = data.island.radiusX;   // 1750 m
+
+  // ---- shallow turquoise shelf (the shared lagoon look) -------------------
+  const shelfY = (data.waterLevel ?? 0) + 0.06;
+  const band = (r0, r1, color) => {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(r0, r1, 128),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = shelfY;
+    return m;
+  };
+  const haloInner = band(R * 1.008, R + HALO_WIDTHS[0], HALO_INNER);
+  haloInner.name = 'Disc_Shallow_Halo_Inner';
+  group.add(haloInner);
+  const haloOuter = band(R + HALO_WIDTHS[0], R + HALO_WIDTHS[1], HALO_OUTER);
+  haloOuter.name = 'Disc_Shallow_Halo_Outer';
+  group.add(haloOuter);
+
+  // ---- the two city glow pools from the original atmosphere -----------------
+  // The garden preview switches the old city's point lights off (they were placed for this
+  // island at the origin). Disc World has moved east, so it carries its own copies, at the
+  // same local positions the old atmosphere used: cyan over the harbour, amber over downtown.
+  const A = COCKPIT.atmosphere;
+  const harbourGlow = new THREE.PointLight(A.harbourGlowColor, A.harbourGlowIntensity, A.harbourGlowDistance);
+  harbourGlow.name = 'Disc_Harbour_Glow';
+  harbourGlow.position.set(...A.harbourGlowPosition);
+  group.add(harbourGlow);
+  const downtownGlow = new THREE.PointLight(A.downtownGlowColor, A.downtownGlowIntensity, A.downtownGlowDistance);
+  downtownGlow.name = 'Disc_Downtown_Glow';
+  downtownGlow.position.set(...A.downtownGlowPosition);
+  group.add(downtownGlow);
+
+  // ---- the city, exactly as main.js built it ------------------------------
+  group.add(createParks(data, topY));
+  group.add(createRoads(data, topY));
+  group.add(createPavements(data, topY));
+  group.add(createSeating(data, topY));
+
+  const buildings = createBuildings(data, topY);
+  group.add(buildings);
+  const nightLife = createNightLife(buildings, data);
+
+  const palms = createPalms(data, topY);
+  group.add(palms.group);
+
+  group.add(createHarbour(data, topY));
+
+  const bonfires = createBonfires(data, topY);
+  group.add(bonfires.group);
+
+  group.add(createCruiseShips(data));
+  group.add(createStreetFurniture(data, topY));
+
+  const neon = createNeon(data, topY, buildings.userData.buildings);
+  group.add(neon.group);
+
+  const particles = createParticles(data, topY);
+  group.add(particles.group);
+
+  const traffic = createTraffic(data, topY, seed);
+  group.add(traffic.group);
+
+  const crowd = createCrowd(data, topY, seed);
+  group.add(crowd.group);
+
+  function update(dt, elapsed, heliPos) {
+    traffic.update(dt);
+    crowd.update(elapsed);
+    neon.update(elapsed);
+    particles.update(elapsed);
+    nightLife.update(elapsed);
+    bonfires.update(elapsed);
+    palms.update(heliPos);
+  }
+
+  return {
+    group,
+    update,
+    topY,
+    radius: R,
+    counts: {
+      palms: palms.palmCount || 0,
+      cars: traffic.count || 0,
+      people: crowd.count || 0,
+      fires: bonfires.fireCount || 0
+    }
+  };
+}
