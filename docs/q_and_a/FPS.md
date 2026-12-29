@@ -28,10 +28,15 @@ However, we could experiment with:
 4.Selective animation: Keeping the interface responsive while the world updates slowly.
 
 💡 My suggestion for Edencore
+
 Imagine Paradisio running at:
+
 •🌳 Environment: 5–10 FPS
+
 •🌊 Water and animations: 15–30 FPS
+
 •👆 Touch interactions: 60 FPS
+
 
 The important distinction is that these would be animation update rates, not necessarily separate display frame rates.
 
