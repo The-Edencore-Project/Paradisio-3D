@@ -62,7 +62,9 @@ export function createGardenTowers(gardenWorld) {
     const slabSize = w + T.slabPad * 2;
     const isKeep = t.kind === 'keep';
     const pierS = isKeep ? T.pierSize : T.pierSize * 0.72;
-    const d = slabSize / 2 - T.pierEdgeInset - pierS / 2;
+    // G12: piers stand inside the tower footprint (under the body corners), not on the slab edge —
+    // the columns visibly carry the tower they support.
+    const d = Math.max(pierS, w / 2 - pierS / 2 - 2.0);
     const cr = Math.cos(ry), sr = Math.sin(ry);
 
     // four corner piers (rotated with the tower)
