@@ -1,0 +1,1 @@
+Paradisio-3D scenery images goe in this folder
