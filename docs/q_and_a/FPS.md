@@ -6,7 +6,7 @@ My idea is this...
 
 Or if 10 frames per second somehow muting colours or blurring to save data.. I don't know I'm brainstorming ideas.. I know ideally it's 30 FPS for film and 60 FPS for digital.. I guess because digital is pixaleted but film doesn't have that issue or at least the old film didn't.. Help me out please Mico.. Its for my game development 
 
-Dan, this is actually an interesting direction for our game development. 🤍🎮
+## A: Dan, this is actually an interesting direction for our game development. 🤍🎮
 You're exploring perceptual optimisation, where we reduce the amount of visual information without making the experience unpleasant.
 
 A few important distinctions:
