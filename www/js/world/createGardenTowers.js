@@ -1,13 +1,15 @@
 // www/js/world/createGardenTowers.js
-// Paradisio-3D — G4: the castle. 20 keeps + 60 turrets, every one lifted on four piers.
+// Paradisio-3D — G4/G13: the castle. The 20 amber keeps, every one lifted on four piers.
+// G13: the small turquoise turrets are retired (their piers stood in the roads); the generator
+// now emits keeps only, and the turret meshes below are simply skipped when none exist.
 // Same recipe as the city spire: 4 corner piers -> gold soffit band -> transfer slab -> tower.
-// All instanced: 11 InstancedMeshes for the whole crown (well under 10k triangles).
+// All instanced: a handful of InstancedMeshes for the whole crown (well under 10k triangles).
 
 import * as THREE from 'three';
 import { GARDEN } from '../cockpit/garden.js';
 
 function makeInstanced(geo, mat, count, name) {
-  const m = new THREE.InstancedMesh(geo, mat, count);
+  const m = new THREE.InstancedMesh(geo, mat, Math.max(1, count));   // G13: never allocate 0 instances
   m.name = name;
   m.frustumCulled = false;   // the crown spans the whole city; skip per-frame sphere tests
   return m;
@@ -146,10 +148,16 @@ export function createGardenTowers(gardenWorld) {
     }
   }
 
-  for (const m of [piers, slabs, soffits, bodies, floorsWarm, floorsCool, caps, crowns, tips, masts, beacons]) {
+  // G13: trim every mesh to what was actually written (0 turrets -> turret meshes draw nothing)
+  floorsCool.count = fc;
+  tips.count = ti;
+
+  for (const m of [piers, slabs, soffits, bodies, floorsWarm, caps, crowns, masts, beacons]) {
     m.instanceMatrix.needsUpdate = true;
     group.add(m);
   }
+  if (fc > 0) { floorsCool.instanceMatrix.needsUpdate = true; group.add(floorsCool); }
+  if (ti > 0) { tips.instanceMatrix.needsUpdate = true; group.add(tips); }
 
   group.userData.keeps = nKeep;
   group.userData.turrets = nTurret;
