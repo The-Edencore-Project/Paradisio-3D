@@ -4,6 +4,7 @@
 // Builds ONLY the new world (land, sea, roads, castle towers, landmarks, green layer)
 // and flies the gunship over it with the normal cockpit controls, flight model and HUD.
 // Life layer: lamps, tower corner lights, skyline glow and ring traffic.
+// Ambience layer (G11): sweeping searchlights, pulsing keep beacons, sky lanterns and boats.
 // Still no crowd, combat or cone collision — those are later passes.
 
 import * as THREE from 'three';
@@ -17,6 +18,7 @@ import { createGardenTowers } from './world/createGardenTowers.js';
 import { createGardenLandmarks } from './world/createGardenLandmarks.js';
 import { createGardenGreen } from './world/createGardenGreen.js';
 import { createGardenLife } from './world/createGardenLife.js';
+import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
@@ -81,6 +83,8 @@ export async function startGardenPreview() {
   scene.add(createGardenGreen(gardenWorld));
   const life = createGardenLife(gardenWorld);
   scene.add(life.group);
+  const ambience = createGardenAmbience(gardenWorld);
+  scene.add(ambience.group);
 
   // ---- helicopter ----------------------------------------------------------
   // Same gunship + flight model, with the Garden envelope: 300 mph top speed, stronger
@@ -183,6 +187,7 @@ export async function startGardenPreview() {
 
     heli.update(dt, controls.state, elapsed);
     life.update(dt);
+    ambience.update(dt, elapsed);
     tracers.update(dt, heli.group, controls.state.firing, camera);
     pilotHud.update();
     placeChaseCamera(dt, false);
