@@ -166,6 +166,11 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   const topY = worldData.island.topY ?? 2.4;
   const landMinAlt = topY + F.landClearance;
   const maxRadius = islandRadius + F.boundRadiusMargin;
+  // G17: optional archipelago envelope. worldData.island.zones = [{ x, z, radius }] in world
+  // metres. When present the floor follows whichever island is under the gunship and the
+  // boundary is the union of the zones instead of one circle round the origin.
+  // Worlds without zones (the original city, the garden preview) behave exactly as before.
+  const zones = Array.isArray(worldData.island.zones) && worldData.island.zones.length ? worldData.island.zones : null;
 
   function update(dt, controls, time) {
     // Keyboard booleans + analog touch stick (steer/climb are -1..1).
@@ -228,7 +233,12 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     group.position.y += climbSpeed * dt;
 
     const distFromCentre = Math.hypot(group.position.x, group.position.z);
-    const overLand = distFromCentre < islandRadius * 0.985;
+    let overLand;
+    if (zones) {
+      overLand = zones.some((z) => Math.hypot(group.position.x - z.x, group.position.z - z.z) < z.radius * 0.985);
+    } else {
+      overLand = distFromCentre < islandRadius * 0.985;
+    }
     const floorAlt = overLand ? landMinAlt : F.waterMinAlt;
 
     if (group.position.y <= floorAlt) {
@@ -240,7 +250,23 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
       if (climbSpeed > 0) climbSpeed = 0;
     }
 
-    if (distFromCentre > maxRadius) {
+    if (zones) {
+      // inside the margin of ANY zone is fine; otherwise ease back to the nearest zone's edge
+      let nearest = null, nearestOver = Infinity;
+      for (const z of zones) {
+        const d = Math.hypot(group.position.x - z.x, group.position.z - z.z);
+        const over = d - (z.radius + F.boundRadiusMargin);
+        if (over < nearestOver) { nearestOver = over; nearest = z; }
+      }
+      if (nearestOver > 0 && nearest) {
+        const dx = group.position.x - nearest.x, dz = group.position.z - nearest.z;
+        const d = Math.hypot(dx, dz) || 1;
+        const lim = nearest.radius + F.boundRadiusMargin;
+        group.position.x = nearest.x + (dx / d) * lim;
+        group.position.z = nearest.z + (dz / d) * lim;
+        speed *= 0.9;
+      }
+    } else if (distFromCentre > maxRadius) {
       const scale = maxRadius / distFromCentre;
       group.position.x *= scale;
       group.position.z *= scale;
