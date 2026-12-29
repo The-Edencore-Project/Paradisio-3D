@@ -1,0 +1,14 @@
+{
+  "name": "Paradisio — Garden City Island",
+  "stage": "G1 frame skeleton",
+  "version": "2.0-g1",
+  "seed": 20261229,
+  "units": "m",
+  "axes": {
+    "x": "west(-) -> east(+)",
+    "z": "north(-) -> south(+)",
+    "origin": "saddle"
+  },
+  "seaLevel": 0,
+  "plainTopY": 2.4
+}
