@@ -1,6 +1,6 @@
-# Paradisio
+# Paradisio-3D
 
-Paradisio is an early 3D island city prototype.
+Paradisio-3D is an early 3D island city prototype.
 
 The current focus is the World Foundation.
 
