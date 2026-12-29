@@ -4,7 +4,6 @@ import { prepareRoadNetwork } from './world/roadNetwork.js';
 import { countSceneTriangles, applyBudgetGuard } from './budgetGuard.js';
 import { createIsland } from './world/createIsland.js';
 import { createRoads } from './world/createRoads.js';
-import { createFlyovers } from './world/createFlyovers.js';
 import { createPavements } from './world/createPavements.js';
 import { createSeating } from './world/createSeating.js';
 import { createBuildings } from './world/createBuildings.js';
@@ -116,11 +115,8 @@ scene.add(parks);
 const roads = createRoads(worldData, topY);
 scene.add(roads);
 
-const flyovers = createFlyovers(worldData, topY);
-scene.add(flyovers);
-const flyoverZones = flyovers.userData.zones || [];
-
-const pavements = createPavements(worldData, topY, flyoverZones);
+// Flyovers removed (Phase 1) — pavements run clean along every road.
+const pavements = createPavements(worldData, topY);
 scene.add(pavements);
 
 const seating = createSeating(worldData, topY);
@@ -231,7 +227,6 @@ for (const b of buildingList) {
 
 const civicCount = buildings.userData.civicCount || 0;
 const portCount = harbour.userData.ports || 0;
-const flyoverCount = flyoverZones.length;
 const carCount = traffic.count || 0;
 const personCount = crowd.count || 0;
 
@@ -294,7 +289,7 @@ function updateStats() {
   const tris = renderer.info.render.triangles;
   const pts = renderer.info.render.points;
   statsEl.textContent =
-    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Flyovers ${flyoverCount} · Cars ${carCount} · People ${personCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+    `Palms ${palmCount} · Dashes ${dashCount} · Homes ${homeCount} · Apts ${apartmentCount} · Houses ${houseCount} · Hotels ${hotelCount} · Towers ${towerCount} · Villas ${villaCount} · Civic ${civicCount} · Ports ${portCount} · Cars ${carCount} · People ${personCount} · Lamps ${lampCount} · Tris ${Math.round(tris / 1000)}k · Pts ${(pts / 1000).toFixed(1)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
 }
 
 function updateFlightHud() {
@@ -372,7 +367,6 @@ setTimeout(() => {
     civicLandmarks: civicCount,
     dockSheds: shedCount,
     ports: portCount,
-    flyovers: flyoverCount,
     cars: carCount,
     people: personCount,
     streetLamps: lampCount,
