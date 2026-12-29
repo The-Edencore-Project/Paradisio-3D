@@ -1,65 +1,154 @@
+// Paradisio-3D — G4: the castle. 20 keeps + 60 turrets, every one lifted on four piers.
+// Same recipe as the city spire: 4 corner piers -> gold soffit band -> transfer slab -> tower.
+// All instanced: 11 InstancedMeshes for the whole crown (well under 10k triangles).
+
 import * as THREE from 'three';
 import { GARDEN } from '../cockpit/garden.js';
+
+function makeInstanced(geo, mat, count, name) {
+  const m = new THREE.InstancedMesh(geo, mat, count);
+  m.name = name;
+  m.frustumCulled = false;   // the crown spans the whole city; skip per-frame sphere tests
+  return m;
+}
 
 export function createGardenTowers(gardenWorld) {
   const group = new THREE.Group();
   group.name = 'Paradisio_GardenTowers';
 
-  const pierMaterial = new THREE.MeshStandardMaterial({
-    color: 0x3a3f4b,
-    roughness: 1
-  });
-  const slabMaterial = new THREE.MeshStandardMaterial({
-    color: 0x4b525e,
-    roughness: 1
-  });
-  const towerMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2b303b,
-    roughness: 1
-  });
-  const soffitMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffd166,
-    emissive: 0xffd166,
-    emissiveIntensity: 0.35,
-    roughness: 1
-  });
+  const topY = GARDEN.plainTopY;
+  const T = GARDEN.gardenCity.towers;
+  const towers = gardenWorld.gardenCity.towers;
+  const keeps = towers.filter((t) => t.kind === 'keep');
+  const turrets = towers.filter((t) => t.kind === 'turret');
+  const nKeep = keeps.length, nTurret = turrets.length, nAll = towers.length;
 
-  for (const tower of gardenWorld.gardenCity.towers) {
-    const baseY = GARDEN.plainTopY + tower.lift;
+  // ---- materials -------------------------------------------------------
+  const pierMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4b, roughness: 1 });
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0x4b525e, roughness: 1 });
+  const soffitMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.65, roughness: 1 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2b303b, roughness: 0.85, emissive: 0x2b303b, emissiveIntensity: 0.10 });
+  const floorWarmMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffd9a0, emissiveIntensity: 0.85, roughness: 1 });
+  const floorCoolMat = new THREE.MeshStandardMaterial({ color: 0xbfe9ff, emissive: 0xbfe9ff, emissiveIntensity: 0.75, roughness: 1 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x1d222c, roughness: 1 });
+  const crownMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.85, roughness: 1 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x8fe6ff, emissive: 0x8fe6ff, emissiveIntensity: 0.9, roughness: 1 });
+  const mastMat = new THREE.MeshStandardMaterial({ color: 0x232833, roughness: 1 });
+  const beaconMat = new THREE.MeshStandardMaterial({ color: 0xff5544, emissive: 0xff5544, emissiveIntensity: 1.0, roughness: 1 });
 
-    // Four corner support piers
-    const pierGeo = new THREE.BoxGeometry(7, tower.lift, 7);
-    for (let corner = 0; corner < 4; corner++) {
-      const angle = tower.ry + (corner * Math.PI / 2);
-      const offset = 22;
-      const pier = new THREE.Mesh(pierGeo, pierMaterial);
-      pier.position.set(
-        tower.x + Math.cos(angle) * offset,
-        GARDEN.plainTopY + tower.lift / 2,
-        tower.z + Math.sin(angle) * offset
-      );
-      group.add(pier);
+  const box = new THREE.BoxGeometry(1, 1, 1);
+
+  const piers = makeInstanced(box, pierMat, nAll * 4, 'Tower_Piers');
+  const slabs = makeInstanced(box, slabMat, nAll, 'Tower_Slabs');
+  const soffits = makeInstanced(box, soffitMat, nAll, 'Tower_Soffit_Bands');
+  const bodies = makeInstanced(box, bodyMat, nAll, 'Tower_Bodies');
+  const floorsWarm = makeInstanced(box, floorWarmMat, nKeep * 2, 'Keep_Floor_Bands');
+  const floorsCool = makeInstanced(box, floorCoolMat, nTurret * 2, 'Turret_Floor_Bands');
+  const caps = makeInstanced(box, capMat, nKeep, 'Keep_Caps');
+  const crowns = makeInstanced(box, crownMat, nKeep, 'Keep_Crowns');
+  const tips = makeInstanced(box, tipMat, nTurret, 'Turret_Tips');
+  const masts = makeInstanced(box, mastMat, nKeep, 'Keep_Masts');
+  const beacons = makeInstanced(box, beaconMat, nKeep, 'Keep_Beacons');
+
+  const dummy = new THREE.Object3D();
+  let pi = 0, si = 0, bi = 0, fi = 0, fw = 0, fc = 0, ci = 0, cri = 0, ti = 0, mi = 0, bei = 0;
+
+  for (const t of towers) {
+    const lift = t.lift;
+    const w = t.w, h = t.h;
+    const ry = t.ry;
+    const baseY = topY + lift;
+    const slabSize = w + T.slabPad * 2;
+    const isKeep = t.kind === 'keep';
+    const pierS = isKeep ? T.pierSize : T.pierSize * 0.72;
+    const d = slabSize / 2 - T.pierEdgeInset - pierS / 2;
+    const cr = Math.cos(ry), sr = Math.sin(ry);
+
+    // four corner piers (rotated with the tower)
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const lx = sx * d, lz = sz * d;
+        const px = t.x + lx * cr + lz * sr;
+        const pz = t.z - lx * sr + lz * cr;
+        dummy.position.set(px, topY + lift / 2, pz);
+        dummy.rotation.set(0, ry, 0);
+        dummy.scale.set(pierS, lift, pierS);
+        dummy.updateMatrix();
+        piers.setMatrixAt(pi++, dummy.matrix);
+      }
     }
 
-    // Transfer slab
-    const slabGeo = new THREE.BoxGeometry(tower.w + 16, 4, tower.w + 16);
-    const slab = new THREE.Mesh(slabGeo, slabMaterial);
-    slab.position.set(tower.x, baseY + 2, tower.z);
-    group.add(slab);
+    // gold soffit band just under the slab
+    dummy.position.set(t.x, baseY - T.bandHeight / 2 + 0.05, t.z);
+    dummy.rotation.set(0, ry, 0);
+    dummy.scale.set(slabSize + 0.8, T.bandHeight, slabSize + 0.8);
+    dummy.updateMatrix();
+    soffits.setMatrixAt(bi++, dummy.matrix);
 
-    // Glowing gold soffit band
-    const soffitGeo = new THREE.BoxGeometry(tower.w + 18, 1.5, tower.w + 18);
-    const soffit = new THREE.Mesh(soffitGeo, soffitMaterial);
-    soffit.position.set(tower.x, baseY, tower.z);
-    group.add(soffit);
+    // transfer slab
+    dummy.position.set(t.x, baseY + T.slabHeight / 2, t.z);
+    dummy.scale.set(slabSize, T.slabHeight, slabSize);
+    dummy.updateMatrix();
+    slabs.setMatrixAt(si++, dummy.matrix);
 
-    // Main tower body
-    const towerGeo = new THREE.BoxGeometry(tower.w, tower.h, tower.w);
-    const towerMesh = new THREE.Mesh(towerGeo, towerMaterial);
-    towerMesh.position.set(tower.x, baseY + tower.h / 2 + 4, tower.z);
-    towerMesh.rotation.y = tower.ry;
-    group.add(towerMesh);
+    // tower body
+    const bodyY0 = baseY + T.slabHeight;
+    dummy.position.set(t.x, bodyY0 + h / 2, t.z);
+    dummy.rotation.set(0, ry, 0);
+    dummy.scale.set(w, h, w);
+    dummy.updateMatrix();
+    bodies.setMatrixAt(fi++, dummy.matrix);
+
+    // two lit floor bands per tower
+    for (const f of [0.34, 0.68]) {
+      dummy.position.set(t.x, bodyY0 + h * f, t.z);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(w + 0.35, 2.2, w + 0.35);
+      dummy.updateMatrix();
+      if (isKeep) floorsWarm.setMatrixAt(fw++, dummy.matrix);
+      else floorsCool.setMatrixAt(fc++, dummy.matrix);
+    }
+
+    const topBody = bodyY0 + h;
+    if (isKeep) {
+      // crown ring, cap, mast and red beacon
+      dummy.position.set(t.x, topBody + 1.2, t.z);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(w * 0.94, 2.4, w * 0.94);
+      dummy.updateMatrix();
+      crowns.setMatrixAt(cri++, dummy.matrix);
+
+      dummy.position.set(t.x, topBody + 2.4 + 3.2, t.z);
+      dummy.scale.set(w * 0.78, 6.4, w * 0.78);
+      dummy.updateMatrix();
+      caps.setMatrixAt(ci++, dummy.matrix);
+
+      const mastH = 18;
+      dummy.position.set(t.x, topBody + 2.4 + 6.4 + mastH / 2, t.z);
+      dummy.scale.set(1.0, mastH, 1.0);
+      dummy.updateMatrix();
+      masts.setMatrixAt(mi++, dummy.matrix);
+
+      dummy.position.set(t.x, topBody + 2.4 + 6.4 + mastH + 1.1, t.z);
+      dummy.scale.set(2.4, 2.4, 2.4);
+      dummy.updateMatrix();
+      beacons.setMatrixAt(bei++, dummy.matrix);
+    } else {
+      // glowing turret tip
+      dummy.position.set(t.x, topBody + 1.6, t.z);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(w * 0.5, 3.2, w * 0.5);
+      dummy.updateMatrix();
+      tips.setMatrixAt(ti++, dummy.matrix);
+    }
   }
 
+  for (const m of [piers, slabs, soffits, bodies, floorsWarm, floorsCool, caps, crowns, tips, masts, beacons]) {
+    m.instanceMatrix.needsUpdate = true;
+    group.add(m);
+  }
+
+  group.userData.keeps = nKeep;
+  group.userData.turrets = nTurret;
   return group;
 }
