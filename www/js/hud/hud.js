@@ -15,8 +15,8 @@ function ensureStyle() {
       z-index: 42;
       pointer-events: none;
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      color: rgba(124, 232, 223, 0.78);
-      text-shadow: 0 0 6px rgba(60, 200, 190, 0.5);
+      color: rgba(125, 255, 196, 0.80);
+      text-shadow: 0 0 6px rgba(60, 230, 160, 0.42);
       user-select: none;
     }
 
@@ -49,9 +49,9 @@ function ensureStyle() {
       content: '';
       position: absolute;
       top: 6px;
-      width: 7px;
+      width: 5px;
       border-top: 1px solid currentColor;
-      opacity: 0.6;
+      opacity: 0.5;
     }
     .phud-tape.speed .phud-tick::after { right: 0; }
     .phud-tape.alt .phud-tick::after { left: 0; }
@@ -63,9 +63,9 @@ function ensureStyle() {
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 1px;
-      padding: 1px 4px;
-      border: 1px solid rgba(124, 232, 223, 0.5);
-      background: rgba(6, 18, 26, 0.55);
+      padding: 0 3px;
+      border: 1px solid rgba(125, 255, 196, 0.42);
+      background: rgba(4, 20, 16, 0.5);
     }
     .phud-tape.speed .phud-readout { left: 2px; }
     .phud-tape.alt .phud-readout { right: 2px; }
@@ -105,7 +105,7 @@ function ensureStyle() {
     .phud-htick i {
       display: block;
       width: 1px;
-      height: 5px;
+      height: 4px;
       margin: 2px auto 0;
 background: currentColor;
       opacity: 0.55;
@@ -115,9 +115,9 @@ background: currentColor;
       left: 50%;
       bottom: 0;
       width: 1px;
-      height: 8px;
-      background: #ffd166;
-      box-shadow: 0 0 6px rgba(255, 209, 102, 0.8);
+      height: 7px;
+      background: #c6ff4d;
+      box-shadow: 0 0 6px rgba(170, 255, 70, 0.75);
     }
     .phud-head-readout {
       position: absolute;
@@ -127,8 +127,8 @@ background: currentColor;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 1.5px;
-      color: #ffd166;
-      text-shadow: 0 0 6px rgba(255, 180, 60, 0.5);
+      color: #c6ff4d;
+      text-shadow: 0 0 6px rgba(160, 255, 60, 0.45);
     }
 
     /* ---------- reticle ---------- */
@@ -138,39 +138,39 @@ background: currentColor;
       width: 130px;
       height: 130px;
       transform: translate(-50%, -50%);
-      opacity: 0.55;
+      opacity: 0.5;
     }
     .phud-reticle .dot {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 3px;
-      height: 3px;
-      margin: -1.5px 0 0 -1.5px;
+      width: 2px;
+      height: 2px;
+      margin: -1px 0 0 -1px;
       background: currentColor;
       border-radius: 50%;
     }
     .phud-reticle .bar {
       position: absolute;
 background: currentColor;
-      opacity: 0.75;
+      opacity: 0.65;
     }
-    .phud-reticle .b-l, .phud-reticle .b-r { top: 50%; height: 1px; width: 34px; }
+    .phud-reticle .b-l, .phud-reticle .b-r { top: 50%; height: 1px; width: 26px; }
     .phud-reticle .b-l { left: 0; }
     .phud-reticle .b-r { right: 0; }
-    .phud-reticle .b-t, .phud-reticle .b-b { left: 50%; width: 1px; height: 22px; }
+    .phud-reticle .b-t, .phud-reticle .b-b { left: 50%; width: 1px; height: 16px; }
     .phud-reticle .b-t { top: 0; }
     .phud-reticle .b-b { bottom: 0; }
     .phud-reticle .ring {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 26px;
-      height: 26px;
-      margin: -13px 0 0 -13px;
+      width: 22px;
+      height: 22px;
+      margin: -11px 0 0 -11px;
       border: 1px solid currentColor;
       border-radius: 50%;
-      opacity: 0.5;
+      opacity: 0.45;
     }
   `;
   document.head.appendChild(style);
