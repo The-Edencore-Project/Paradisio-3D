@@ -18,7 +18,14 @@ export function createControls() {
     forward: false,
     backward: false,
     up: false,
-    down: false
+    down: false,
+    // touch console (analog) — 0 when untouched
+    steer: 0,      // -1 hard left … +1 hard right
+    climb: 0,      // -1 descend … +1 climb
+    flyHold: false,// thumb down on the direction pad = go forwards
+    throttle: 0,   // sticky speed slider 0..1
+    firing: false, // machine-gun trigger held
+    touch: false   // true once the on-screen console owns throttle/steer
   };
 
   const buttons = {
@@ -113,7 +120,11 @@ export function createControls() {
 
   const clearAll = () => {
     activePointers.clear();
-    Object.keys(state).forEach((name) => set(name, false));
+    ['left', 'right', 'forward', 'backward', 'up', 'down'].forEach((name) => set(name, false));
+    state.steer = 0;
+    state.climb = 0;
+    state.flyHold = false;
+    state.firing = false;
   };
 
   window.addEventListener('pointerup', onWindowPointerUp);
