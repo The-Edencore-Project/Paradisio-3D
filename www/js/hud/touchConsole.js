@@ -49,7 +49,7 @@ function ensureStyle() {
       pointer-events: none;
       filter: drop-shadow(0 0 6px rgba(60, 255, 160, 0.35));
     }
-    .tc-ring-outer { fill: rgba(6, 20, 18, 0.35); stroke: #4dffa6; stroke-width: 3.5; }
+    .tc-ring-outer { fill: rgba(6, 20, 18, 0.35); stroke: #4dffa6; stroke-width: 2.2; }
     .tc-arrow { fill: rgba(77, 255, 166, 0.55); transition: fill 80ms linear; }
     .tc-arrow.on { fill: #f2fff8; }
     .tc-go {
@@ -60,7 +60,7 @@ function ensureStyle() {
       height: 84px;
       margin: -42px 0 0 -42px;
       border-radius: 50%;
-      border: 3px solid rgba(77, 255, 166, 0.85);
+      border: 2px solid rgba(77, 255, 166, 0.85);
       background: rgba(8, 26, 22, 0.55);
       color: rgba(190, 255, 226, 0.85);
       font: 700 13px/1 ui-monospace, "SF Mono", Menlo, monospace;
@@ -85,7 +85,7 @@ function ensureStyle() {
       height: 44px;
       margin: -22px 0 0 -22px;
       border-radius: 50%;
-      border: 1.5px solid rgba(190, 255, 226, 0.55);
+      border: 1px solid rgba(190, 255, 226, 0.55);
       background: rgba(77, 255, 166, 0.16);
       box-shadow: 0 0 14px rgba(77, 255, 166, 0.35);
       opacity: 0;
@@ -114,11 +114,11 @@ function ensureStyle() {
       pointer-events: none;
       filter: drop-shadow(0 0 7px rgba(60, 255, 160, 0.45));
     }
-    .tc-arc-glow { fill: none; stroke: rgba(77, 255, 166, 0.22); stroke-width: 26; stroke-linecap: round; }
-    .tc-arc { fill: none; stroke: #4dffa6; stroke-width: 12; stroke-linecap: round; }
-    .tc-arc-inner { fill: none; stroke: #07130f; stroke-width: 5; stroke-linecap: round; }
+    .tc-arc-glow { fill: none; stroke: rgba(77, 255, 166, 0.22); stroke-width: 20; stroke-linecap: round; }
+    .tc-arc { fill: none; stroke: #4dffa6; stroke-width: 8; stroke-linecap: round; }
+    .tc-arc-inner { fill: none; stroke: #07130f; stroke-width: 3.5; stroke-linecap: round; }
     .tc-arc-hit { fill: none; stroke: transparent; stroke-width: 58; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
-    .tc-label { font: 700 10px ui-monospace, Menlo, monospace; letter-spacing: 2px; fill: rgba(124, 232, 223, 0.75); }
+    .tc-label { font: 700 10px ui-monospace, Menlo, monospace; letter-spacing: 2px; fill: rgba(125, 255, 196, 0.75); }
     .tc-knob {
       position: absolute;
       width: 56px;
@@ -126,7 +126,7 @@ function ensureStyle() {
       border-radius: 50%;
       transform: translate(-50%, -50%);
       background: radial-gradient(circle at 35% 30%, #eafff5, #6dffc0 62%, #1fae7a 100%);
-      border: 2px solid rgba(220, 255, 240, 0.9);
+      border: 1.5px solid rgba(220, 255, 240, 0.9);
       box-shadow: 0 0 16px rgba(77, 255, 166, 0.55), inset 0 -4px 10px rgba(0, 70, 45, 0.45);
       box-sizing: border-box;
       touch-action: none;
@@ -156,10 +156,10 @@ function ensureStyle() {
       justify-content: center;
       font: 800 11px/1 ui-monospace, Menlo, monospace;
       letter-spacing: 1px;
-      color: rgba(255, 236, 214, 0.9);
-      background: radial-gradient(circle at 35% 30%, rgba(255, 120, 90, 0.85), rgba(170, 30, 20, 0.85) 70%);
-      border: 2px solid rgba(255, 190, 160, 0.55);
-      box-shadow: 0 0 12px rgba(255, 80, 60, 0.35);
+      color: rgba(236, 255, 214, 0.9);
+      background: radial-gradient(circle at 35% 30%, rgba(170, 255, 100, 0.5), rgba(40, 110, 30, 0.55) 70%);
+      border: 1.5px solid rgba(200, 255, 150, 0.45);
+      box-shadow: 0 0 10px rgba(150, 255, 90, 0.28);
       opacity: 0.66;
       padding: 0;
       touch-action: none;
@@ -172,15 +172,15 @@ function ensureStyle() {
       height: 64px;
       font-size: 14px;
       letter-spacing: 1.5px;
-      color: #2a0a02;
+      color: #0c2204;
       opacity: 1;
-      background: radial-gradient(circle at 35% 30%, #ffb36b, #ff5a3c 70%);
-      border: 2px solid rgba(255, 226, 190, 0.9);
-      box-shadow: 0 0 16px rgba(255, 120, 60, 0.55), inset 0 -4px 10px rgba(120, 20, 0, 0.45);
+      background: radial-gradient(circle at 35% 30%, #dcff96, #a8ff4f 62%, #47b23c 100%);
+      border: 1.5px solid rgba(238, 255, 210, 0.9);
+      box-shadow: 0 0 16px rgba(160, 255, 80, 0.5), inset 0 -4px 10px rgba(20, 70, 10, 0.45);
     }
     .tc-mg.firing {
       filter: brightness(1.3);
-      box-shadow: 0 0 30px rgba(255, 180, 90, 1), inset 0 -4px 10px rgba(120, 20, 0, 0.45);
+      box-shadow: 0 0 30px rgba(200, 255, 120, 1), inset 0 -4px 10px rgba(20, 70, 10, 0.45);
     }
     .tc-rocket { right: 4px; bottom: 6px; width: 46px; height: 46px; font-size: 10px; }
     .tc-bomb { right: 56px; bottom: 4px; width: 38px; height: 38px; font-size: 9px; }
@@ -192,8 +192,8 @@ function ensureStyle() {
       top: -14px;
       font: 700 9px ui-monospace, Menlo, monospace;
       letter-spacing: 1.2px;
-      color: rgba(255, 200, 150, 0.9);
-      text-shadow: 0 0 6px rgba(255, 120, 60, 0.5);
+      color: rgba(215, 255, 170, 0.9);
+      text-shadow: 0 0 6px rgba(150, 255, 90, 0.5);
       opacity: 0;
       transition: opacity 200ms linear;
       pointer-events: none;
