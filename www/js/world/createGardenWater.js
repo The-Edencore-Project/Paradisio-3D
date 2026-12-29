@@ -1,32 +1,25 @@
+// Paradisio-3D — G2: Garden City Island sea.
+// Deep night sea under the land; the shallow halos live in createGardenLand.js.
+
 import * as THREE from 'three';
 import { GARDEN } from '../cockpit/garden.js';
 
-export function createGardenWater(gardenWorld) {
+export function createGardenWater() {
   const group = new THREE.Group();
   group.name = 'Paradisio_GardenWater';
 
-  const shallowMat = new THREE.MeshStandardMaterial({
-    color: 0x12688f,
-    roughness: 0.2
-  });
-  const deepMat = new THREE.MeshStandardMaterial({
+  const geo = new THREE.PlaneGeometry(40000, 40000, 1, 1);
+  const mat = new THREE.MeshStandardMaterial({
     color: 0x061530,
-    roughness: 0.2
+    roughness: 0.45,
+    metalness: 0.15
   });
+  const sea = new THREE.Mesh(geo, mat);
+  sea.name = 'Garden_Deep_Sea';
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.y = GARDEN.seaLevel;
+  group.add(sea);
 
-  // Outer deep sea
-  const deepGeo = new THREE.PlaneGeometry(16000, 16000);
-  const deepMesh = new THREE.Mesh(deepGeo, deepMat);
-  deepMesh.rotation.x = -Math.PI / 2;
-  deepMesh.position.y = GARDEN.seaLevel;
-  group.add(deepMesh);
-
-  // Shallow turquoise halo band
-  const shallowGeo = new THREE.RingGeometry(6200, 6500, 128);
-  const shallowMesh = new THREE.Mesh(shallowGeo, shallowMat);
-  shallowMesh.rotation.x = -Math.PI / 2;
-  shallowMesh.position.y = GARDEN.seaLevel + 0.1;
-  group.add(shallowMesh);
-
+  group.userData.sea = sea;
   return group;
 }
