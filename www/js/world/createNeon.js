@@ -74,7 +74,7 @@ export function createNeon(worldData, topY, buildings = []) {
       const sin = Math.sin(ry);
       const hw = b.w / 2;
       const hd = b.d / 2;
-      const topBarY = topY + (b.baseY ?? topY) + b.h + 0.08;
+      const topBarY = (b.baseY ?? topY) + b.h + 0.08;
 
       [[hw, hd], [hw, -hd], [-hw, hd], [-hw, -hd]].forEach(([ox, oz]) => {
         const wx = b.x + ox * cos + oz * sin;
