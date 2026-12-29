@@ -168,7 +168,7 @@ export async function startGardenPreview() {
     if (!statsEl) return;
     const tris = renderer.info.render.triangles;
     statsEl.textContent =
-      `GARDEN CITY · ${areaText} sqm · 20 keeps · 60 turrets · Tris ${Math.round(tris / 1000)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+      `GARDEN CITY · ${areaText} sqm · 20 keeps · Tris ${Math.round(tris / 1000)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
   }
   function updateFlightHud() {
     if (!flightHudEl) return;
