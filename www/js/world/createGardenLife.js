@@ -84,12 +84,13 @@ export function createGardenLife(gardenWorld) {
   // 1. Street lamps
   // ======================================================================
   // spacing (m), sides: 'both' = two rows, 'inner' = one row on the island side
+  // G12: wider spacing — fewer, better-spaced lamps (the Director's playtest note H)
   const LAMP_ROADS = {
-    ring:         { spacing: 90,  sides: 'both',  ref: null },
-    axis:         { spacing: 80,  sides: 'both',  ref: null },
-    coastal_ring: { spacing: 75,  sides: 'inner', ref: [0, 0] },
-    cone_ring:    { spacing: 140, sides: 'inner', ref: [gardenWorld.volcano.centre.x, gardenWorld.volcano.centre.z] },
-    cone_spoke:   { spacing: 110, sides: 'both',  ref: null }
+    ring:         { spacing: 135, sides: 'both',  ref: null },
+    axis:         { spacing: 125, sides: 'both',  ref: null },
+    coastal_ring: { spacing: 115, sides: 'inner', ref: [0, 0] },
+    cone_ring:    { spacing: 200, sides: 'inner', ref: [gardenWorld.volcano.centre.x, gardenWorld.volcano.centre.z] },
+    cone_spoke:   { spacing: 165, sides: 'both',  ref: null }
   };
   const lampPositions = [];
   for (const rd of gardenWorld.roads) {
@@ -117,17 +118,25 @@ export function createGardenLife(gardenWorld) {
 
   const nLamps = lampPositions.length;
   if (nLamps > 0) {
-    const poleGeo = new THREE.CylinderGeometry(0.5, 0.75, 10, 5, 1, true);
+    // G12: slender poles (was 0.5-0.75 m radius — far too heavy) and a smaller bulb
+    const poleGeo = new THREE.CylinderGeometry(0.24, 0.34, 10, 5, 1, true);
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x1c222d, roughness: 0.8, metalness: 0.2 });
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, nLamps);
     poles.name = 'Garden_Lamp_Poles';
     poles.frustumCulled = false;
 
-    const bulbGeo = new THREE.SphereGeometry(1.5, 5, 3);
+    const bulbGeo = new THREE.SphereGeometry(1.1, 5, 3);
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe2b4 });
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, nLamps);
     bulbs.name = 'Garden_Lamp_Bulbs';
     bulbs.frustumCulled = false;
+
+    // G12: concrete collar at the foot of every lamp, like the palm discs of the old city
+    const baseGeo = new THREE.CylinderGeometry(2.4, 2.4, 0.35, 10);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x5d6470, roughness: 1, emissive: 0x5d6470, emissiveIntensity: 0.12 });
+    const bases = new THREE.InstancedMesh(baseGeo, baseMat, nLamps);
+    bases.name = 'Garden_Lamp_Bases';
+    bases.frustumCulled = false;
 
     for (let i = 0; i < nLamps; i++) {
       const p = lampPositions[i];
@@ -139,10 +148,14 @@ export function createGardenLife(gardenWorld) {
       dummy.position.set(p.x, p.y + 10.2, p.z);
       dummy.updateMatrix();
       bulbs.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(p.x, p.y + 0.175, p.z);
+      dummy.updateMatrix();
+      bases.setMatrixAt(i, dummy.matrix);
     }
     poles.instanceMatrix.needsUpdate = true;
     bulbs.instanceMatrix.needsUpdate = true;
-    group.add(poles, bulbs);
+    bases.instanceMatrix.needsUpdate = true;
+    group.add(poles, bulbs, bases);
   }
 
   // ======================================================================
@@ -212,7 +225,7 @@ export function createGardenLife(gardenWorld) {
     glowGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
   const glowMat = new THREE.PointsMaterial({
-    size: 4.5,
+    size: 4.0,
     map: makeGlowTexture(),
     vertexColors: true,
     transparent: true,
@@ -279,7 +292,85 @@ export function createGardenLife(gardenWorld) {
   trafficGlow.name = 'Garden_Traffic_Lights';
   trafficGlow.frustumCulled = false;
 
+  // ======================================================================
+  // 4. Coastal ripples — short white squiggles in the shallows (G12)
+  // ======================================================================
+  const coast = gardenWorld.coast.polygon;
+  const rippleMat = new THREE.MeshBasicMaterial({
+    color: 0xeaf8ff, transparent: true, opacity: 0.50,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  {
+    const cn = coast.length;
+    const cum = new Float32Array(cn + 1);
+    let ccx = 0, ccz = 0;
+    for (let i = 0; i < cn; i++) {
+      const a = coast[i], b = coast[(i + 1) % cn];
+      cum[i + 1] = cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1]);
+      ccx += a[0]; ccz += a[1];
+    }
+    ccx /= cn; ccz /= cn;
+    const total = cum[cn];
+    const at = (s, out) => {
+      let lo = 0, hi = cn - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid - 1; }
+      const a = coast[lo], b = coast[(lo + 1) % cn];
+      const d = cum[lo + 1] - cum[lo] || 1;
+      const t = (s - cum[lo]) / d;
+      out.x = a[0] + (b[0] - a[0]) * t;
+      out.z = a[1] + (b[1] - a[1]) * t;
+      let tx = b[0] - a[0], tz = b[1] - a[1];
+      const tl = Math.hypot(tx, tz) || 1;
+      out.tx = tx / tl; out.tz = tz / tl;
+    };
+    const RIPPLE_COUNT = 340, SEG = 6;
+    const pos = [], idx = [];
+    const p = { x: 0, z: 0, tx: 0, tz: 0 };
+    for (let r = 0; r < RIPPLE_COUNT; r++) {
+      at(rng() * total, p);
+      let nx = -p.tz, nz = p.tx;
+      if ((p.x - ccx) * nx + (p.z - ccz) * nz < 0) { nx = -nx; nz = -nz; }   // outward, to sea
+      const off = 172 + rng() * 120;   // just outside the shallow halo (90-170 m wide), where deep water starts
+      const bx = p.x + nx * off, bz = p.z + nz * off;
+      const ang = Math.atan2(p.tx, p.tz) + (rng() - 0.5) * 0.5;
+      const dx = Math.sin(ang), dz = Math.cos(ang);           // along the ripple
+      const px = dz, pz = -dx;                                 // across it
+      const len = 16 + rng() * 24;
+      const bow = (rng() - 0.5) * 5;
+      const w0 = 0.9 + rng() * 1.4;
+      const y = 0.16;
+      const base = pos.length / 3;
+      for (let k = 0; k <= SEG; k++) {
+        const t = k / SEG;
+        const along = (t - 0.5) * len;
+        const across = Math.sin(t * Math.PI) * bow;
+        const taper = Math.pow(Math.sin(t * Math.PI), 0.7) * w0;   // tapers to a point at both ends
+        const mx = bx + dx * along + px * across;
+        const mz = bz + dz * along + pz * across;
+        pos.push(mx + px * taper, y, mz + pz * taper);
+        pos.push(mx - px * taper, y, mz - pz * taper);
+      }
+      for (let k = 0; k < SEG; k++) {
+        const a = base + k * 2;
+        idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
+    }
+    const rgeo = new THREE.BufferGeometry();
+    rgeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    rgeo.setIndex(idx);
+    const rnrm = new Float32Array(pos.length);
+    for (let i = 1; i < rnrm.length; i += 3) rnrm[i] = 1;
+    rgeo.setAttribute('normal', new THREE.BufferAttribute(rnrm, 3));
+    const ripples = new THREE.Mesh(rgeo, rippleMat);
+    ripples.name = 'Garden_Coast_Ripples';
+    ripples.frustumCulled = false;
+    group.add(ripples);
+  }
+
+  let rippleTime = 0;
   function update(dt) {
+    rippleTime += dt;
+    rippleMat.opacity = 0.50 + 0.16 * Math.sin(rippleTime * 0.8);
     if (nCars === 0) return;
     const d = Math.min(dt, 0.1);
     for (let i = 0; i < nCars; i++) {
