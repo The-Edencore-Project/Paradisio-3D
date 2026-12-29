@@ -1,3 +1,4 @@
+// www/js/world/createGardenGreen.js
 // Paradisio-3D — G6: the green layer. Parks, gardens, orchards and farms in the open land
 // between the Garden City, the volcano and the shore. Deterministic (seeded from the world).
 // Everything is instanced or a handful of merged meshes — cheap enough for the budget phone.
@@ -71,7 +72,7 @@ export function createGardenGreen(gardenWorld) {
   const box = new THREE.BoxGeometry(1, 1, 1);
 
   // ---- 1. parks: lawn discs ----------------------------------------------
-  const lawnMat = new THREE.MeshStandardMaterial({ color: 0x1a5c38, roughness: 1, emissive: 0x1a5c38, emissiveIntensity: 0.10 });
+  const lawnMat = new THREE.MeshStandardMaterial({ color: 0x18422e, roughness: 1, emissive: 0x18422e, emissiveIntensity: 0.06 });
   const lawns = [];
   for (let i = 0; i < 12; i++) {
     const r = 140 + rng() * 170;
@@ -87,8 +88,8 @@ export function createGardenGreen(gardenWorld) {
   }
 
   // ---- 2. farms: striped crop fields --------------------------------------
-  const cropAMat = new THREE.MeshStandardMaterial({ color: 0x4f7a2e, roughness: 1, emissive: 0x4f7a2e, emissiveIntensity: 0.10 });
-  const cropBMat = new THREE.MeshStandardMaterial({ color: 0xb99a4e, roughness: 1, emissive: 0xb99a4e, emissiveIntensity: 0.10 });
+  const cropAMat = new THREE.MeshStandardMaterial({ color: 0x2f4a24, roughness: 1, emissive: 0x2f4a24, emissiveIntensity: 0.06 });
+  const cropBMat = new THREE.MeshStandardMaterial({ color: 0x8a6f3a, roughness: 1, emissive: 0x8a6f3a, emissiveIntensity: 0.08 });
   const farmA = [], farmB = [];
   for (let i = 0; i < 16; i++) {
     const w = 260 + rng() * 280, d = 180 + rng() * 180;
@@ -123,8 +124,8 @@ export function createGardenGreen(gardenWorld) {
   group.add(instancedFrom(farmA, cropAMat, 'Farm_Stripes_A'), instancedFrom(farmB, cropBMat, 'Farm_Stripes_B'));
 
   // ---- 3. orchards: rows of small trees -----------------------------------
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 });
-  const canopyMat = new THREE.MeshStandardMaterial({ color: 0x2b7a3f, roughness: 1, emissive: 0x2b7a3f, emissiveIntensity: 0.12 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2f24, roughness: 1 });
+  const canopyMat = new THREE.MeshStandardMaterial({ color: 0x1f5335, roughness: 1, emissive: 0x1f5335, emissiveIntensity: 0.08 });
   const trees = [];
   for (let i = 0; i < 14; i++) {
     const rows = 4 + Math.floor(rng() * 3), cols = 5 + Math.floor(rng() * 3), gap = 16;
@@ -163,7 +164,7 @@ export function createGardenGreen(gardenWorld) {
   group.add(trunks, canopies);
 
   // ---- 4. gardens: flower beds ---------------------------------------------
-  const bedMat = new THREE.MeshStandardMaterial({ color: 0x2f8f55, roughness: 1, emissive: 0x2f8f55, emissiveIntensity: 0.10 });
+  const bedMat = new THREE.MeshStandardMaterial({ color: 0x1e5a3a, roughness: 1, emissive: 0x1e5a3a, emissiveIntensity: 0.08 });
   const flowerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const FLOWER_COLS = [0xff7ab8, 0xffd84a, 0xc79bff, 0xff9a4a, 0xff5f6d, 0x8fe6ff];
   const beds = [], flowers = [];
