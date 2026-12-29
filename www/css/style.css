@@ -35,7 +35,7 @@ body {
     radial-gradient(ellipse at 50% 115%, rgba(110, 70, 180, 0.35) 0%, rgba(10, 18, 48, 0) 55%),
     radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.12) 0%, rgba(10, 18, 48, 0) 50%),
     #0a1230;
-  color: #bfe9ff;
+  color: #a8ffd8;
   text-align: center;
   transition: opacity 0.55s ease, visibility 0.55s ease;
 }
@@ -54,7 +54,7 @@ body {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 5px;
-  color: #7ce8df;
+  color: #7dffc4;
   opacity: 0.85;
   margin-bottom: 8px;
 }
@@ -64,15 +64,15 @@ body {
   font-weight: 800;
   letter-spacing: clamp(3px, 1.2vw, 8px);
   white-space: nowrap;
-  color: #eaf7ff;
-  text-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+  color: #e2ffef;
+  text-shadow: 0 0 28px rgba(80, 240, 170, 0.5);
   margin-bottom: 22px;
 }
 
 .splash-lines p {
   font-size: 0.86rem;
   line-height: 1.55;
-  color: #cfe6ff;
+  color: #c8ffe2;
   margin-bottom: 6px;
   letter-spacing: 0.3px;
 }
@@ -82,8 +82,8 @@ body {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 3px;
-  color: #ffd166;
-  text-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+  color: #c6ff4d;
+  text-shadow: 0 0 14px rgba(170, 255, 70, 0.45);
 }
 
 .splash-motto {
@@ -91,7 +91,7 @@ body {
   font-size: 0.74rem;
   font-style: italic;
   letter-spacing: 1.2px;
-  color: #8fb4d8;
+  color: #86d8b8;
 }
 
 .splash-tap {
@@ -99,7 +99,7 @@ body {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 3px;
-  color: #7ce8df;
+  color: #7dffc4;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -119,11 +119,11 @@ body {
   top: 12px;
   left: 14px;
   z-index: 10;
-  color: #bfe9ff;
+  color: #a8ffd8;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 3px;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  text-shadow: 0 0 12px rgba(70, 240, 170, 0.4);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -135,7 +135,7 @@ body {
   left: 14px;
   z-index: 10;
   max-width: 62vw;
-  color: rgba(191, 233, 255, 0.72);
+  color: rgba(168, 255, 216, 0.72);
   font-size: 0.52rem;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -151,11 +151,11 @@ body {
   top: 12px;
   right: 14px;
   z-index: 10;
-  color: #bfe9ff;
+  color: #a8ffd8;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  text-shadow: 0 0 10px rgba(70, 240, 170, 0.32);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -171,9 +171,9 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(10, 18, 34, 0.72);
-  border: 1.5px solid rgba(56, 189, 248, 0.55);
-  color: #9fe8ff;
+  background: rgba(4, 20, 16, 0.6);
+  border: 1px solid rgba(90, 255, 180, 0.5);
+  color: #a8ffd8;
   font-size: 18px;
   display: flex;
   align-items: center;
@@ -186,7 +186,7 @@ body {
 }
 
 .mini-btn:active {
-  background: rgba(56, 189, 248, 0.28);
+  background: rgba(90, 255, 180, 0.25);
 }
 
 .controls {
@@ -226,9 +226,9 @@ body {
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: rgba(10, 18, 34, 0.62);
-  border: 1.5px solid rgba(56, 189, 248, 0.5);
-  color: #9fe8ff;
+  background: rgba(4, 20, 16, 0.6);
+  border: 1px solid rgba(90, 255, 180, 0.45);
+  color: #a8ffd8;
   font-size: 28px;
   line-height: 1;
   display: flex;
@@ -251,8 +251,8 @@ body {
 
 .ctrl-btn:active,
 .ctrl-btn.active {
-  background: rgba(56, 189, 248, 0.34);
-  border-color: rgba(125, 232, 255, 0.95);
+  background: rgba(90, 255, 180, 0.28);
+  border-color: rgba(170, 255, 215, 0.95);
   transform: scale(0.94);
 }
 
