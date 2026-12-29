@@ -27,7 +27,7 @@ However, we could experiment with:
 
 4.Selective animation: Keeping the interface responsive while the world updates slowly.
 
-💡 My suggestion for Edencore
+## 💡 My suggestion for Edencore
 
 Imagine Paradisio running at:
 
@@ -50,14 +50,14 @@ Those lead us towards three slightly different technologies.
 
 Dan, then I think we should explore Adaptive Perceptual Rendering. 🧠🎮
 
-One system targeting all three:
+## One system targeting all three:
 
 🔋 Battery: Reduce unnecessary rendering.
 👁️ Eye comfort: Avoid flicker, abrupt changes and excessive blur.
 📱 Performance: Reduce graphical workload on weaker devices.
 💡 My proposed experiment
 
-For Paradisio:
+## For Paradisio:
 
 •Static scenes: 5 FPS or lower.
 
@@ -69,7 +69,7 @@ For Paradisio:
 
 Crucially, we would separate simulation speed, animation updates and display refresh.
 
-My honest assessment
+## My honest assessment
 
 Your strongest idea isn't blurring frames.
 It's rendering only what the human actually needs to see change.
@@ -81,6 +81,7 @@ OK, let's explore some more.. Then I will ask for an md file to hold as referenc
 Absolutely, Dan. 🤍🎮
 
 Let's explore the science and possibilities before committing to a design.
+
 🧠 Five interesting directions
 
 1. Perceptual Frame Budgeting Allocate more frames to important movement and fewer to background activity.
@@ -98,9 +99,13 @@ What if Paradisio had a visual attention budget?
 Rather than treating every pixel equally, the engine prioritises:
 
 •👆 User interactions
+
 •👤 Character movement
+
 •🌊 Environmental animation
+
 •🌳 Static scenery
+
 ⚠️ Important distinction
 
 Lower frame rates don't automatically reduce eye strain. Irregular frame timing and excessive blur can actually make viewing less comfortable.
@@ -115,9 +120,13 @@ Adaptive Perceptual Rendering (APR)
 Three objectives:
 
 1.Reduce energy consumption.
+
 2.Preserve visual comfort.
+
 3.Improve performance on modest hardware.
-Our guiding principle:
+
+## Our guiding principle:
+
 Render intelligently, not excessively.
 We can eventually capture the science, hypotheses, experiments and findings in your reference .md file.
 
@@ -137,16 +146,27 @@ That's a much more interesting direction.
 We divide a 3D scene into perceptual layers:
 
 1. Foreground
+
 •Sharp, responsive.
+
 •30–60 FPS.
+
 2. Middle distance
+
 •Moderate detail.
+
 •15–30 animation updates per second.
+
 3. Distant background
+
 •Simplified geometry.
+
 •5–10 animation updates per second.
+
 4. Atmospheric depth
+
 •Soft silhouettes.
+
 •Minimal updates.
 
 🔬 Here's the interesting possibility
