@@ -1,8 +1,10 @@
+// www/js/gardenPreview.js
 // Paradisio-3D — Garden City Island: flyable preview harness.
-// Loaded by index.html instead of main.js while the Garden preview is selected.
+// Loaded by index.html instead of main.js while GARDEN_PREVIEW is on.
 // Builds ONLY the new world (land, sea, roads, castle towers, landmarks, green layer)
 // and flies the gunship over it with the normal cockpit controls, flight model and HUD.
-// No traffic, crowd, combat or neon yet — those are the next pass.
+// Life layer: lamps, tower corner lights, skyline glow and ring traffic.
+// Still no crowd, combat or cone collision — those are later passes.
 
 import * as THREE from 'three';
 import { COCKPIT } from './cockpit.js';
@@ -14,6 +16,7 @@ import { createGardenRoads } from './world/createGardenRoads.js';
 import { createGardenTowers } from './world/createGardenTowers.js';
 import { createGardenLandmarks } from './world/createGardenLandmarks.js';
 import { createGardenGreen } from './world/createGardenGreen.js';
+import { createGardenLife } from './world/createGardenLife.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
@@ -55,10 +58,14 @@ export async function startGardenPreview() {
 
   // sky, stars, moon and lights — the same night atmosphere as the city
   const atmosphere = createAtmosphere(base);
+  // The two city point lights were placed for the old 3.5 km island; the garden is
+  // 12 km across and lights its own landmarks with emissive materials, so drop them
+  // to save fragment work on the phone.
+  atmosphere.traverse((o) => { if (o.isPointLight) o.visible = false; });
   scene.fog = atmosphere.userData.fog;
   scene.add(atmosphere);
-  scene.fog.near = 2200;
-  scene.fog.far = 11500;
+  scene.fog.near = 2000;
+  scene.fog.far = 12000;
 
   // ---- the new world -------------------------------------------------------
   scene.add(createGardenWater());
@@ -67,6 +74,8 @@ export async function startGardenPreview() {
   scene.add(createGardenTowers(gardenWorld));
   scene.add(createGardenLandmarks(gardenWorld));
   scene.add(createGardenGreen(gardenWorld));
+  const life = createGardenLife(gardenWorld);
+  scene.add(life.group);
 
   // ---- helicopter ----------------------------------------------------------
   // Same gunship + flight model. Only the flight envelope changes: a 12 km island
@@ -162,13 +171,14 @@ export async function startGardenPreview() {
     elapsed += dt;
 
     heli.update(dt, controls.state, elapsed);
+    life.update(dt);
     pilotHud.update();
     placeChaseCamera(dt, false);
 
     const altitude = heli.group.position.y;
     const fogBlend = smoothstep((altitude - COCKPIT.atmosphere.fogAltExpandStart) / (COCKPIT.atmosphere.fogAltExpandEnd - COCKPIT.atmosphere.fogAltExpandStart));
-    scene.fog.near = 2200 + fogBlend * 1800;
-    scene.fog.far = 11500 + fogBlend * 4500;
+    scene.fog.near = 2000 + fogBlend * 1800;
+    scene.fog.far = 12000 + fogBlend * 4500;
     audio.update(heli.getTelemetry(), altitude, false);
 
     renderer.render(scene, camera);
