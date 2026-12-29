@@ -110,29 +110,24 @@ pavement: PAVEMENT,
   buildings: BUILDINGS,
 
   palms: {
-    maxCount: 1000,
+    // PHASE 1: thinned out from 731 to ~300, and five experimental low-poly
+    // designs replace the old far/near pair. No LOD swap any more.
+    maxCount: 400,
+    parkMaxCount: 160,
     trunkHeight: 10,
-    frondsPerPalm: 7,
-    spacing: { coastal: 58, arterial: 64, main: 75, street: 90, local: 100 },
+    spacing: { coastal: 132, arterial: 142, main: 168, street: 200, local: 220 },
     bothSidesTypes: ['coastal', 'arterial'],
     palmRoadTypes: ['coastal', 'arterial', 'main', 'street'],
     minRoadLength: 90,
     roadOffsetExtra: 2.2,
     parkRings: [0.28, 0.58, 0.82],
-    parkSpacing: 24,
+    parkSpacing: 58,
     islandMargin: 12,
-    scaleMin: 0.95,
-    roadScaleStep: 0.07,
-    parkScaleStep: 0.06,
+    scaleMin: 0.85,
+    scaleRange: 0.4,
     planterRadius: 1.3,
     planterColor: '#3b3730',
-    planterOpacity: 1.0,
-
-    // near/far swap: detailed model within lodNearRadius, cheap model beyond
-    lodNearRadius: 170,
-    lodFarRadius: 230,
-    lodRebuildDistance: 45,
-nearCapacity: 180
+    planterOpacity: 1.0
   },
 
   harbour: {
@@ -203,7 +198,7 @@ palette: ['#3b3f4a', '#4a4238', '#3d3f52', '#5c4a3a', '#2e2e3a', '#4e3a34', '#55
   },
 
   bonfires: {
-    count: 120,                 // hard cap on how many fires may be placed
+    count: 12,                  // hard cap on how many fires may be placed
     spacingMin: 70,             // metres between fires, lower bound
     spacingMax: 120,            // metres between fires, upper bound
     skipAngleStart: -0.1,
