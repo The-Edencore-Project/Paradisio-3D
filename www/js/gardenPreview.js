@@ -17,10 +17,12 @@ import { createGardenTowers } from './world/createGardenTowers.js';
 import { createGardenLandmarks } from './world/createGardenLandmarks.js';
 import { createGardenGreen } from './world/createGardenGreen.js';
 import { createGardenLife } from './world/createGardenLife.js';
+import { createTracers } from './world/createTracers.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
 import { createHud } from './hud/hud.js';
+import { createTouchConsole } from './hud/touchConsole.js';
 
 function smoothstep(t) {
   const c = Math.max(0, Math.min(1, t));
@@ -41,6 +43,9 @@ export async function startGardenPreview() {
   if (!gardenWorld || !gardenWorld.coast || !gardenWorld.coast.polygon) {
     throw new Error('garden_world.json is incomplete — the generator did not run');
   }
+  // Island area in square metres (stats.areaKm2 comes from the generator).
+  const areaSqm = Math.round(((gardenWorld.stats && gardenWorld.stats.areaKm2) || 66.9) * 1e6);
+  const areaText = areaSqm.toLocaleString('en-US');
 
   // ---- renderer ----------------------------------------------------------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -78,18 +83,24 @@ export async function startGardenPreview() {
   scene.add(life.group);
 
   // ---- helicopter ----------------------------------------------------------
-  // Same gunship + flight model. Only the flight envelope changes: a 12 km island
-  // instead of the 3.5 km city. (Cone collision is not modelled yet — fly high!)
+  // Same gunship + flight model, with the Garden envelope: 300 mph top speed, stronger
+  // climb/descend, and a gentler default cruise when the pad is held with the slider at zero.
+  // (Cone collision is not modelled yet — fly high!)
   const flightData = {
     ...base,
-    island: { ...base.island, radiusX: 6400, radiusZ: 3600, topY: 2.4 }
+    island: { ...base.island, radiusX: 6400, radiusZ: 3600, topY: 2.4 },
+    flight: { maxSpeed: 134.1, maxClimb: 120, maxDescend: 150, padCruise: 0.4 }
   };
   const heli = createHelicopter(flightData);
   heli.group.position.set(-2600, 240, 1650);   // just south of the Garden City, facing north
   scene.add(heli.group);
 
   const controls = createControls();
+  const touchConsole = createTouchConsole({ controls });
   const pilotHud = createHud({ heli });
+
+  const tracers = createTracers();
+  scene.add(tracers.group);
 
   const audio = createHelicopterAudio();
   if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
@@ -153,7 +164,7 @@ export async function startGardenPreview() {
     if (!statsEl) return;
     const tris = renderer.info.render.triangles;
     statsEl.textContent =
-      `GARDEN CITY · 66 km² · 20 keeps · 60 turrets · Tris ${Math.round(tris / 1000)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+      `GARDEN CITY · ${areaText} sqm · 20 keeps · 60 turrets · Tris ${Math.round(tris / 1000)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
   }
   function updateFlightHud() {
     if (!flightHudEl) return;
@@ -172,6 +183,7 @@ export async function startGardenPreview() {
 
     heli.update(dt, controls.state, elapsed);
     life.update(dt);
+    tracers.update(dt, heli.group, controls.state.firing, camera);
     pilotHud.update();
     placeChaseCamera(dt, false);
 
