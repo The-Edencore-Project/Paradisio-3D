@@ -3,7 +3,7 @@
 // Reads the Frame numbers from www/js/cockpit/garden.js and writes the
 // world-v2 skeleton to www/data/garden_world.json:
 //   coast polygon, shallow halos, coves + beach crescents, ring roads,
-//   spokes, lifted-tower slots (keeps + turrets), volcano terraces, crater
+//   spokes, lifted-tower slots (keeps only since G13), volcano terraces, crater
 //   lake, cross piers + cruise berths, jetties, districts, road polylines.
 //
 // Deterministic: same seed -> same island. Run:
@@ -220,7 +220,7 @@ if (GC.diagonalSpokes) {
   }
 }
 
-// towers: keeps at ring x axis crossings, turrets between them
+// towers: keeps at ring x axis crossings; turrets only if turretsPerQuadrant > 0 (G13: it is 0)
 const T = GC.towers;
 const towers = [];
 GC.rings.forEach((ring, i) => {
@@ -260,36 +260,57 @@ const terraces = [];
 for (let y = V.apronStep; y <= V.apronTop; y += V.apronStep) terraces.push({ y, radius: r1(coneR(y)) });
 for (let y = V.apronTop + V.upperStep; y <= V.upperTop; y += V.upperStep) terraces.push({ y, radius: r1(coneR(y)) });
 
+// The cone is a ziggurat: each terrace ledge at height t.y runs from radius t.radius (its outer,
+// supporting wall) inward to the next terrace's radius. Roads must sit ON those ledges.
+// G13: they used to be placed on the smooth mathematical profile, which left them hanging in
+// mid-air off the stepped rock. wallRadiusAt(y) returns the radius of the rock face at height y.
+const wallRadiusAt = (y) => {
+  for (const t of terraces) if (t.y >= y - 1e-6) return t.radius;
+  return V.rimRadius;
+};
+
 const coneRings = [];
 for (const br of V.baseRings) coneRings.push({ id: `cone_base_${br.radius}`, radius: br.radius, width: br.width, y: GARDEN.plainTopY, cx: vcx, cz: vcz });
-terraces.forEach((t, i) => coneRings.push({ id: `cone_terrace_${String(i + 1).padStart(2, '0')}`, radius: t.radius, width: V.terraceRoadWidth, y: t.y, cx: vcx, cz: vcz }));
+terraces.forEach((t, i) => coneRings.push({
+  // G13: inset the ring road so the whole 12 m ribbon lies on the ledge (no overhanging outer half)
+  id: `cone_terrace_${String(i + 1).padStart(2, '0')}`,
+  radius: r1(t.radius - (V.terraceRoadWidth / 2 + 1)),
+  width: V.terraceRoadWidth, y: t.y, cx: vcx, cz: vcz
+}));
 
+// G13: cone spokes are now zig-zag stair roads that follow the ziggurat — across each ledge,
+// then a short steep ramp leaning on the riser wall. No more floating straight ramps.
 const coneSpokes = [];
 for (let k = 0; k < V.spokeCount; k++) {
   const a = V.spokePhase + (k * TAU) / V.spokeCount;
   const cs = Math.cos(a), sn = Math.sin(a);
   const pts = [];
-  const rTop = coneR(V.apronTop);
-  for (let s = 0; s <= 8; s++) {
-    const t = s / 8;
-    const r = lerp(V.baseRings[1].radius, rTop, t);
-    const y = lerp(GARDEN.plainTopY, V.apronTop, t);
-    pts.push(p3(vcx + r * cs, y, vcz + r * sn));
+  const push = (r, y) => pts.push(p3(vcx + r * cs, y, vcz + r * sn));
+  push(V.baseRings[1].radius, GARDEN.plainTopY);   // start on the outer base ring
+  push(V.baseRadius, GARDEN.plainTopY);            // across the flat apron to the foot of the cone
+  let prevY = GARDEN.plainTopY;
+  for (const t of terraces) {
+    push(t.radius + 6, prevY);                     // foot of the riser
+    push(t.radius - 6, t.y);                       // top of the riser ramp, onto the ledge
+    prevY = t.y;
   }
   coneSpokes.push({ id: `cone_spoke_${k + 1}`, angle: r2(a), width: V.spokeWidth, points: pts });
 }
 
+// G13: the spiral climb hugs the stepped wall — it winds round each riser 8 m off the rock and
+// steps inward across the ledge to the next riser, from the foot of the cone to the top terrace.
 const spiralPts = [];
+const spiralTop = V.upperTop;
 for (let s = 0; s <= V.spiral.samples; s++) {
   const t = s / V.spiral.samples;
-  const y = V.rimHeight * t;
+  const y = spiralTop * t;
   const a = V.spiral.startAngle + t * V.spiral.turns * TAU;
-  const r = Math.max(coneR(y) + 8, V.spiral.baseR);   // never inside the base ring
-  spiralPts.push(p3(vcx + r * Math.cos(a), y + GARDEN.plainTopY, vcz + r * Math.sin(a)));
+  const r = wallRadiusAt(y + 0.01) + 8;
+  spiralPts.push(p3(vcx + r * Math.cos(a), y + 0.3, vcz + r * Math.sin(a)));
 }
 const spiral = { id: 'spiral_climb', width: V.spiral.width, points: spiralPts };
 
-const caveR = coneR(V.cave.elevation);
+const caveR = wallRadiusAt(V.cave.elevation);   // G13: cave mouth sits on the actual rock face
 const cave = {
   bearing: V.cave.bearing, elevation: V.cave.elevation,
   x: r1(vcx + caveR * Math.cos(V.cave.bearing)), z: r1(vcz + caveR * Math.sin(V.cave.bearing)),
@@ -440,12 +461,12 @@ ok('short axis ~6.8 km', stats.bounds.maxZ - stats.bounds.minZ > 6200 && stats.b
 ok('coves = 11', coveOut.length === C.coveCount, `${coveOut.length}`);
 ok('every cove has a beach', beaches.length === coveOut.length);
 ok('no cove on a pier axis', coveOut.every((c) => pierAngles.every((p) => angDist(c.angle, p) >= C.pierKeepOut)));
-ok('keeps = 20, turrets = 60', stats.keeps === 20 && stats.turrets === 60, `${stats.keeps} / ${stats.turrets}`);
+ok('keeps = 20, no turrets (G13)', stats.keeps === 20 && stats.turrets === 0, `${stats.keeps} / ${stats.turrets}`);
 ok('every tower lifted', towers.every((t) => t.lift >= 14));
 ok('4 piers, 8 berths', piers.length === 4 && ships.length === 8);
 ok('pier roots sit on the coast', piers.every((p) => { const th = Math.atan2(p.root[1], p.root[0]); return Math.abs(Math.hypot(p.root[0], p.root[1]) - coastR(th)) < 0.5; }));
-ok('terraces rise to 370 m', terraces[terraces.length - 1].y === V.upperTop, `top terrace ${terraces[terraces.length - 1].y} m @ r=${terraces[terraces.length - 1].radius}`);
-ok('spiral reaches the rim', spiralPts[spiralPts.length - 1][1] >= V.rimHeight, `y=${spiralPts[spiralPts.length - 1][1]}`);
+ok('terraces rise to upperTop', terraces[terraces.length - 1].y === V.upperTop, `top terrace ${terraces[terraces.length - 1].y} m @ r=${terraces[terraces.length - 1].radius}`);
+ok('spiral reaches the top terrace', spiralPts[spiralPts.length - 1][1] >= V.upperTop, `y=${spiralPts[spiralPts.length - 1][1]}`);
 ok('cave on WSW flank', cave.x < vcx && cave.z > vcz, `(${cave.x}, ${cave.z}) @ ${cave.y} m`);
 ok('crater lake inside rim', V.lake.radius < V.rimRadius && V.island.radius < V.lake.radius);
 ok('coastal ring follows the uncarved shore - 85 m (bridges coves)', coastalRing.every((p, i) => {
