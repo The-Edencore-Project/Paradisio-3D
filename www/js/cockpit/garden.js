@@ -20,7 +20,7 @@ export const GARDEN = {
     shortAxis: 6800,
     lobeOffset: 2600,       // lobe centres at (+-2600, 0)
     lobeRadius: 3400,       // 2600 + 3400 = 6000 half-length; saddle half-width 2191
-    coastSegments: 240
+    coastSegments: 1440
   },
 
   // ---- organic coast: seeded wobble + carved coves ----------------------
