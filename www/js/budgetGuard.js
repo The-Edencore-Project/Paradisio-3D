@@ -1,5 +1,3 @@
-import { COCKPIT } from './cockpit.js';
-
 export function countSceneTriangles(root) {
   let total = 0;
   root.traverse((o) => {
@@ -38,25 +36,7 @@ export function applyBudgetGuard(scene, target, currentTotal) {
     }
   }
 
-  // 2) palms — tail first (park palms were appended after road palms)
-  const palmTrunks = get('Palm_Trunks');
-  const palmFronds = get('Palm_Fronds');
-  if (total > target && palmTrunks && palmFronds) {
-    const perTrunk = perInstanceTriangles(palmTrunks);
-    const perFrond = perInstanceTriangles(palmFronds);
-    const fpp = COCKPIT.palms.frondsPerPalm;
-    const perPalm = perTrunk + perFrond * fpp;
-    if (perPalm > 0) {
-      const over = total - target;
-      const remove = Math.min(palmTrunks.count - 1, Math.ceil(over / perPalm));
-      if (remove > 0) {
-        palmTrunks.count -= remove;
-        palmFronds.count = palmTrunks.count * fpp;
-        total -= remove * perPalm;
-        console.info(`[Paradisio] budget guard: palms thinned to ${palmTrunks.count}`);
-      }
-    }
-  }
+  // 2) palms — no longer needed: the five low-poly designs total under 10k tris
 
   // 3) street lamps — tail first
   const lampPoles = get('Street_Lamp_Poles');
