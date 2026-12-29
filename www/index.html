@@ -86,9 +86,12 @@ const el = document.getElementById('stats');
     })();
   </script>
 
-  <!-- dynamic import: a missing module reports itself instead of a blank screen -->
+  <!-- WORLD SWITCH: './js/gardenPreview.js' = Garden City Island preview · './js/main.js' = original night city -->
   <script type="module">
-    import('./js/main.js').catch(function (e) {
+    const ENTRY = './js/gardenPreview.js';
+    import(ENTRY).then(function (m) {
+      if (typeof m.startGardenPreview === 'function') return m.startGardenPreview();
+    }).catch(function (e) {
       const el = document.getElementById('stats');
       const msg = (e && (e.message || e.stack)) || String(e);
       if (el) el.textContent = 'ERR: ' + msg;
