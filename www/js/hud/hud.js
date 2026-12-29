@@ -69,12 +69,13 @@ function ensureStyle() {
     }
     .phud-tape.speed .phud-readout { left: 2px; }
     .phud-tape.alt .phud-readout { right: 2px; }
-.phud-unit {
+    .phud-unit {
       position: absolute;
-      bottom: 4px;
+      top: 50%;
+      margin-top: 12px;
       font-size: 9px;
       letter-spacing: 1.4px;
-      opacity: 0.55;
+      opacity: 0.8;
     }
     .phud-tape.speed .phud-unit { left: 6px; }
     .phud-tape.alt .phud-unit { right: 6px; }
@@ -221,7 +222,7 @@ ensureStyle();
     return { box, ticks, readout, last: null };
   }
 
-  const speedTape = buildTape('left', 'KT', 'speed');
+  const speedTape = buildTape('left', 'MPH', 'speed');
   const altTape = buildTape('right', 'M', 'alt');
 // ---------- heading ----------
   const head = document.createElement('div');
@@ -311,8 +312,8 @@ function updateTape(tape, value, opts) {
     const t = heli.getTelemetry ? heli.getTelemetry() : null;
     if (!t) return;
 
-    const knots = t.speed * 1.94384;
-    updateTape(speedTape, knots, { span: 80, step: 10, floor: 0 });
+    const mph = t.speed * 2.23694;
+    updateTape(speedTape, mph, { span: 160, step: 20, floor: 0 });
     updateTape(altTape, t.altitude, { span: 400, step: 50 });
 
     const yaw = heli.group.rotation.y;
