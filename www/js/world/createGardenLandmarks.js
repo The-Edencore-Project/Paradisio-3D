@@ -1,3 +1,4 @@
+// www/js/world/createGardenLandmarks.js
 // Paradisio-3D — G5: Garden City Island landmarks.
 //   - the four cross piers on their decks, with piles and a warm light strip
 //   - 8 cruise ships moored in the berths alongside the pier tips
@@ -22,16 +23,16 @@ export function createGardenLandmarks(gardenWorld) {
   const box = new THREE.BoxGeometry(1, 1, 1);
   const dummy = new THREE.Object3D();
 
-  const deckMat = new THREE.MeshStandardMaterial({ color: 0x9b8a70, roughness: 1, emissive: 0x9b8a70, emissiveIntensity: 0.10 });
-  const pileMat = new THREE.MeshStandardMaterial({ color: 0x4d4a45, roughness: 1 });
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x5c5142, roughness: 1, emissive: 0x5c5142, emissiveIntensity: 0.08 });
+  const pileMat = new THREE.MeshStandardMaterial({ color: 0x2e2c29, roughness: 1 });
   const stripMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffd9a0, emissiveIntensity: 0.8, roughness: 1 });
-  const hullMat = new THREE.MeshStandardMaterial({ color: 0xd7e0ea, roughness: 0.6, emissive: 0xd7e0ea, emissiveIntensity: 0.14 });
-  const superMat = new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.6, emissive: 0xf2f6fa, emissiveIntensity: 0.18 });
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xa8b3c2, roughness: 0.6, emissive: 0xa8b3c2, emissiveIntensity: 0.12 });
+  const superMat = new THREE.MeshStandardMaterial({ color: 0xcfd8e3, roughness: 0.6, emissive: 0xcfd8e3, emissiveIntensity: 0.16 });
   const winMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffd9a0, emissiveIntensity: 0.9, roughness: 1 });
-  const timberMat = new THREE.MeshStandardMaterial({ color: 0xb99368, roughness: 1, emissive: 0xb99368, emissiveIntensity: 0.12 });
+  const timberMat = new THREE.MeshStandardMaterial({ color: 0x6e5840, roughness: 1, emissive: 0x6e5840, emissiveIntensity: 0.08 });
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 1 });
   const glowMat = new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xffb347, emissiveIntensity: 1.0, roughness: 1 });
-  const hotelMat = new THREE.MeshStandardMaterial({ color: 0x3b4655, roughness: 0.8, emissive: 0x3b4655, emissiveIntensity: 0.10 });
+  const hotelMat = new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.8, emissive: 0x2b3442, emissiveIntensity: 0.08 });
   const hotelRingMat = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, emissive: 0x9fe8ff, emissiveIntensity: 0.85, roughness: 1 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.85, roughness: 1 });
 
