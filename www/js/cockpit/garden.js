@@ -1,3 +1,4 @@
+// www/js/cockpit/garden.js
 // Paradisio-3D — Garden City Island: the Frame (set-once design numbers).
 // Everything man-made is generated from these values: rings, axes, spokes,
 // the volcano, the cross piers, the lifted-tower rules.
@@ -48,17 +49,17 @@ export const GARDEN = {
     centre: { x: -2600, z: 0 },
     greenRadius: 170,
     rings: [
-      { id: 'ring_1', radius: 200,  width: 22, name: 'Inner Boulevard' },
-      { id: 'ring_2', radius: 420,  width: 20, name: 'Civic Ring' },
-      { id: 'ring_3', radius: 680,  width: 18, name: 'Commercial Ring' },
-      { id: 'ring_4', radius: 980,  width: 16, name: 'Residential Ring' },
-      { id: 'ring_5', radius: 1320, width: 24, name: 'Outer Boulevard' }
+      { id: 'ring_1', radius: 200,  width: 32, name: 'Inner Boulevard' },
+      { id: 'ring_2', radius: 420,  width: 30, name: 'Civic Ring' },
+      { id: 'ring_3', radius: 680,  width: 28, name: 'Commercial Ring' },
+      { id: 'ring_4', radius: 980,  width: 26, name: 'Residential Ring' },
+      { id: 'ring_5', radius: 1320, width: 34, name: 'Outer Boulevard' }
     ],
     diagonalSpokes: false,
-    spokeWidth: 20,
-    axisWidth: 24,
+    spokeWidth: 28,
+    axisWidth: 34,
     coastalRingInset: 85,
-    coastalRingWidth: 22,
+    coastalRingWidth: 32,
     towers: {
       liftByRing: [30, 26, 22, 18, 14],
       keepHeight:   [[190, 230], [160, 200], [140, 180], [120, 160], [100, 140]],
@@ -81,14 +82,14 @@ export const GARDEN = {
     apronStep: 25, apronTop: 250,
     upperStep: 40, upperTop: 370,
     baseRings: [
-      { radius: 1985, width: 16 },
-      { radius: 2280, width: 14 }
+      { radius: 1985, width: 22 },
+      { radius: 2280, width: 20 }
     ],
     spokeCount: 8,
     spokePhase: 0.392699,   // pi/8: spokes fall between the cardinal axes
-    spokeWidth: 9,
-    terraceRoadWidth: 8,
-    spiral: { turns: 3.25, width: 12, startAngle: 2.576, samples: 160, baseR: 1985 },
+    spokeWidth: 12,
+    terraceRoadWidth: 12,
+    spiral: { turns: 3.25, width: 8, startAngle: 2.576, samples: 160, baseR: 1985 },
     // bearing: direction (cos b, sin b) in (x, z) from the volcano centre.
     // 2.749 rad = 157.5 deg -> west-south-west, facing the Garden City.
     cave: { bearing: 2.749, elevation: 230, width: 22, height: 30 },
