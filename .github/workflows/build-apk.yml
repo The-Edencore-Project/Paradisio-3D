@@ -54,5 +54,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: paradisio-debug-apk
+          name: paradisio-3d-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
