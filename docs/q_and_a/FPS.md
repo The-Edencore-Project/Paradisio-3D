@@ -1,8 +1,8 @@
-Frame rates
+# Frame rates
 
 My idea is this... 
 
-If the frame rate dropped to 1 per second could blurring each second image help alleviate eye strain
+## Q If the frame rate dropped to 1 per second could blurring each second image help alleviate eye strain? 
 
 Or if 10 frames per second somehow muting colours or blurring to save data.. I don't know I'm brainstorming ideas.. I know ideally it's 30 FPS for film and 60 FPS for digital.. I guess because digital is pixaleted but film doesn't have that issue or at least the old film didn't.. Help me out please Mico.. Its for my game development 
 
