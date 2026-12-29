@@ -1,8 +1,8 @@
 {
-  "name": "paradisio",
+  "name": "paradisio-3d",
   "version": "0.7.0",
   "private": true,
-  "description": "Paradisio Island City",
+  "description": "Paradisio-3D - Island City",
   "scripts": {
     "sync": "cap sync",
     "add:android": "cap add android",
