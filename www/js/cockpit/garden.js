@@ -66,7 +66,8 @@ export const GARDEN = {
       turretHeight: [[90, 120],  [80, 110],  [70, 100],  [60, 90],   [55, 80]],
       keepWidth: [46, 56],
       turretWidth: [22, 28],
-      turretsPerQuadrant: 3,
+      // G13: the small turrets are gone — their piers landed in the roads. 0 = no turrets built.
+      turretsPerQuadrant: 0,
       pierSize: 7, pierEdgeInset: 1.5, slabPad: 8, slabHeight: 4, bandHeight: 1.5
     }
   },
@@ -75,12 +76,12 @@ export const GARDEN = {
   volcano: {
     centre: { x: 2600, z: 0 },
     baseRadius: 1900,
-    rimHeight: 390,         // where the cone reaches rimRadius
+    rimHeight: 780,         // G13: volcano doubled in height (was 390) — where the cone reaches rimRadius
     rimRadius: 340,
-    rimTopY: 400,
+    rimTopY: 800,           // was 400
     profileExp: 1.35,       // r(y) = rimR + (baseR - rimR) * (1 - y/rimH)^exp
-    apronStep: 25, apronTop: 250,
-    upperStep: 40, upperTop: 370,
+    apronStep: 50, apronTop: 500,     // was 25 / 250
+    upperStep: 80, upperTop: 740,     // was 40 / 370
     baseRings: [
       { radius: 1985, width: 22 },
       { radius: 2280, width: 20 }
@@ -92,8 +93,8 @@ export const GARDEN = {
     spiral: { turns: 3.25, width: 8, startAngle: 2.576, samples: 160, baseR: 1985 },
     // bearing: direction (cos b, sin b) in (x, z) from the volcano centre.
     // 2.749 rad = 157.5 deg -> west-south-west, facing the Garden City.
-    cave: { bearing: 2.749, elevation: 230, width: 22, height: 30 },
-    lake: { surfaceY: 368, radius: 270, colour: '#22e0ea' },
+    cave: { bearing: 2.749, elevation: 460, width: 22, height: 30 },   // was 230
+    lake: { surfaceY: 736, radius: 270, colour: '#22e0ea' },            // was 368
     island: { radius: 65, hotelHeight: 58 }
   },
 
