@@ -42,14 +42,15 @@ export function createSeating(worldData, topY) {
         const cx = p.x + nx * side * centerOff;
         const cz = p.z + nz * side * centerOff;
 
-        // Seaward on coastal faces the water; otherwise faces the road
+        // A bench faces the road — or, on the seaward side of a coastal road,
+        // faces the water. The backrest sits behind the sitter.
         const faceSea = road.type === 'coastal' && side > 0;
-        const yaw = faceSea ? baseYaw + Math.PI : (side > 0 ? baseYaw + Math.PI : baseYaw);
+        const yaw = faceSea ? baseYaw - side * Math.PI / 2 : baseYaw + side * Math.PI / 2;
 
         for (let k = 0; k < S.clusterCount; k++) {
           const spread = (k - (S.clusterCount - 1) / 2) * S.clusterSpread;
-          const alongX = Math.cos(baseYaw) * spread;
-          const alongZ = -Math.sin(baseYaw) * spread;
+          const alongX = Math.sin(baseYaw) * spread;
+          const alongZ = Math.cos(baseYaw) * spread;
 
           const baseY = topY + P.pavementHeight;
 
