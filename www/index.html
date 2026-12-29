@@ -86,9 +86,9 @@ const el = document.getElementById('stats');
     })();
   </script>
 
-  <!-- WORLD SWITCH: './js/gardenPreview.js' = Garden City Island preview · './js/main.js' = original night city -->
+  <!-- WORLD SWITCH: './js/archipelagoPreview.js' = G17 two-island archipelago · './js/gardenPreview.js' = Garden City alone · './js/main.js' = original night city -->
   <script type="module">
-    const ENTRY = './js/gardenPreview.js';
+    const ENTRY = './js/archipelagoPreview.js';
     import(ENTRY).then(function (m) {
       if (typeof m.startGardenPreview === 'function') return m.startGardenPreview();
     }).catch(function (e) {
