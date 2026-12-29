@@ -1,3 +1,4 @@
+// www/js/world/createGardenTowers.js
 // Paradisio-3D — G4: the castle. 20 keeps + 60 turrets, every one lifted on four piers.
 // Same recipe as the city spire: 4 corner piers -> gold soffit band -> transfer slab -> tower.
 // All instanced: 11 InstancedMeshes for the whole crown (well under 10k triangles).
@@ -24,16 +25,16 @@ export function createGardenTowers(gardenWorld) {
   const nKeep = keeps.length, nTurret = turrets.length, nAll = towers.length;
 
   // ---- materials -------------------------------------------------------
-  const pierMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4b, roughness: 1 });
-  const slabMat = new THREE.MeshStandardMaterial({ color: 0x4b525e, roughness: 1 });
-  const soffitMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.65, roughness: 1 });
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2b303b, roughness: 0.85, emissive: 0x2b303b, emissiveIntensity: 0.10 });
+  const pierMat = new THREE.MeshStandardMaterial({ color: 0x2c323e, roughness: 1 });
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 1 });
+  const soffitMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.75, roughness: 1 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x252c38, roughness: 0.85, emissive: 0x252c38, emissiveIntensity: 0.08 });
   const floorWarmMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffd9a0, emissiveIntensity: 0.85, roughness: 1 });
   const floorCoolMat = new THREE.MeshStandardMaterial({ color: 0xbfe9ff, emissive: 0xbfe9ff, emissiveIntensity: 0.75, roughness: 1 });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x1d222c, roughness: 1 });
-  const crownMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.85, roughness: 1 });
-  const tipMat = new THREE.MeshStandardMaterial({ color: 0x8fe6ff, emissive: 0x8fe6ff, emissiveIntensity: 0.9, roughness: 1 });
-  const mastMat = new THREE.MeshStandardMaterial({ color: 0x232833, roughness: 1 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x181d26, roughness: 1 });
+  const crownMat = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffd166, emissiveIntensity: 0.95, roughness: 1 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x8fe6ff, emissive: 0x8fe6ff, emissiveIntensity: 1.0, roughness: 1 });
+  const mastMat = new THREE.MeshStandardMaterial({ color: 0x1f2530, roughness: 1 });
   const beaconMat = new THREE.MeshStandardMaterial({ color: 0xff5544, emissive: 0xff5544, emissiveIntensity: 1.0, roughness: 1 });
 
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -42,8 +43,8 @@ export function createGardenTowers(gardenWorld) {
   const slabs = makeInstanced(box, slabMat, nAll, 'Tower_Slabs');
   const soffits = makeInstanced(box, soffitMat, nAll, 'Tower_Soffit_Bands');
   const bodies = makeInstanced(box, bodyMat, nAll, 'Tower_Bodies');
-  const floorsWarm = makeInstanced(box, floorWarmMat, nKeep * 2, 'Keep_Floor_Bands');
-  const floorsCool = makeInstanced(box, floorCoolMat, nTurret * 2, 'Turret_Floor_Bands');
+  const floorsWarm = makeInstanced(box, floorWarmMat, nKeep * 3, 'Keep_Floor_Bands');
+  const floorsCool = makeInstanced(box, floorCoolMat, nTurret * 3, 'Turret_Floor_Bands');
   const caps = makeInstanced(box, capMat, nKeep, 'Keep_Caps');
   const crowns = makeInstanced(box, crownMat, nKeep, 'Keep_Crowns');
   const tips = makeInstanced(box, tipMat, nTurret, 'Turret_Tips');
@@ -99,8 +100,8 @@ export function createGardenTowers(gardenWorld) {
     dummy.updateMatrix();
     bodies.setMatrixAt(fi++, dummy.matrix);
 
-    // two lit floor bands per tower
-    for (const f of [0.34, 0.68]) {
+    // three lit floor bands per tower
+    for (const f of [0.24, 0.50, 0.76]) {
       dummy.position.set(t.x, bodyY0 + h * f, t.z);
       dummy.rotation.set(0, ry, 0);
       dummy.scale.set(w + 0.35, 2.2, w + 0.35);
