@@ -1,0 +1,1 @@
+Paradisio-3D maps go in this folder
