@@ -3,6 +3,8 @@
 //   1. Garden City Island  (the garden world, unchanged)
 //   2. Disc World          (the original night-city island, unchanged — see createDiscWorld.js)
 // They sit on the same turquoise shallow shelf with open lagoon between them (no bridges).
+// P1: the shelf is now ONE shared shallow turquoise bank around both islands ('bank'); the old
+//     per-island strips are kept behind the SHALLOW switch below for comparison.
 // Island 3 (the new volcanic island) is designed separately and is NOT built here.
 // Life and ambience layers run for both islands; still no combat or cone collision.
 
@@ -20,6 +22,7 @@ import { createGardenLife } from './world/createGardenLife.js';
 import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
 import { createDiscWorld } from './world/createDiscWorld.js';
+import { createShallowBank } from './world/createShallowBank.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
@@ -35,6 +38,11 @@ const HELI_BOOST = 2.5;
 // The garden ambience patrol ellipse (rx 7000) clears its western shore by ~150 m.
 const DISC_POS = { x: 8900, z: 0 };
 const DISC_RADIUS = 1750;
+
+// P1 experiment — the shallow-water look:
+//   'bank'   = ONE shared shallow turquoise bank around both islands (the Bahamas look)
+//   'strips' = the old per-island two-tone ribbons (kept as the fallback — flip this one word to compare)
+const SHALLOW = 'bank';
 
 // G16: chase camera pulled back to suit the 2.5x gunship — same framing, bigger aircraft.
 const CAM = {
@@ -92,10 +100,14 @@ export async function startGardenPreview() {
   scene.add(atmosphere);
   scene.fog.near = 2000;
   scene.fog.far = 12000;
+  // P1: the horizon glow ring (radius 6800 m) was centred on the world origin — Disc World sits
+  // at x = 8900, outside it, so the ring showed as a hard edge low down and an arc across the
+  // sea from above. It now rides with the camera, so it always sits on the horizon.
+  const horizonGlow = atmosphere.getObjectByName('Horizon_Glow');
 
   // ---- the new world -------------------------------------------------------
   scene.add(createGardenWater());
-  scene.add(createGardenLand(gardenWorld));
+  scene.add(createGardenLand(gardenWorld, { halos: SHALLOW !== 'bank' }));
   scene.add(createGardenRoads(gardenWorld));
   scene.add(createGardenTowers(gardenWorld));
   scene.add(createGardenLandmarks(gardenWorld));
@@ -106,9 +118,14 @@ export async function startGardenPreview() {
   scene.add(ambience.group);
 
   // ---- island 2: Disc World (the original city island, built by its own modules) ----
-  const disc = createDiscWorld(base, { seed: 20261229 });
+  const disc = createDiscWorld(base, { seed: 20261229, halos: SHALLOW !== 'bank' });
   disc.group.position.set(DISC_POS.x, 0, DISC_POS.z);
   scene.add(disc.group);
+
+  // P1: the shared turquoise bank — one sheet under both islands (Island 3 joins it later).
+  if (SHALLOW === 'bank') {
+    scene.add(createShallowBank({ disc: { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS } }));
+  }
 
   // ---- helicopter ----------------------------------------------------------
   // Same gunship + flight model, with the Garden envelope: 300 mph top speed, stronger
@@ -205,7 +222,7 @@ export async function startGardenPreview() {
     if (!statsEl) return;
     const tris = renderer.info.render.triangles;
     statsEl.textContent =
-      `ARCHIPELAGO · 2 islands · Tris ${Math.round(tris / 1000)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
+      `ARCHIPELAGO · 2 islands · ${SHALLOW} · Tris ${Math.round(tris / 1000)}k · FPS ${fps} · Draws ${renderer.info.render.calls}`;
   }
   function updateFlightHud() {
     if (!flightHudEl) return;
@@ -235,6 +252,7 @@ export async function startGardenPreview() {
     scene.fog.near = 2000 + fogBlend * 1800;
     scene.fog.far = 12000 + fogBlend * 4500;
     audio.update(heli.getTelemetry(), altitude, false);
+    if (horizonGlow) { horizonGlow.position.x = camera.position.x; horizonGlow.position.z = camera.position.z; }
 
     renderer.render(scene, camera);
 
