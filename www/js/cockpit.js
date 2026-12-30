@@ -35,15 +35,15 @@ export const COCKPIT = {
     lerp: 3.5,
     lookForward: 15,
 lookUp: 2.0,
-    lookGroundBlendStartAlt: 500,
-    lookGroundBlendEndAlt: 3500,
+    lookGroundBlendStartAlt: 2000,   // P4 (Director, 30 Dec): the chase view holds all the way up to 2000 m
+    lookGroundBlendEndAlt: 4200,
     lookGroundDropFactor: 1.6
   },
 
   flight: {
     startAlt: 60,
     startZ: 1095,
-    maxAlt: 6000,
+    maxAlt: 8000,                    // P4: ceiling raised 6000 → 8000 m
     maxClimb: 70,
     maxDescend: 90,
     climbResponse: 12,
