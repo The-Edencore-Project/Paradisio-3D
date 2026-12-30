@@ -313,7 +313,7 @@ function updateTape(tape, value, opts) {
     if (!t) return;
 
     const mph = t.speed * 2.23694;
-    updateTape(speedTape, mph, { span: 160, step: 20, floor: 0 });
+    updateTape(speedTape, mph, { span: 400, step: 50, floor: 0 });   // G19b: 1000 mph tape
     updateTape(altTape, t.altitude, { span: 400, step: 50 });
 
     const yaw = heli.group.rotation.y;
