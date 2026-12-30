@@ -35,6 +35,8 @@ export function createDiscWorld(worldData, opts = {}) {
   const seed = (opts.seed ?? 1) >>> 0;
   const group = new THREE.Group();
   group.name = 'DiscWorld';
+  // P1: the host can switch the per-island strips off when the shared turquoise bank is used.
+  const halos = opts.halos !== false;
 
   // roads get the same network pass main.js ran (junctions, auto-connect) — on a copy so the
   // fetched worldData can be reused for the flight envelope.
@@ -45,23 +47,32 @@ export function createDiscWorld(worldData, opts = {}) {
   const topY = island.userData.topY;
   const R = data.island.radiusX;   // 1750 m
 
-  // ---- shallow turquoise shelf (the shared lagoon look) -------------------
-  const shelfY = (data.waterLevel ?? 0) + 0.06;
-  const band = (r0, r1, color) => {
-    const m = new THREE.Mesh(
-      new THREE.RingGeometry(r0, r1, 128),
-      new THREE.MeshBasicMaterial({ color })
-    );
-    m.rotation.x = -Math.PI / 2;
-    m.position.y = shelfY;
-    return m;
-  };
-  const haloInner = band(R * 1.008, R + HALO_WIDTHS[0], HALO_INNER);
-  haloInner.name = 'Disc_Shallow_Halo_Inner';
-  group.add(haloInner);
-  const haloOuter = band(R + HALO_WIDTHS[0], R + HALO_WIDTHS[1], HALO_OUTER);
-  haloOuter.name = 'Disc_Shallow_Halo_Outer';
-  group.add(haloOuter);
+  // ---- shallow turquoise strips (fallback look — the shared bank replaces them in 'bank' mode) ----
+  if (halos) {
+    // P1: the old rings sat 6 cm above the sea and started at R*1.008 — underneath the beach
+    // skirt's flare (the skirt is almost flat there and crosses this height at ~R*1.02), so
+    // ring, skirt and sea all z-fought. Now the strips float higher, carry a polygon offset
+    // and start outside the skirt.
+    const shelfY = (data.waterLevel ?? 0) + 0.24;
+    const band = (r0, r1, color) => {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(r0, r1, 128),
+        new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = shelfY;
+      return m;
+    };
+    const start = R * 1.025;
+    const mid = R + HALO_WIDTHS[0] + 20;
+    const end = R + HALO_WIDTHS[1] + 20;
+    const haloInner = band(start, mid, HALO_INNER);
+    haloInner.name = 'Disc_Shallow_Halo_Inner';
+    group.add(haloInner);
+    const haloOuter = band(mid, end, HALO_OUTER);
+    haloOuter.name = 'Disc_Shallow_Halo_Outer';
+    group.add(haloOuter);
+  }
 
   // ---- the two city glow pools from the original atmosphere -----------------
   // The garden preview switches the old city's point lights off (they were placed for this
