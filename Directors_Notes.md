@@ -36,3 +36,4 @@ Afterthought: Let's work out ideal FPS for the game.. Remember it's minimalist, 
 
 And the triangle count should be the user focal point as in real life... Go upto a car or a light or a person and they are in high poly resolution... We can design the actual visuals, the architecture and overall graphics frame and structure around these principles... Minimalist but atmospheric. 
 
+Be mindful.. Minimalism should not be at the expense of assets or particles or atmosphere.. And vice versa.. Not cluttered but not empty. 
