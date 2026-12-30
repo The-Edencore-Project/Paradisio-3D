@@ -37,30 +37,36 @@ export const COCKPIT = {
 lookUp: 2.0,
     lookGroundBlendStartAlt: 2000,   // P4 (Director, 30 Dec): the chase view holds all the way up to 2000 m
     lookGroundBlendEndAlt: 4200,
-    lookGroundDropFactor: 1.6
+    lookGroundDropFactor: 1.6,
+    // G19b: 1000 mph — the chase camera stiffens, eases back and widens slightly with speed
+    // (all three reach these values at top speed; at a hover the dials above apply unchanged).
+    chaseBackAtSpeed: 26,            // m behind the gunship at top speed (19 at a hover)
+    chaseLerpAtSpeed: 26,            // follow stiffness at top speed (3.5 at a hover)
+    chaseUpAtSpeed: 8.5,             // camera height at top speed (6.2 at a hover)
+    fovSpeedBoost: 4,                // degrees of FOV added at top speed
   },
 
   flight: {
     startAlt: 60,
     startZ: 1095,
     maxAlt: 8000,                    // P4: ceiling raised 6000 → 8000 m
-    maxClimb: 70,
-    maxDescend: 90,
+    maxClimb: 180,                   // G19b: 1000 mph — climb / descend / accel / brake scaled to match
+    maxDescend: 220,
     climbResponse: 12,
     descentResponse: 14,
     ceilingSoftZone: 600,
-    maxSpeed: 125,
-    maxReverse: 26,
-    accel: 52,
-    brake: 64,
+    maxSpeed: 447,                   // G19b: 1000 mph (447 m/s)
+    maxReverse: 40,
+    accel: 105,
+    brake: 130,
     drag: 0.38,
-    yawRate: 0.95,
+    yawRate: 1.0,
     yawResponse: 6,
     waterMinAlt: 4.0,
     landClearance: 1.7,
     boundRadiusMargin: 1300,
-    rollFactor: 0.30,
-    pitchFactor: 0.14,
+    rollFactor: 0.36,
+    pitchFactor: 0.17,
 attitudeLerp: 6,
     mainRotorSpeed: 26,
     tailRotorSpeed: 38,
