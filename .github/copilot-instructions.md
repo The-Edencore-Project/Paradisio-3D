@@ -47,3 +47,16 @@ Target smooth mobile/tablet playtesting:
 - Explain changes in plain English suitable for a non-coder director.
 - Include exact filenames changed.
 - Keep summaries short and practical for review on GitHub Mobile.
+
+## Procedural Generation (Critical)
+- The entire game/world is **procedurally generated in code** (terrain, islands, roads, causeways, helipads, buildings, props, lights, crowd, etc.).
+- Do **not** assume external 3D models, textures, or asset files exist unless they are already present in the repository.
+- Do **not** replace procedural systems with hardcoded meshes, static layouts, or external asset loads.
+- Preserve deterministic/seeded generation wherever it exists so playtest bugs remain reproducible.
+- Keep generation algorithms modular and aligned with existing `create*.js` patterns and `map-loader.js` / `budgetGuard.js`.
+- Watch performance inside generation loops:
+  - Avoid creating excessive unique geometries/materials.
+  - Prefer `InstancedMesh`, shared materials, merged static geometry, LOD, and culling.
+  - Respect the existing budget (~40–50 FPS, ~460k tris, ~189 draw calls).
+  - Dispose or reuse temporary objects when regenerating/reloading.
+- If fixing a visual or gameplay bug, adjust the procedural rule/parameter rather than adding one-off static patches.
