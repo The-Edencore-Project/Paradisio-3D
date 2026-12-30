@@ -141,6 +141,20 @@ export function createDiscWorld(worldData, opts = {}) {
     bottom: b.baseY ?? topY,
     top: (b.baseY ?? topY) + b.h
   }));
+  // G19b: stacked items — a roof cap sitting on the spire's tower, a mast on a keep — share the
+  // underside of the solid they rest on (when they sit wholly within its footprint). The flight
+  // assist then sees one solid column per building: it aims for the very top of the stack and
+  // still lets the gunship fly under the undercroft (the stack's bottom is unchanged).
+  const stackOrder = obstacles.map((o, i) => i).sort((a, b) => obstacles[a].bottom - obstacles[b].bottom);
+  for (const ui of stackOrder) {
+    const u = obstacles[ui];
+    for (let li = 0; li < obstacles.length; li++) {
+      const l = obstacles[li];
+      if (l === u || l.bottom >= u.bottom) continue;
+      if (Math.abs(l.top - u.bottom) > 0.5) continue;
+      if (Math.hypot(u.x - l.x, u.z - l.z) + u.r <= l.r + 0.5) { u.bottom = l.bottom; break; }
+    }
+  }
   const padSites = (worldData.parks || []).map((p) => ({
     x: p.centre.x, z: p.centre.z, y: topY, r: 10, kind: 'ground', name: p.id
   }));
