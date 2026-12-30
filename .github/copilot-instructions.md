@@ -78,3 +78,5 @@ Treat these as player-facing symptoms, not technical specs. Diagnose the procedu
 - Explain changes in plain English suitable for a non-coder director.
 - Include exact filenames changed.
 - Keep summaries short and practical for review on GitHub Mobile.
+
+“Keep the change minimal — only patch the specific lines/functions causing this; do not rewrite whole files.”
