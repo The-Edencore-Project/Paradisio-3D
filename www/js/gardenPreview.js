@@ -20,6 +20,7 @@ import { createGardenGreen } from './world/createGardenGreen.js';
 import { createGardenLife } from './world/createGardenLife.js';
 import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
+import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
@@ -101,6 +102,11 @@ export async function startGardenPreview() {
   const ambience = createGardenAmbience(gardenWorld);
   scene.add(ambience.group);
 
+  // ---- P3: the helipad network + the solid world for the flight assists ----
+  const padSites = gardenHelipadSites(gardenWorld);
+  scene.add(createHelipads(padSites));
+  const obstacles = gardenObstacles(gardenWorld);
+
   // ---- helicopter ----------------------------------------------------------
   // Same gunship + flight model, with the Garden envelope: ~400 mph top speed (179 m/s), stronger
   // climb/descend, and a gentler default cruise when the pad is held with the slider at zero.
@@ -110,7 +116,12 @@ export async function startGardenPreview() {
     island: { ...base.island, radiusX: 6400, radiusZ: 3600, topY: 2.4 },
     // P2: true-size envelope — ~400 mph top speed (179 m/s), flight floor back to the true-size
     // clearances (G16 raised it for the 2.5x mesh), padCruise 0.3 keeps the ~120 mph gentle cruise.
-    flight: { maxSpeed: 179, maxClimb: 120, maxDescend: 150, padCruise: 0.3, waterMinAlt: 4.0, landClearance: 1.7 }
+    flight: {
+      maxSpeed: 179, maxClimb: 120, maxDescend: 150, waterMinAlt: 4.0, landClearance: 1.7,
+      // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
+      padThrottle: 1, padSnapGap: 0.15, assistLookAhead: 1.8, assistClimbMax: 160,
+      obstacles, pads: padSites
+    }
   };
   const heli = createHelicopter(flightData);
   // P2: true size — no mesh scaling (G16's 2.5x HELI_BOOST is cancelled). The gunship keeps the
