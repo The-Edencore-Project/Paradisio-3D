@@ -1,27 +1,14 @@
-// Paradisio-3D — Garden City preview touch console.
-// Left:  DIRECTION pad — thumb anywhere on the pad = go forwards; slide out from the centre to
-//        steer (left/right) and climb/descend (up/down). Releasing the pad lets go.
-// Right: curved SPEED slider — sticky (stays where you leave it). The arc is a circle centred on
-//        the bottom-right corner, so it follows the natural pivot of the thumb. The knob is only
-//        a handle: it never fires. MG / RKT / BMB are three separate buttons in the corner pocket
-//        (MG is the big one; RKT and BMB are placeholders until combat lands on the island).
+// Paradisio-3D — touch console (P3 rework).
+// Left:  DIRECTION pad — thumb anywhere on the pad = go (automatic throttle: holding the pad
+//        accelerates towards top speed; sliding up/down climbs/descends, left/right steers).
+//        Releasing the pad brakes back to a hover; pulling it down (descend) brakes too, so you
+//        can settle onto a helipad. There is NO manual speed control any more — the old curved
+//        SPEED slider ("the speed banana") is gone.
+// Right: the three weapon buttons only — MG (big), RKT and BMB (placeholders until combat lands).
 
 const STYLE_ID = 'touch-console-style';
 
-const BOX = 210;            // slider box, px at scale 1
 const DEADZONE = 0.18;
-
-// Slider arc: circle around the bottom-right pivot (thumb base near the corner).
-const PIVOT = { x: 210, y: 212 };
-const ARC_R = 172;
-const ARC_A0 = (9 * Math.PI) / 180;    // slow end — bottom-left
-const ARC_A1 = (82 * Math.PI) / 180;   // fast end — top-right
-const ARC = 'M 40.1 185.1 A 172 172 0 0 1 186.1 41.7';
-
-function arcPoint(t) {
-  const a = ARC_A0 + (ARC_A1 - ARC_A0) * t;
-  return { x: PIVOT.x - ARC_R * Math.cos(a), y: PIVOT.y - ARC_R * Math.sin(a) };
-}
 
 function ensureStyle() {
   if (document.getElementById(STYLE_ID)) return;
@@ -93,59 +80,18 @@ function ensureStyle() {
       transition: opacity 90ms linear;
     }
 
-    #tcSlider {
+    #tcGuns {
       position: fixed;
-      right: 12px;
+      right: 10px;
       bottom: 10px;
-      width: 210px;
-      height: 210px;
+      width: 136px;
+      height: 136px;
       z-index: 45;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
-    }
-    .tc-track {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      pointer-events: none;
-      filter: drop-shadow(0 0 7px rgba(60, 255, 160, 0.45));
-    }
-    .tc-arc-glow { fill: none; stroke: rgba(77, 255, 166, 0.22); stroke-width: 20; stroke-linecap: round; }
-    .tc-arc { fill: none; stroke: #4dffa6; stroke-width: 8; stroke-linecap: round; }
-    .tc-arc-inner { fill: none; stroke: #07130f; stroke-width: 3.5; stroke-linecap: round; }
-    .tc-arc-hit { fill: none; stroke: transparent; stroke-width: 58; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
-    .tc-label { font: 700 10px ui-monospace, Menlo, monospace; letter-spacing: 2px; fill: rgba(125, 255, 196, 0.75); }
-    .tc-knob {
-      position: absolute;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle at 35% 30%, #eafff5, #6dffc0 62%, #1fae7a 100%);
-      border: 1.5px solid rgba(220, 255, 240, 0.9);
-      box-shadow: 0 0 16px rgba(77, 255, 166, 0.55), inset 0 -4px 10px rgba(0, 70, 45, 0.45);
-      box-sizing: border-box;
-      touch-action: none;
-      transition: box-shadow 70ms linear, filter 70ms linear;
-    }
-    .tc-knob::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 14px;
-      height: 14px;
-      margin: -7px 0 0 -7px;
-      border-radius: 50%;
-      background: rgba(6, 40, 30, 0.55);
-    }
-    .tc-knob.grab {
-      filter: brightness(1.15);
-      box-shadow: 0 0 26px rgba(77, 255, 166, 0.85), inset 0 -4px 10px rgba(0, 70, 45, 0.45);
     }
     .tc-weapon {
       position: absolute;
@@ -166,10 +112,10 @@ function ensureStyle() {
       -webkit-tap-highlight-color: transparent;
     }
     .tc-mg {
-      right: 6px;
-      bottom: 58px;
-      width: 64px;
-      height: 64px;
+      right: 0;
+      bottom: 44px;
+      width: 66px;
+      height: 66px;
       font-size: 14px;
       letter-spacing: 1.5px;
       color: #0c2204;
@@ -182,8 +128,8 @@ function ensureStyle() {
       filter: brightness(1.3);
       box-shadow: 0 0 30px rgba(200, 255, 120, 1), inset 0 -4px 10px rgba(20, 70, 10, 0.45);
     }
-    .tc-rocket { right: 4px; bottom: 6px; width: 46px; height: 46px; font-size: 10px; }
-    .tc-bomb { right: 56px; bottom: 4px; width: 38px; height: 38px; font-size: 9px; }
+    .tc-rocket { right: 4px; bottom: 0; width: 46px; height: 46px; font-size: 10px; }
+    .tc-bomb { right: 60px; bottom: 2px; width: 40px; height: 40px; font-size: 9px; }
     .tc-weapon.press { animation: tc-pop 260ms ease-out; opacity: 0.95; }
     @keyframes tc-pop { 0% { transform: scale(0.9); } 45% { transform: scale(1.1); } 100% { transform: scale(1); } }
     .tc-msg {
@@ -203,11 +149,11 @@ function ensureStyle() {
 
     @media (max-height: 560px) {
       #tcPad { transform: scale(0.86); transform-origin: left bottom; }
-      #tcSlider { transform: scale(0.86); transform-origin: right bottom; }
+      #tcGuns { transform: scale(0.86); transform-origin: right bottom; }
     }
     @media (max-height: 430px) {
       #tcPad { transform: scale(0.72); }
-      #tcSlider { transform: scale(0.72); }
+      #tcGuns { transform: scale(0.72); }
     }
   `;
   document.head.appendChild(style);
@@ -222,23 +168,13 @@ export function padAxes(dx, dy, dz = DEADZONE) {
   return { steer: shape(dx), climb: shape(-dy) };
 }
 
-// Nearest sample on the arc → value 0..1.
-export function nearestOnPath(points, x, y) {
-  let best = 0, bestD = Infinity;
-  for (let i = 0; i < points.length; i++) {
-    const d = (points[i].x - x) ** 2 + (points[i].y - y) ** 2;
-    if (d < bestD) { bestD = d; best = i; }
-  }
-  return best / (points.length - 1);
-}
-
 export function createTouchConsole({ controls }) {
   ensureStyle();
   const state = controls.state;
   state.steer = 0;
   state.climb = 0;
   state.flyHold = false;
-  state.throttle = state.throttle || 0;
+  state.throttle = 0;        // P3: no manual throttle — the pad drives speed automatically
   state.firing = false;
   state.touch = true;
 
@@ -340,107 +276,20 @@ export function createTouchConsole({ controls }) {
     releasePad();
   });
 
-  // ---------------- speed slider + weapon buttons ----------------
-  const slider = document.createElement('div');
-  slider.id = 'tcSlider';
-  slider.innerHTML = `
-    <svg class="tc-track" viewBox="0 0 210 210" aria-hidden="true">
-      <path class="tc-arc-glow" d="${ARC}"/>
-      <path class="tc-arc" d="${ARC}"/>
-      <path class="tc-arc-inner" d="${ARC}"/>
-      <path class="tc-arc-hit" d="${ARC}"/>
-      <text class="tc-label" x="8" y="22">SPEED</text>
-    </svg>
-    <div class="tc-knob"></div>
+  // ---------------- weapons only (P3: the speed banana is gone) ----------------
+  const guns = document.createElement('div');
+  guns.id = 'tcGuns';
+  guns.innerHTML = `
     <button class="tc-weapon tc-mg" type="button"><span>MG</span></button>
     <button class="tc-weapon tc-rocket" type="button"><span>RKT</span></button>
     <button class="tc-weapon tc-bomb" type="button"><span>BMB</span></button>
     <div class="tc-msg"></div>`;
-  document.body.appendChild(slider);
+  document.body.appendChild(guns);
 
-  const hitPath = slider.querySelector('.tc-arc-hit');
-  const knob = slider.querySelector('.tc-knob');
-  const msg = slider.querySelector('.tc-msg');
+  const msg = guns.querySelector('.tc-msg');
 
-  // sample the arc so pointer positions map to 0..1
-  const N = 48;
-  const arcPts = [];
-  try {
-    const total = hitPath.getTotalLength();
-    for (let i = 0; i <= N; i++) {
-      const p = hitPath.getPointAtLength((total * i) / N);
-      arcPts.push({ x: p.x, y: p.y });
-    }
-  } catch (_) {
-    // fallback: analytic circle (only used in tests without SVG geometry)
-    for (let i = 0; i <= N; i++) arcPts.push(arcPoint(i / N));
-  }
-
-  let throttle = Math.max(0, Math.min(1, state.throttle || 0));
-
-  function setThrottle(v) {
-    throttle = Math.max(0, Math.min(1, v));
-    state.throttle = throttle;
-    const idx = throttle * N;
-    const i0 = Math.floor(idx), i1 = Math.min(N, i0 + 1), f = idx - i0;
-    const p0 = arcPts[i0], p1 = arcPts[i1];
-    knob.style.left = (p0.x + (p1.x - p0.x) * f).toFixed(1) + 'px';
-    knob.style.top = (p0.y + (p1.y - p0.y) * f).toFixed(1) + 'px';
-  }
-  setThrottle(throttle);
-
-  // --- slider: pure speed control, never fires ---
-  let sliderPointer = null, knobDrag = false, moved = false, startX = 0, startY = 0;
-
-  function pointerValue(e) {
-    const r = slider.getBoundingClientRect();
-    const s = r.width / BOX;          // container may be CSS-scaled on short screens
-    return nearestOnPath(arcPts, (e.clientX - r.left) / s, (e.clientY - r.top) / s);
-  }
-
-  function onSliderDown(e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    if (e.target.closest && e.target.closest('.tc-weapon')) return;
-    const onKnob = !!(e.target.closest && e.target.closest('.tc-knob'));
-    const onTrack = e.target === hitPath;
-    if (!onKnob && !onTrack) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (sliderPointer !== null) return;
-    sliderPointer = e.pointerId;
-    knobDrag = onKnob;
-    moved = false;
-    startX = e.clientX;
-    startY = e.clientY;
-    try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    knob.classList.add('grab');
-    if (!onKnob) setThrottle(pointerValue(e));
-  }
-
-  function onSliderMove(e) {
-    if (e.pointerId !== sliderPointer) return;
-    if (knobDrag && !moved) {
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) < 9) return;
-      moved = true;
-    }
-    if (!knobDrag || moved) setThrottle(pointerValue(e));
-  }
-
-  function endSlider(e) {
-    if (e.pointerId !== sliderPointer) return;
-    sliderPointer = null;
-    knobDrag = false;
-    knob.classList.remove('grab');
-  }
-
-  slider.addEventListener('pointerdown', onSliderDown);
-  slider.addEventListener('pointermove', onSliderMove);
-  slider.addEventListener('pointerup', endSlider);
-  slider.addEventListener('pointercancel', endSlider);
-  slider.addEventListener('lostpointercapture', endSlider);
-
-  // --- weapons: three separate buttons ---
-  const mgBtn = slider.querySelector('.tc-mg');
+  // --- MG: hold to fire ---
+  const mgBtn = guns.querySelector('.tc-mg');
   let mgPointer = null;
 
   function mgDown(e) {
@@ -474,7 +323,7 @@ export function createTouchConsole({ controls }) {
     clearTimeout(msgTimer);
     msgTimer = setTimeout(() => msg.classList.remove('on'), 1400);
   }
-  slider.querySelectorAll('.tc-weapon:not(.tc-mg)').forEach((btn) => {
+  guns.querySelectorAll('.tc-weapon:not(.tc-mg)').forEach((btn) => {
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -488,13 +337,12 @@ export function createTouchConsole({ controls }) {
 
   return {
     pad,
-    slider,
-    setThrottle,
+    guns,
     destroy() {
       state.firing = false;
       clearTimeout(msgTimer);
       pad.remove();
-      slider.remove();
+      guns.remove();
     }
   };
 }
