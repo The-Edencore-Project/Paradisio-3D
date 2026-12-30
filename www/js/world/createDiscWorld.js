@@ -24,6 +24,7 @@ import { createNeon } from './createNeon.js';
 import { createParticles } from './createParticles.js';
 import { createTraffic } from './createTraffic.js';
 import { createCrowd } from './createCrowd.js';
+import { createRaceCircuit } from './createRaceCircuit.js';
 
 // The shallow shelf around Disc World — same two blues as Garden City's halo
 // (createGardenLand.js COL.haloInner / COL.haloOuter).
@@ -115,11 +116,17 @@ export function createDiscWorld(worldData, opts = {}) {
   const particles = createParticles(data, topY);
   group.add(particles.group);
 
-  const traffic = createTraffic(data, topY, seed);
+  // G18: opts.extraRoads — roads from outside Disc World in Disc-local coordinates (the
+  // Causeway brings its elevated bridge road in this way). Traffic drives on them too.
+  const traffic = createTraffic(data, topY, seed, { extraRoads: opts.extraRoads || [] });
   group.add(traffic.group);
 
   const crowd = createCrowd(data, topY, seed);
   group.add(crowd.group);
+
+  // G18: the Ring Circuit — sports cars lapping the coastal ring + the start/finish gantry.
+  const circuit = createRaceCircuit(data, topY, seed);
+  group.add(circuit.group);
 
   // ---- P3: flight-assist data for Disc World (LOCAL coordinates — the host adds DISC_POS) ----
   // Every building item (bodies and their rooftop details) becomes a solid cylinder the gunship
@@ -136,6 +143,7 @@ export function createDiscWorld(worldData, opts = {}) {
 
   function update(dt, elapsed, heliPos) {
     traffic.update(dt);
+    circuit.update(dt, elapsed);
     crowd.update(elapsed);
     neon.update(elapsed);
     particles.update(elapsed);
@@ -154,6 +162,7 @@ export function createDiscWorld(worldData, opts = {}) {
     counts: {
       palms: palms.palmCount || 0,
       cars: traffic.count || 0,
+      racers: circuit.count || 0,
       people: crowd.count || 0,
       fires: bonfires.fireCount || 0
     }
