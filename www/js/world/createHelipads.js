@@ -69,8 +69,18 @@ export function gardenObstacles(gardenWorld) {
     const bodyBase = topY + t.lift + T.slabHeight;
     const capTop = bodyBase + t.h + 2.4 + 6.4;
     const slabHalf = (t.w + 2 * T.slabPad) / 2;
-    list.push({ x: t.x, z: t.z, r: slabHalf * 1.36, top: capTop });          // the keep up to its roof deck
-    list.push({ x: t.x, z: t.z, r: 2.4, top: capTop + 18 + 2.4 + 2.4 });     // mast + beacon
+    // G19: every keep is lifted on four corner piers (createGardenTowers.js). The keep itself
+    // is solid only from the underside of its slab upward — the open undercroft below is
+    // flyable air — and the four piers stay solid from the ground to the slab.
+    list.push({ x: t.x, z: t.z, r: slabHalf * 1.36, bottom: topY + t.lift, top: capTop });   // slab + keep + roof deck
+    const pierS = T.pierSize;
+    const pd = Math.max(pierS, t.w / 2 - pierS / 2 - 2.0);
+    const cr = Math.cos(t.ry || 0), sr = Math.sin(t.ry || 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const lx = sx * pd, lz = sz * pd;
+      list.push({ x: t.x + lx * cr + lz * sr, z: t.z - lx * sr + lz * cr, r: pierS * 0.72, top: topY + t.lift });
+    }
+    list.push({ x: t.x, z: t.z, r: 2.4, bottom: topY + t.lift, top: capTop + 18 + 2.4 + 2.4 });   // G19b: mast shares the keep's underside (one column)
   }
 
   // The volcano: one stacked ring per terrace (the land mesh is a stepped lathe — see
