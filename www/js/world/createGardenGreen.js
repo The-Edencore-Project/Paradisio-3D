@@ -27,7 +27,7 @@ function insidePoly(x, z, poly) {
 }
 
 function distToPoly(x, z, poly) {
-  let best = Infinity;
+let best = Infinity;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const ax = poly[j][0], az = poly[j][1], bx = poly[i][0], bz = poly[i][1];
     const dx = bx - ax, dz = bz - az;
@@ -52,7 +52,7 @@ export function createGardenGreen(gardenWorld) {
   function landPoint(shoreMargin, pad) {
     for (let tries = 0; tries < 400; tries++) {
       const x = (rng() * 2 - 1) * 5900;
-      const z = (rng() * 2 - 1) * 3300;
+const z = (rng() * 2 - 1) * 3300;
       if (!insidePoly(x, z, coast)) continue;
       if (distToPoly(x, z, coast) < shoreMargin) continue;
       if (Math.hypot(x - gc.x, z - gc.z) < 1515 + pad) continue;
@@ -74,6 +74,22 @@ export function createGardenGreen(gardenWorld) {
   // ---- 1. parks: lawn discs ----------------------------------------------
   const lawnMat = new THREE.MeshStandardMaterial({ color: 0x18422e, roughness: 1, emissive: 0x18422e, emissiveIntensity: 0.06 });
   const lawns = [];
+  const pocketParks = gardenWorld.gardenCity.pocketParks || [];
+  if (pocketParks.length) {
+    const geo = new THREE.CircleGeometry(1, 28);
+geo.rotateX(-Math.PI / 2);
+    const pockets = new THREE.InstancedMesh(geo, lawnMat, pocketParks.length);
+    pockets.name = 'Garden_City_Pocket_Parks';
+    pockets.frustumCulled = false;
+    pocketParks.forEach(({ x, z, radius }, i) => {
+      dummy.position.set(x, topY + 0.20, z);
+      dummy.scale.set(radius, 1, radius);
+      dummy.updateMatrix();
+      pockets.setMatrixAt(i, dummy.matrix);
+    });
+    pockets.instanceMatrix.needsUpdate = true;
+    group.add(pockets);
+  }
   for (let i = 0; i < 12; i++) {
     const r = 140 + rng() * 170;
     const p = landPoint(r + 80, r + 40);
@@ -88,7 +104,7 @@ export function createGardenGreen(gardenWorld) {
   }
 
   // ---- 2. farms: striped crop fields --------------------------------------
-  const cropAMat = new THREE.MeshStandardMaterial({ color: 0x2f4a24, roughness: 1, emissive: 0x2f4a24, emissiveIntensity: 0.06 });
+const cropAMat = new THREE.MeshStandardMaterial({ color: 0x2f4a24, roughness: 1, emissive: 0x2f4a24, emissiveIntensity: 0.06 });
   const cropBMat = new THREE.MeshStandardMaterial({ color: 0x8a6f3a, roughness: 1, emissive: 0x8a6f3a, emissiveIntensity: 0.08 });
   const farmA = [], farmB = [];
   for (let i = 0; i < 16; i++) {
@@ -107,7 +123,7 @@ export function createGardenGreen(gardenWorld) {
     }
   }
   function instancedFrom(list, mat, name) {
-    const m = new THREE.InstancedMesh(box, mat, Math.max(1, list.length));
+const m = new THREE.InstancedMesh(box, mat, Math.max(1, list.length));
     m.name = name;
     m.frustumCulled = false;
     list.forEach((f, i) => {
@@ -130,7 +146,7 @@ export function createGardenGreen(gardenWorld) {
   for (let i = 0; i < 14; i++) {
     const rows = 4 + Math.floor(rng() * 3), cols = 5 + Math.floor(rng() * 3), gap = 16;
     const w = cols * gap, d = rows * gap;
-    const p = landPoint(Math.max(w, d) * 0.6 + 90, Math.max(w, d) * 0.6 + 40);
+const p = landPoint(Math.max(w, d) * 0.6 + 90, Math.max(w, d) * 0.6 + 40);
     if (!p || !isFree(p.x, p.z, Math.max(w, d) * 0.6)) continue;
     taken.push({ x: p.x, z: p.z, r: Math.max(w, d) * 0.6 });
     const rot = rng() * Math.PI;
@@ -149,7 +165,7 @@ export function createGardenGreen(gardenWorld) {
   trunks.name = 'Orchard_Trunks'; canopies.name = 'Orchard_Canopies';
   trunks.frustumCulled = false; canopies.frustumCulled = false;
   trees.forEach((t, i) => {
-    dummy.rotation.set(0, 0, 0);
+dummy.rotation.set(0, 0, 0);
     dummy.position.set(t.x, topY + 3.0 * t.s, t.z);
     dummy.scale.set(t.s, 6 * t.s, t.s);
     dummy.updateMatrix();
@@ -170,7 +186,7 @@ export function createGardenGreen(gardenWorld) {
   const beds = [], flowers = [];
   for (let i = 0; i < 16; i++) {
     const w = 110 + rng() * 130, d = 80 + rng() * 100;
-    const p = landPoint(Math.max(w, d) * 0.6 + 80, Math.max(w, d) * 0.6 + 30);
+const p = landPoint(Math.max(w, d) * 0.6 + 80, Math.max(w, d) * 0.6 + 30);
     if (!p || !isFree(p.x, p.z, Math.max(w, d) * 0.6)) continue;
     taken.push({ x: p.x, z: p.z, r: Math.max(w, d) * 0.6 });
     const rot = rng() * Math.PI;
