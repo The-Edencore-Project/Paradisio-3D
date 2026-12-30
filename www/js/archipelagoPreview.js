@@ -18,6 +18,9 @@
 //     lower in the frame, the auto pull-up is acceleration-limited (no more jerky climb), the
 //     star dome rides with the camera, and raised structures (spire undercroft, garden keeps,
 //     the Causeway arch) can be flown under.
+// G19b: 1000 mph — top speed 447 m/s with climb, descend, acceleration, braking and turn rate
+//     scaled to match. The chase camera stiffens, eases back (19 → 26 m) and widens a little
+//     (FOV +4°) with speed so the follow lag never outruns the chase distance.
 // Island 3 (the new volcanic island) is designed separately and is NOT built here.
 // Life and ambience layers run for both islands; still no combat or cone collision.
 
@@ -68,7 +71,8 @@ const CAM = {
   followBack: 19,
   followUp: 6.2,
   lookForward: 7.5,
-  lookUp: 3.0          // G19: was 1.2 — aim a little higher so the gunship sits lower on screen
+  lookUp: 3.0,         // G19: was 1.2 — aim a little higher so the gunship sits lower on screen
+  speedRef: 447        // G19b: the speed (m/s) at which the speed dials below are fully applied
 };
 
 function smoothstep(t) {
@@ -190,12 +194,16 @@ export async function startGardenPreview() {
     // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7). padCruise 0.3 keeps the gentle pad-held
     // cruise at the same ~120 mph it was at 300 mph top speed.
     flight: {
-      maxSpeed: 179, maxClimb: 120, maxDescend: 150, waterMinAlt: 4.0, landClearance: 1.7,
+      // G19b: 1000 mph = 447 m/s. Climb, descend, acceleration, braking and turn rate are scaled
+      // to match (0 → 1000 mph in ~4.3 s, 1000 → 0 in ~3.4 s, turn radius ~450 m at top speed).
+      maxSpeed: 447, maxClimb: 180, maxDescend: 220, accel: 105, brake: 130, maxReverse: 40,
+      yawRate: 1.0, rollFactor: 0.36, pitchFactor: 0.17, waterMinAlt: 4.0, landClearance: 1.7,
       // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
-      // G19: the auto pull-up is acceleration-limited (assistAccel / assistRelease) with a lower
-      // top rate, and at speed it looks at least assistLookMinDist metres ahead.
-      padThrottle: 1, padSnapGap: 0.15, assistLookAhead: 1.8, assistClimbMax: 120,
-      assistAccel: 70, assistRelease: 55, assistLookMinDist: 480,
+      // G19: the auto pull-up is acceleration-limited (assistAccel / assistRelease).
+      // G19b: at 1000 mph it looks 2.5 s ahead (1.1 km) and may pull up at 180 m/s, so even from
+      // sea level it can clear the tallest keeps (~290 m) smoothly; the wind-up stays smooth.
+      padThrottle: 1, padSnapGap: 0.15, assistLookAhead: 2.5, assistClimbMax: 180,
+      assistAccel: 120, assistRelease: 80, assistLookMinDist: 480,
       obstacles, pads: padSites
     }
   };
@@ -237,29 +245,57 @@ export async function startGardenPreview() {
   // ---- chase camera (same rig as main.js) ------------------------------------
   const lookTarget = new THREE.Vector3();
   let camClimbLead = 0;   // G19: smoothed climb rate feeding the camera's vertical lead
+  // G19b: at 1000 mph the follow lag (speed / lerp) would outrun the 19 m chase distance, so the
+  // camera stiffens (lerp 3.5 → 26), eases back (19 → 26 m), rises a little (6.2 → 8.5 m) and
+  // widens (FOV +4°) with speed. These are smoothed so a throttle change never snaps the view.
+  const baseFov = camera.fov;
+  let camLerpNow = CAM.lerp, camBackNow = CAM.followBack, camUpNow = CAM.followUp;
   function placeChaseCamera(dt, snap) {
     const yaw = heli.group.rotation.y;
     const hx = heli.group.position.x, hy = heli.group.position.y, hz = heli.group.position.z;
     // P2: lead the camera by the follow lag (speed / lerp) so a fast gunship does not slide away
-    // from the lens. Without it the exponential follow trails ~50 m behind at 400 mph and the
-    // gunship shrinks in the frame; with it the framing holds from a hover to full speed.
+    // from the lens. With the lag led, the steady-state distance behind is exactly camBackNow.
     const tel = heli.getTelemetry();
-    const lead = tel.speed / CAM.lerp;
+    // G19b: speed factor 0 (hover) → 1 (top speed), squared so the low-speed chase feel is kept.
+    const sf = Math.max(0, Math.min(1, Math.abs(tel.speed) / CAM.speedRef));
+    const sf2 = sf * sf;
+    const wantLerp = CAM.lerp + (CAM.chaseLerpAtSpeed - CAM.lerp) * sf2;
+    const wantBack = CAM.followBack + (CAM.chaseBackAtSpeed - CAM.followBack) * sf2;
+    const wantUp = CAM.followUp + (CAM.chaseUpAtSpeed - CAM.followUp) * sf2;
+    if (snap) { camLerpNow = wantLerp; camBackNow = wantBack; camUpNow = wantUp; }
+    else {
+      const rs = Math.min(2.5 * dt, 1);
+      camLerpNow += (wantLerp - camLerpNow) * rs;
+      camBackNow += (wantBack - camBackNow) * rs;
+      camUpNow += (wantUp - camUpNow) * rs;
+    }
+    // G19b: the exact lead for the exponential follow used below, so the steady-state distance
+    // behind is camBackNow at any frame rate (speed / lerp under-leads when frames are long).
+    const lead = (snap || dt <= 0) ? tel.speed / camLerpNow
+      : (tel.speed * dt) / (Math.exp(camLerpNow * dt) - 1);
     // G19: the vertical lead follows a smoothed climb rate and is capped at ±4 m, so an auto
     // pull-up (or any quick climb) can no longer kick the camera up and down.
     if (snap) camClimbLead = tel.climb || 0;
     else camClimbLead += ((tel.climb || 0) - camClimbLead) * Math.min(5 * dt, 1);
-    const leadY = Math.max(-4, Math.min(4, camClimbLead / CAM.lerp));
-    const desiredX = hx + Math.sin(yaw) * (CAM.followBack - lead);
-    const desiredY = hy + leadY + CAM.followUp;
-    const desiredZ = hz + Math.cos(yaw) * (CAM.followBack - lead);
+    const leadY = Math.max(-4, Math.min(4, camClimbLead / camLerpNow));
+    const desiredX = hx + Math.sin(yaw) * (camBackNow - lead);
+    const desiredY = hy + leadY + camUpNow;
+    const desiredZ = hz + Math.cos(yaw) * (camBackNow - lead);
+    // G19b: a touch of FOV at speed — reads as speed without shrinking the gunship on its own.
+    const wantFov = baseFov + (CAM.fovSpeedBoost || 0) * sf2;
     if (snap) {
       camera.position.set(desiredX, desiredY, desiredZ);
+      camera.fov = wantFov;
+      camera.updateProjectionMatrix();
     } else {
-      const k = 1 - Math.exp(-CAM.lerp * dt);
+      const k = 1 - Math.exp(-camLerpNow * dt);
       camera.position.x += (desiredX - camera.position.x) * k;
       camera.position.y += (desiredY - camera.position.y) * k;
       camera.position.z += (desiredZ - camera.position.z) * k;
+      if (Math.abs(camera.fov - wantFov) > 0.01) {
+        camera.fov += (wantFov - camera.fov) * Math.min(6 * dt, 1);
+        camera.updateProjectionMatrix();
+      }
     }
     const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
     const altBlend = smoothstep(
