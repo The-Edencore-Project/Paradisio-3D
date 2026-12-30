@@ -111,18 +111,21 @@ function paintTerraces(geo, terraces) {
   return g;
 }
 
-export function createGardenLand(gardenWorld) {
+export function createGardenLand(gardenWorld, opts = {}) {
   const group = new THREE.Group();
   group.name = 'Paradisio_GardenLand';
   const topY = GARDEN.plainTopY;
+  // P1: the host can switch the per-island strips off when the shared turquoise bank is used.
+  const halos = opts.halos !== false;
 
   // ---- materials -------------------------------------------------------
   const sandMat = new THREE.MeshStandardMaterial({ color: COL.sand, roughness: 1, emissive: COL.sand, emissiveIntensity: 0.04 });
   const gardenMat = new THREE.MeshStandardMaterial({ color: COL.garden, roughness: 1, emissive: COL.garden, emissiveIntensity: 0.06 });
   const greenMat = new THREE.MeshStandardMaterial({ color: COL.green, roughness: 1, emissive: COL.green, emissiveIntensity: 0.06 });
   const beachMat = new THREE.MeshStandardMaterial({ color: COL.beach, roughness: 1, emissive: COL.beach, emissiveIntensity: 0.14 });
-  const haloInnerMat = new THREE.MeshBasicMaterial({ color: COL.haloInner });
-  const haloOuterMat = new THREE.MeshBasicMaterial({ color: COL.haloOuter });
+  // P1: strips are the fallback look — lifted off the sea plane and polygon-offset so they stop z-fighting
+  const haloInnerMat = new THREE.MeshBasicMaterial({ color: COL.haloInner, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const haloOuterMat = new THREE.MeshBasicMaterial({ color: COL.haloOuter, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const coneMat = new THREE.MeshStandardMaterial({
     color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide,
     emissive: 0x241a14, emissiveIntensity: 0.30
@@ -138,14 +141,18 @@ export function createGardenLand(gardenWorld) {
   // ---- 1. island landmass (the 240-point coast polygon) ----------------
   group.add(flatPolygon(gardenWorld.coast.polygon, topY, sandMat, 'Island_Sand'));
 
-  // ---- 2. turquoise shallow halo (two bands fading into the deep sea) --
-  const coast = gardenWorld.coast.polygon;
-  const haloInner = new THREE.Mesh(bandGeometry(coast, gardenWorld.coast.haloInner, GARDEN.seaLevel + 0.08), haloInnerMat);
-  haloInner.name = 'Shallow_Halo_Inner';
-  group.add(haloInner);
-  const haloOuter = new THREE.Mesh(bandGeometry(gardenWorld.coast.haloInner, gardenWorld.coast.haloOuter, GARDEN.seaLevel + 0.05), haloOuterMat);
-  haloOuter.name = 'Shallow_Halo_Outer';
-  group.add(haloOuter);
+  // ---- 2. turquoise shallow strips (fallback look — the shared bank replaces them in 'bank' mode) ----
+  if (halos) {
+    const coast = gardenWorld.coast.polygon;
+    // P1: the bands used to sit 5-8 cm above the sea plane and z-fought it at every height.
+    // Now they float higher and carry a polygon offset.
+    const haloInner = new THREE.Mesh(bandGeometry(coast, gardenWorld.coast.haloInner, GARDEN.seaLevel + 0.26), haloInnerMat);
+    haloInner.name = 'Shallow_Halo_Inner';
+    group.add(haloInner);
+    const haloOuter = new THREE.Mesh(bandGeometry(gardenWorld.coast.haloInner, gardenWorld.coast.haloOuter, GARDEN.seaLevel + 0.20), haloOuterMat);
+    haloOuter.name = 'Shallow_Halo_Outer';
+    group.add(haloOuter);
+  }
 
   // ---- 3. warm crescent beaches in the coves ---------------------------
   for (const b of gardenWorld.beaches) {
