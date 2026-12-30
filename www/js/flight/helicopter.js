@@ -183,8 +183,16 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   const HELI_RADIUS = 5;                          // m — clearance disc round the gunship
   const SNAP_GAP = F.padSnapGap ?? 0.15;          // m — hover cushion above a pad (≈ 6 inches)
   const ASSIST_LOOK = F.assistLookAhead ?? 1.8;   // s of flight the soft floor looks ahead
-  const ASSIST_CLIMB = F.assistClimbMax ?? 160;   // m/s the auto pull-up may use
+  const ASSIST_CLIMB = F.assistClimbMax ?? 120;   // m/s the auto pull-up may use
+  // G19: the auto pull-up is a smooth command, not a jump. It winds up at ASSIST_ACCEL (m/s²),
+  // eases off at ASSIST_RELEASE (m/s²) when the obstacle is behind, and at speed the look-ahead
+  // is never shorter than ASSIST_MIN_DIST metres (more thinking time before a tall tower).
+  const ASSIST_ACCEL = F.assistAccel ?? 70;
+  const ASSIST_RELEASE = F.assistRelease ?? 55;
+  const ASSIST_MIN_DIST = F.assistLookMinDist ?? 480;
   let landedPad = null;
+  let assistClimb = 0;      // G19: m/s of automatic pull-up currently commanded
+  let climbNowOut = 0;      // G19: the climb actually applied this frame (for telemetry/camera)
 
   function update(dt, controls, time) {
     // Keyboard booleans + analog touch stick (steer/climb are -1..1).
@@ -247,7 +255,7 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
 
     group.position.x += fwdX * speed * dt;
     group.position.z += fwdZ * speed * dt;
-    group.position.y += climbSpeed * dt;
+    // (G19: the vertical move happens below, after the flight assist has had its say)
 
     const distFromCentre = Math.hypot(group.position.x, group.position.z);
     let overLand;
@@ -262,23 +270,47 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     // hardFloor: anything the gunship is already over (never enter it).
     // softFloor: anything the predicted position (speed x ASSIST_LOOK ahead) is about to reach —
     //            the auto pull-up climbs for it in advance so the gunship sails over, not into it.
-    let hardFloor = 0, softFloor = 0;
+    // G19: an obstacle may also carry `bottom` (a raised structure: the spire's transfer slab and
+    // tower, the garden keeps, the Causeway deck). It then exists only between bottom and top —
+    // the gunship may fly underneath it, and its underside acts as a ceiling, not a floor.
+    let hardFloor = 0, softNeed = 0, ceiling = Infinity;
     if (obstacles.length) {
       // The soft check is the distance from each obstacle's centre to the flight segment
-      // "here -> here + velocity x ASSIST_LOOK", so an obstacle stays seen for the whole approach.
-      const vx = fwdX * speed * ASSIST_LOOK, vz = fwdZ * speed * ASSIST_LOOK;
-      const vv = vx * vx + vz * vz;
+      // "here -> here + heading x look-ahead distance", so an obstacle stays seen for the whole
+      // approach. At speed the look-ahead distance is at least ASSIST_MIN_DIST metres.
+      const absSpeed = Math.abs(speed);
+      const lookLen = absSpeed > 2 ? Math.max(absSpeed * ASSIST_LOOK, ASSIST_MIN_DIST) : 0;
+      const lookDir = speed >= 0 ? 1 : -1;
+      const vx = fwdX * lookLen * lookDir, vz = fwdZ * lookLen * lookDir;
+      const vv = lookLen * lookLen;
       for (let i = 0; i < obstacles.length; i++) {
         const o = obstacles[i];
         const top = o.top + F.landClearance;
-        if (top <= group.position.y) continue;           // already flying above it
+        const bottom = o.bottom ?? -Infinity;
         const dx = group.position.x - o.x, dz = group.position.z - o.z;
         const rNow = o.r + HELI_RADIUS;
-        if (dx * dx + dz * dz < rNow * rNow) { if (top > hardFloor) hardFloor = top; continue; }
-        let u = vv > 1e-6 ? (-dx * vx - dz * vz) / vv : 0;
-        if (u < 0) u = 0; else if (u > 1) u = 1;
+        const inside = dx * dx + dz * dz < rNow * rNow;
+        // underside of a raised obstacle: a ceiling for as long as the gunship is in its footprint
+        // below it (no matter how fast it is rising — it can never jump through the underside)
+        if (bottom > -1e9 && inside && group.position.y <= bottom) {
+          const c = bottom - F.landClearance;
+          if (c < ceiling) ceiling = c;
+        }
+        if (top <= group.position.y) continue;           // already flying above it
+        if (bottom - group.position.y > F.landClearance) continue;   // comfortably underneath it
+        // inside the footprint: above the bottom it is a floor (never enter it); below the bottom
+        // it is only a ceiling (handled above) — a raised structure must never push the gunship up
+        if (inside) { if (group.position.y >= bottom && top > hardFloor) hardFloor = top; continue; }
+        if (lookLen === 0) continue;                      // hovering: nothing to look ahead at
+        const rawU = (-dx * vx - dz * vz) / vv;
+        if (rawU <= 0) continue;                          // behind us / moving away
+        const u = Math.min(1, rawU);
         const ex = dx + vx * u, ez = dz + vz * u, rAhead = rNow + 6;
-        if (ex * ex + ez * ez < rAhead * rAhead && top > softFloor) softFloor = top;
+        if (ex * ex + ez * ez < rAhead * rAhead) {
+          const tt = Math.max(0.18, (u * lookLen) / absSpeed);   // seconds until closest approach
+          const need = (top - group.position.y) / tt;            // m/s of climb that would clear it in time
+          if (need > softNeed) softNeed = need;
+        }
       }
     }
 
@@ -296,18 +328,37 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     }
     if (hardFloor > floorAlt) floorAlt = hardFloor;
 
-    if (softFloor > floorAlt && group.position.y < softFloor) {
-      const want = Math.min(ASSIST_CLIMB, (softFloor - group.position.y) * 5 + 25);
-      if (climbSpeed < want) climbSpeed = want;
+    // ---- G19: smoother auto-dodge ----
+    // What climb rate would clear the threat in the time available? Then approach that rate
+    // through ASSIST_ACCEL / ASSIST_RELEASE instead of jumping straight to it.
+    let assistWant = 0;
+    if (softNeed > 0) assistWant = Math.min(ASSIST_CLIMB, softNeed * 1.05 + 4);
+    if (hardFloor > group.position.y) {
+      assistWant = Math.max(assistWant, Math.min(ASSIST_CLIMB, (hardFloor - group.position.y) * 4 + 12));
     }
+    if (assistWant > assistClimb) assistClimb = Math.min(assistWant, assistClimb + ASSIST_ACCEL * dt);
+    else assistClimb = Math.max(assistWant, assistClimb - ASSIST_RELEASE * dt);
+    if (assistClimb < 0.01) assistClimb = 0;
 
+    const climbNow = Math.max(climbSpeed, assistClimb);
+    climbNowOut = climbNow;
+    group.position.y += climbNow * dt;
+
+    if (group.position.y > ceiling) {
+      // rose into the underside of a raised structure: stop at its ceiling
+      group.position.y = ceiling;
+      if (climbSpeed > 0) climbSpeed = 0;
+      assistClimb = 0;
+      climbNowOut = 0;
+    }
     if (group.position.y <= floorAlt) {
       group.position.y = floorAlt;
-      if (climbSpeed < 0) climbSpeed = 0;
+      if (climbNow < 0) climbSpeed = 0;
     }
     if (group.position.y >= F.maxAlt) {
       group.position.y = F.maxAlt;
       if (climbSpeed > 0) climbSpeed = 0;
+      if (assistClimb > 0) assistClimb = 0;
     }
 
     // Snap: hovering inside a pad ring, within ~6 inches of its cushion, at a standstill → land.
@@ -352,7 +403,7 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     group.rotation.y = yaw;
 
     const targetRoll = yawInput * F.rollFactor;
-    const targetPitch = -(speed / F.maxSpeed) * F.pitchFactor - (climbSpeed / F.maxClimb) * 0.06;
+    const targetPitch = -(speed / F.maxSpeed) * F.pitchFactor - (climbNow / F.maxClimb) * 0.06;
 
     group.rotation.z += (targetRoll - group.rotation.z) * Math.min(F.attitudeLerp * dt, 1);
     group.rotation.x += (targetPitch - group.rotation.x) * Math.min(F.attitudeLerp * dt, 1);
@@ -366,8 +417,7 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   function getTelemetry() {
     // P2: climb is reported too, so the chase camera can lead a steady climb / descent the same
     // way it leads forward speed (see placeChaseCamera in archipelagoPreview.js / gardenPreview.js).
-    // P3: landed = the gunship is snapped down on a helipad.
-    return { altitude: group.position.y, speed, climb: climbSpeed, landed: !!landedPad };
+    return { altitude: group.position.y, speed, climb: climbNowOut, landed: !!landedPad };
   }
 
   group.scale.setScalar(HELI_SCALE);
