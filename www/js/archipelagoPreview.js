@@ -14,6 +14,10 @@
 // G18: The Causeway — a lit cable-stayed bridge joins Garden City's east coast to Disc World's
 //     west ring across the lagoon. Traffic now flows through junctions and drives over the bridge,
 //     and the Ring Circuit sends a pack of sports cars round Disc's coastal ring.
+// G19: flight feel + camera — the camera holds its chase view up to 2000 m (P4), the gunship sits
+//     lower in the frame, the auto pull-up is acceleration-limited (no more jerky climb), the
+//     star dome rides with the camera, and raised structures (spire undercroft, garden keeps,
+//     the Causeway arch) can be flown under.
 // Island 3 (the new volcanic island) is designed separately and is NOT built here.
 // Life and ambience layers run for both islands; still no combat or cone collision.
 
@@ -64,7 +68,7 @@ const CAM = {
   followBack: 19,
   followUp: 6.2,
   lookForward: 7.5,
-  lookUp: 1.2
+  lookUp: 3.0          // G19: was 1.2 — aim a little higher so the gunship sits lower on screen
 };
 
 function smoothstep(t) {
@@ -118,6 +122,11 @@ export async function startGardenPreview() {
   // at x = 8900, outside it, so the ring showed as a hard edge low down and an arc across the
   // sea from above. It now rides with the camera, so it always sits on the horizon.
   const horizonGlow = atmosphere.getObjectByName('Horizon_Glow');
+  // G19/P4: the star dome (stars, bright stars, constellation lines) rides with the camera the
+  // same way the horizon ring does, so the raised 8000 m ceiling never leaves the stars behind.
+  const starDome = ['Night_Stars', 'Night_Bright_Stars', 'Night_Constellations']
+    .map((n) => atmosphere.getObjectByName(n))
+    .filter(Boolean);
 
   // ---- the new world -------------------------------------------------------
   scene.add(createGardenWater());
@@ -183,7 +192,10 @@ export async function startGardenPreview() {
     flight: {
       maxSpeed: 179, maxClimb: 120, maxDescend: 150, waterMinAlt: 4.0, landClearance: 1.7,
       // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
-      padThrottle: 1, padSnapGap: 0.15, assistLookAhead: 1.8, assistClimbMax: 160,
+      // G19: the auto pull-up is acceleration-limited (assistAccel / assistRelease) with a lower
+      // top rate, and at speed it looks at least assistLookMinDist metres ahead.
+      padThrottle: 1, padSnapGap: 0.15, assistLookAhead: 1.8, assistClimbMax: 120,
+      assistAccel: 70, assistRelease: 55, assistLookMinDist: 480,
       obstacles, pads: padSites
     }
   };
@@ -224,6 +236,7 @@ export async function startGardenPreview() {
 
   // ---- chase camera (same rig as main.js) ------------------------------------
   const lookTarget = new THREE.Vector3();
+  let camClimbLead = 0;   // G19: smoothed climb rate feeding the camera's vertical lead
   function placeChaseCamera(dt, snap) {
     const yaw = heli.group.rotation.y;
     const hx = heli.group.position.x, hy = heli.group.position.y, hz = heli.group.position.z;
@@ -232,7 +245,11 @@ export async function startGardenPreview() {
     // gunship shrinks in the frame; with it the framing holds from a hover to full speed.
     const tel = heli.getTelemetry();
     const lead = tel.speed / CAM.lerp;
-    const leadY = (tel.climb || 0) / CAM.lerp;
+    // G19: the vertical lead follows a smoothed climb rate and is capped at ±4 m, so an auto
+    // pull-up (or any quick climb) can no longer kick the camera up and down.
+    if (snap) camClimbLead = tel.climb || 0;
+    else camClimbLead += ((tel.climb || 0) - camClimbLead) * Math.min(5 * dt, 1);
+    const leadY = Math.max(-4, Math.min(4, camClimbLead / CAM.lerp));
     const desiredX = hx + Math.sin(yaw) * (CAM.followBack - lead);
     const desiredY = hy + leadY + CAM.followUp;
     const desiredZ = hz + Math.cos(yaw) * (CAM.followBack - lead);
@@ -255,11 +272,19 @@ export async function startGardenPreview() {
     const highLookX = hx + fwdX * CAM.lookForward * 2.0;
     const highLookY = 0;
     const highLookZ = hz + fwdZ * CAM.lookForward * 2.0;
-    lookTarget.set(
-      lowLookX * (1 - altBlend) + highLookX * altBlend,
-      lowLookY * (1 - altBlend) + highLookY * altBlend,
-      lowLookZ * (1 - altBlend) + highLookZ * altBlend
-    );
+    // P4/G19: blend the camera's PITCH ANGLE between the chase view and the bird's-eye view,
+    // instead of blending the aim point's height. Blending the height dropped the aim point
+    // toward sea level almost at once, so the view snapped to near-vertical just above the old
+    // start height. Interpolating the angle tilts the camera gradually across the whole band
+    // (lookGroundBlendStartAlt → lookGroundBlendEndAlt, now 2000 → 4200 m).
+    const camX = camera.position.x, camY = camera.position.y, camZ = camera.position.z;
+    const lowHoriz = Math.hypot(lowLookX - camX, lowLookZ - camZ) || 1;
+    const lowPitch = Math.atan2(camY - lowLookY, lowHoriz);
+    const highHoriz = Math.hypot(highLookX - camX, highLookZ - camZ) || 1;
+    const highPitch = Math.atan2(camY - highLookY, highHoriz);
+    const pitch = lowPitch + (highPitch - lowPitch) * altBlend;
+    const horiz = lowHoriz + (highHoriz - lowHoriz) * altBlend;
+    lookTarget.set(camX + fwdX * horiz, camY - Math.tan(pitch) * horiz, camZ + fwdZ * horiz);
     camera.lookAt(lookTarget);
   }
   placeChaseCamera(0, true);
@@ -299,6 +324,7 @@ export async function startGardenPreview() {
     scene.fog.far = 12000 + fogBlend * 4500;
     audio.update(heli.getTelemetry(), altitude, false);
     if (horizonGlow) { horizonGlow.position.x = camera.position.x; horizonGlow.position.z = camera.position.z; }
+    for (let i = 0; i < starDome.length; i++) starDome[i].position.copy(camera.position);
 
     renderer.render(scene, camera);
 
