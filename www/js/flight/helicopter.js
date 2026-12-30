@@ -288,7 +288,9 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   }
 
   function getTelemetry() {
-    return { altitude: group.position.y, speed };
+    // P2: climb is reported too, so the chase camera can lead a steady climb / descent the same
+    // way it leads forward speed (see placeChaseCamera in archipelagoPreview.js / gardenPreview.js).
+    return { altitude: group.position.y, speed, climb: climbSpeed };
   }
 
   group.scale.setScalar(HELI_SCALE);
