@@ -3,4 +3,5 @@
 // Synthetic definition.
 // NOT biological life.
 
-export const MAChINOID = 'Machinoid';
+export const MACINOID = 'Machinoid';
+
