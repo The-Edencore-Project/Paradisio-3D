@@ -60,3 +60,21 @@ Target smooth mobile/tablet playtesting:
   - Respect the existing budget (~40–50 FPS, ~460k tris, ~189 draw calls).
   - Dispose or reuse temporary objects when regenerating/reloading.
 - If fixing a visual or gameplay bug, adjust the procedural rule/parameter rather than adding one-off static patches.
+
+## Director Workflow (No File Knowledge Required)
+- The repository owner is a non-coder director who playtests the APK and reports issues in plain English.
+- Issues will NOT name files, functions, classes, or code terms.
+- You must search the repository to locate the responsible procedural code yourself.
+- Start by mapping the symptom to likely systems under `www/js/world/`, `www/js/flight/`, `www/js/combat/`, `www/js/cockpit/`, `www/js/hud/`, and `main.js` / `map-loader.js`.
+- Do not ask the director to choose a file unless the request is genuinely impossible to diagnose.
+- In the PR description, clearly state in plain English which files you found and changed, and what the player should notice differently in the next APK.
+
+## How Playtest Issues Are Written
+The director will describe:
+- What they were doing in the game
+- What looked/sounded/felt wrong
+- What they expected instead
+- Whether it happens always, sometimes, or in a specific place/mode
+- Optional screenshot or video
+
+Treat these as player-facing symptoms, not technical specs. Diagnose the procedural cause and fix it in the generator/system logic rather than adding a one-off patch.
