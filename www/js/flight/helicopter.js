@@ -172,6 +172,20 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   // Worlds without zones (the original city, the garden preview) behave exactly as before.
   const zones = Array.isArray(worldData.island.zones) && worldData.island.zones.length ? worldData.island.zones : null;
 
+  // ---- P3: flight assists ----
+  // obstacles: solid cylinders [{ x, z, r, top }] — buildings, keeps, volcano terraces. The gunship
+  //            is never allowed inside one: a hard floor under the footprint, plus a soft floor
+  //            that looks ahead along the flight path and auto-pulls up before the gunship gets there.
+  // pads:      helipads [{ x, z, y, r }] — a ~6 inch hover cushion above the H, then a magnetic
+  //            snap down onto it once the gunship is hovering inside the ring.
+  const obstacles = Array.isArray(F.obstacles) ? F.obstacles : [];
+  const pads = Array.isArray(F.pads) ? F.pads : [];
+  const HELI_RADIUS = 5;                          // m — clearance disc round the gunship
+  const SNAP_GAP = F.padSnapGap ?? 0.15;          // m — hover cushion above a pad (≈ 6 inches)
+  const ASSIST_LOOK = F.assistLookAhead ?? 1.8;   // s of flight the soft floor looks ahead
+  const ASSIST_CLIMB = F.assistClimbMax ?? 160;   // m/s the auto pull-up may use
+  let landedPad = null;
+
   function update(dt, controls, time) {
     // Keyboard booleans + analog touch stick (steer/climb are -1..1).
     const keyTurn = (controls.left ? 1 : 0) - (controls.right ? 1 : 0);
@@ -192,9 +206,12 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
         speed = Math.max(speed - F.accel * 0.6 * dt, -F.maxReverse);
       }
     } else if (controls.touch) {
-      // Slider > 0 = sticky cruise at that speed. Slider at zero + pad held = padCruise.
-      // Slider at zero + pad released = brake to a hover.
-      const frac = cruise > 0 ? cruise : (controls.flyHold ? (F.padCruise ?? 0.4) : 0);
+      // P3: automatic throttle — there is no manual speed control any more.
+      // Holding the pad (anywhere except pulled down) accelerates towards top speed; releasing
+      // it, or pulling it down to descend, brakes back to a hover. (throttle > 0 is kept only as
+      // a legacy override for anything that still sets it.)
+      const pullingDown = typeof controls.climb === 'number' && controls.climb < -0.05;
+      const frac = cruise > 0 ? cruise : (controls.flyHold && !pullingDown ? (F.padThrottle ?? 1) : 0);
       const target = frac * F.maxSpeed;
       if (speed < target) speed = Math.min(speed + F.accel * dt, target);
       else speed = Math.max(speed - F.brake * dt, target);
@@ -239,7 +256,50 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     } else {
       overLand = distFromCentre < islandRadius * 0.985;
     }
-    const floorAlt = overLand ? landMinAlt : F.waterMinAlt;
+    let floorAlt = overLand ? landMinAlt : F.waterMinAlt;
+
+    // ---- P3: automatic avoidance — buildings, keeps and the volcano raise the floor ----
+    // hardFloor: anything the gunship is already over (never enter it).
+    // softFloor: anything the predicted position (speed x ASSIST_LOOK ahead) is about to reach —
+    //            the auto pull-up climbs for it in advance so the gunship sails over, not into it.
+    let hardFloor = 0, softFloor = 0;
+    if (obstacles.length) {
+      // The soft check is the distance from each obstacle's centre to the flight segment
+      // "here -> here + velocity x ASSIST_LOOK", so an obstacle stays seen for the whole approach.
+      const vx = fwdX * speed * ASSIST_LOOK, vz = fwdZ * speed * ASSIST_LOOK;
+      const vv = vx * vx + vz * vz;
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        const top = o.top + F.landClearance;
+        if (top <= group.position.y) continue;           // already flying above it
+        const dx = group.position.x - o.x, dz = group.position.z - o.z;
+        const rNow = o.r + HELI_RADIUS;
+        if (dx * dx + dz * dz < rNow * rNow) { if (top > hardFloor) hardFloor = top; continue; }
+        let u = vv > 1e-6 ? (-dx * vx - dz * vz) / vv : 0;
+        if (u < 0) u = 0; else if (u > 1) u = 1;
+        const ex = dx + vx * u, ez = dz + vz * u, rAhead = rNow + 6;
+        if (ex * ex + ez * ez < rAhead * rAhead && top > softFloor) softFloor = top;
+      }
+    }
+
+    // ---- P3: helipads — hover cushion above the H, then a magnetic snap down onto it ----
+    let padUnder = null;
+    for (let i = 0; i < pads.length; i++) {
+      const p = pads[i];
+      const dx = group.position.x - p.x, dz = group.position.z - p.z;
+      if (dx * dx + dz * dz <= p.r * p.r) { padUnder = p; break; }
+    }
+    if (!padUnder) landedPad = null;
+    if (padUnder) {
+      const rest = padUnder.y + F.landClearance;
+      floorAlt = Math.max(floorAlt, landedPad === padUnder ? rest : rest + SNAP_GAP);
+    }
+    if (hardFloor > floorAlt) floorAlt = hardFloor;
+
+    if (softFloor > floorAlt && group.position.y < softFloor) {
+      const want = Math.min(ASSIST_CLIMB, (softFloor - group.position.y) * 5 + 25);
+      if (climbSpeed < want) climbSpeed = want;
+    }
 
     if (group.position.y <= floorAlt) {
       group.position.y = floorAlt;
@@ -248,6 +308,22 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     if (group.position.y >= F.maxAlt) {
       group.position.y = F.maxAlt;
       if (climbSpeed > 0) climbSpeed = 0;
+    }
+
+    // Snap: hovering inside a pad ring, within ~6 inches of its cushion, at a standstill → land.
+    if (padUnder && landedPad !== padUnder) {
+      const rest = padUnder.y + F.landClearance;
+      if (Math.abs(speed) < 1.5 && Math.abs(group.position.y - (rest + SNAP_GAP)) < 0.05 && climbInput <= 0) {
+        landedPad = padUnder;
+        speed = 0;
+      }
+    }
+    if (landedPad) {
+      const rest = landedPad.y + F.landClearance;
+      group.position.y += (rest - group.position.y) * Math.min(12 * dt, 1);
+      if (climbSpeed < 0) climbSpeed = 0;
+      // lift off: pull up, hold forward, or hold the pad without pulling it down
+      if (climbInput > 0 || controls.forward || controls.up || (controls.flyHold && climbInput >= -0.05)) landedPad = null;
     }
 
     if (zones) {
@@ -290,7 +366,8 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   function getTelemetry() {
     // P2: climb is reported too, so the chase camera can lead a steady climb / descent the same
     // way it leads forward speed (see placeChaseCamera in archipelagoPreview.js / gardenPreview.js).
-    return { altitude: group.position.y, speed, climb: climbSpeed };
+    // P3: landed = the gunship is snapped down on a helipad.
+    return { altitude: group.position.y, speed, climb: climbSpeed, landed: !!landedPad };
   }
 
   group.scale.setScalar(HELI_SCALE);
