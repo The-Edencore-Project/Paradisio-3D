@@ -8,6 +8,9 @@
 // P2: the gunship is TRUE SIZE again (the G16 2.5x boost is cancelled), the chase camera sits
 //     closer and leads its own follow lag, top speed is ~400 mph, and the flight floor is back
 //     to the true-size clearances.
+// P3: helipad network (20 keep rooftops + ground pads on both islands), automatic throttle on the
+//     left pad (no speed slider), and flight assists — never enter a building/keep/terrace, and
+//     a hover within ~6 inches of a pad snaps the gunship down onto it.
 // Island 3 (the new volcanic island) is designed separately and is NOT built here.
 // Life and ambience layers run for both islands; still no combat or cone collision.
 
@@ -26,6 +29,7 @@ import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
 import { createDiscWorld } from './world/createDiscWorld.js';
 import { createShallowBank } from './world/createShallowBank.js';
+import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
 import { createHelicopterAudio } from './flight/helicopterAudio.js';
@@ -133,6 +137,19 @@ export async function startGardenPreview() {
     scene.add(createShallowBank({ disc: { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS } }));
   }
 
+  // ---- P3: the helipad network + the solid world for the flight assists ----
+  // Garden City: 20 keep rooftops (beside each mast) + 6 ground pads (the home pad sits under
+  // the start position). Disc World: its parks. Disc's lists are local — shift them to DISC_POS.
+  const padSites = [
+    ...gardenHelipadSites(gardenWorld),
+    ...disc.padSites.map((p) => ({ ...p, x: p.x + DISC_POS.x, z: p.z + DISC_POS.z }))
+  ];
+  scene.add(createHelipads(padSites));
+  const obstacles = [
+    ...gardenObstacles(gardenWorld),
+    ...disc.obstacles.map((o) => ({ ...o, x: o.x + DISC_POS.x, z: o.z + DISC_POS.z }))
+  ];
+
   // ---- helicopter ----------------------------------------------------------
   // Same gunship + flight model, with the Garden envelope: ~400 mph top speed (179 m/s), stronger
   // climb/descend, and a gentler default cruise when the pad is held with the slider at zero.
@@ -150,9 +167,13 @@ export async function startGardenPreview() {
     },
     // P2: true-size envelope — ~400 mph top speed (179 m/s = 400.2 mph; G16 was 300 mph), and the
     // flight floor is back to the true-size clearances (G16 raised it for the 2.5x mesh:
-    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7). padCruise 0.3 keeps the gentle pad-held
-    // cruise at the same ~120 mph it was at 300 mph top speed.
-    flight: { maxSpeed: 179, maxClimb: 120, maxDescend: 150, padCruise: 0.3, waterMinAlt: 4.0, landClearance: 1.7 }
+    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7).
+    flight: {
+      maxSpeed: 179, maxClimb: 120, maxDescend: 150, waterMinAlt: 4.0, landClearance: 1.7,
+      // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
+      padThrottle: 1, padSnapGap: 0.15, assistLookAhead: 1.8, assistClimbMax: 160,
+      obstacles, pads: padSites
+    }
   };
   const heli = createHelicopter(flightData);
   // P2: true size — no mesh scaling (G16's 2.5x HELI_BOOST is cancelled). The gunship keeps the
