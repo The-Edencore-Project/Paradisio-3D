@@ -11,6 +11,9 @@
 // P3: helipad network (20 keep rooftops + ground pads on both islands), automatic throttle on the
 //     left pad (no speed slider), and flight assists — never enter a building/keep/terrace, and
 //     a hover within ~6 inches of a pad snaps the gunship down onto it.
+// G18: The Causeway — a lit cable-stayed bridge joins Garden City's east coast to Disc World's
+//     west ring across the lagoon. Traffic now flows through junctions and drives over the bridge,
+//     and the Ring Circuit sends a pack of sports cars round Disc's coastal ring.
 // Island 3 (the new volcanic island) is designed separately and is NOT built here.
 // Life and ambience layers run for both islands; still no combat or cone collision.
 
@@ -29,6 +32,7 @@ import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
 import { createDiscWorld } from './world/createDiscWorld.js';
 import { createShallowBank } from './world/createShallowBank.js';
+import { createCauseway } from './world/createCauseway.js';
 import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
 import { createControls } from './flight/controls.js';
 import { createHelicopter } from './flight/helicopter.js';
@@ -127,8 +131,14 @@ export async function startGardenPreview() {
   const ambience = createGardenAmbience(gardenWorld);
   scene.add(ambience.group);
 
+  // ---- G18: The Causeway — bridge from Garden City's east shore to Disc World's west ring ----
+  // Built first so its road (Disc-local coordinates, with deck elevation) can go straight into
+  // Disc World's traffic, and its deck cylinders into the flight-assist obstacle list below.
+  const causeway = createCauseway({ disc: DISC_POS });
+  scene.add(causeway.group);
+
   // ---- island 2: Disc World (the original city island, built by its own modules) ----
-  const disc = createDiscWorld(base, { seed: 20261229, halos: SHALLOW !== 'bank' });
+  const disc = createDiscWorld(base, { seed: 20261229, halos: SHALLOW !== 'bank', extraRoads: [causeway.road] });
   disc.group.position.set(DISC_POS.x, 0, DISC_POS.z);
   scene.add(disc.group);
 
@@ -147,7 +157,8 @@ export async function startGardenPreview() {
   scene.add(createHelipads(padSites));
   const obstacles = [
     ...gardenObstacles(gardenWorld),
-    ...disc.obstacles.map((o) => ({ ...o, x: o.x + DISC_POS.x, z: o.z + DISC_POS.z }))
+    ...disc.obstacles.map((o) => ({ ...o, x: o.x + DISC_POS.x, z: o.z + DISC_POS.z })),
+    ...causeway.obstacles
   ];
 
   // ---- helicopter ----------------------------------------------------------
@@ -167,7 +178,8 @@ export async function startGardenPreview() {
     },
     // P2: true-size envelope — ~400 mph top speed (179 m/s = 400.2 mph; G16 was 300 mph), and the
     // flight floor is back to the true-size clearances (G16 raised it for the 2.5x mesh:
-    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7).
+    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7). padCruise 0.3 keeps the gentle pad-held
+    // cruise at the same ~120 mph it was at 300 mph top speed.
     flight: {
       maxSpeed: 179, maxClimb: 120, maxDescend: 150, waterMinAlt: 4.0, landClearance: 1.7,
       // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
