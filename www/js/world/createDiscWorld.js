@@ -131,10 +131,14 @@ export function createDiscWorld(worldData, opts = {}) {
   // ---- P3: flight-assist data for Disc World (LOCAL coordinates — the host adds DISC_POS) ----
   // Every building item (bodies and their rooftop details) becomes a solid cylinder the gunship
   // is never allowed to enter; the island's parks become ground helipads.
+  // G19: each cylinder now carries its `bottom` too. An item that starts above the ground — the
+  // spire's transfer slab and the tower above it, which stand on four corner piers with an open
+  // undercroft — is solid only from bottom to top, so the gunship can fly underneath it.
   const buildingList = buildings.userData.buildings || [];
   const obstacles = buildingList.map((b) => ({
     x: b.x, z: b.z,
     r: 0.5 * Math.hypot(b.w, b.d),
+    bottom: b.baseY ?? topY,
     top: (b.baseY ?? topY) + b.h
   }));
   const padSites = (worldData.parks || []).map((p) => ({
