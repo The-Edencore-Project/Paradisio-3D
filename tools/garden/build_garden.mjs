@@ -133,11 +133,11 @@ function polyArea(pts) {
   }
   return Math.abs(s) / 2;
 }
-function polyLen(pts, closed) {
+function polyLen(pts, closed, zIndex = 1) {
   let s = 0;
   for (let i = 0; i < (closed ? pts.length : pts.length - 1); i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
-    s += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    s += Math.hypot(b[0] - a[0], b[zIndex] - a[zIndex]);
   }
   return s;
 }
@@ -174,7 +174,24 @@ coves.forEach((c, i) => {
 // 3. Garden City: rings, spokes, lifted towers
 // ---------------------------------------------------------------------------
 const gcx = GC.centre.x, gcz = GC.centre.z;
-const rings = GC.rings.map((r) => ({ ...r, cx: gcx, cz: gcz, type: 'ring', y: GARDEN.plainTopY }));
+// Keep the tower sites on all five original bands; only three bands carry roads.
+const parkRingIds = new Set(['ring_2', 'ring_4']);
+const rings = GC.rings.filter((r) => !parkRingIds.has(r.id))
+  .map((r) => ({ ...r, cx: gcx, cz: gcz, type: 'ring', y: GARDEN.plainTopY }));
+
+// Four pocket parks on each retired band. Set them between the axes rather than
+// making another continuous circle. No RNG here: existing town and coast stay put.
+const pocketParks = GC.rings.filter((r) => parkRingIds.has(r.id)).flatMap((r) =>
+  Array.from({ length: 4 }, (_, i) => {
+    const angle = Math.PI / 4 + i * Math.PI / 2;
+    return {
+      id: `${r.id}_park_${i + 1}`,
+      x: r1(gcx + Math.cos(angle) * r.radius),
+      z: r1(gcz + Math.sin(angle) * r.radius),
+      radius: Math.round(r.radius * 0.14)
+    };
+  })
+);
 
 const insideCoast = (x, z, margin) => {
   const th = Math.atan2(z, x);
@@ -271,12 +288,18 @@ const wallRadiusAt = (y) => {
 
 const coneRings = [];
 for (const br of V.baseRings) coneRings.push({ id: `cone_base_${br.radius}`, radius: br.radius, width: br.width, y: GARDEN.plainTopY, cx: vcx, cz: vcz });
-terraces.forEach((t, i) => coneRings.push({
-  // G13: inset the ring road so the whole 12 m ribbon lies on the ledge (no overhanging outer half)
-  id: `cone_terrace_${String(i + 1).padStart(2, '0')}`,
-  radius: r1(t.radius - (V.terraceRoadWidth / 2 + 1)),
-  width: V.terraceRoadWidth, y: t.y, cx: vcx, cz: vcz
-}));
+// Keep eight terrace routes and leave five intermediate ledges as bare rock.
+// Both base roads, the top route, all radial climbs and the spiral stay in place.
+const openTerraceBands = new Set([1, 3, 5, 7, 9]);
+terraces.forEach((t, i) => {
+  if (openTerraceBands.has(i + 1)) return;
+  coneRings.push({
+    // Inset the road so the whole ribbon lies on the ledge (no overhanging outer half).
+    id: `cone_terrace_${String(i + 1).padStart(2, '0')}`,
+    radius: r1(t.radius - (V.terraceRoadWidth / 2 + 1)),
+    width: V.terraceRoadWidth, y: t.y, cx: vcx, cz: vcz
+  });
+});
 
 // G13: cone spokes are now zig-zag stair roads that follow the ziggurat — across each ledge,
 // then a short steep ramp leaning on the riser wall. No more floating straight ramps.
@@ -386,7 +409,7 @@ coneSpokes.forEach((c) => roads.push({ id: c.id, type: 'cone_spoke', closed: fal
 roads.push({ id: 'spiral_climb', type: 'spiral', closed: false, width: spiral.width, points: spiral.points });
 
 let roadLength = 0;
-for (const rd of roads) roadLength += polyLen(rd.points, rd.closed);
+for (const rd of roads) roadLength += polyLen(rd.points, rd.closed, 2); // road points are [x, y, z]
 
 // ---------------------------------------------------------------------------
 // 8. Districts + output
@@ -436,6 +459,7 @@ const world = {
   gardenCity: {
     centre: { x: gcx, z: gcz }, greenRadius: GC.greenRadius,
     rings: rings.map((r) => ({ id: r.id, name: r.name, radius: r.radius, width: r.width })),
+    pocketParks,
     spokes: spokes.map((s) => ({ id: s.id, angle: s.angle, axis: s.axis, width: s.width, points: s.points })),
     towers
   },
