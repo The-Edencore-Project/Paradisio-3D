@@ -182,13 +182,13 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
   const pads = Array.isArray(F.pads) ? F.pads : [];
   const HELI_RADIUS = 5;                          // m — clearance disc round the gunship
   const SNAP_GAP = F.padSnapGap ?? 0.15;          // m — hover cushion above a pad (≈ 6 inches)
-  const ASSIST_LOOK = F.assistLookAhead ?? 1.8;   // s of flight the soft floor looks ahead
-  const ASSIST_CLIMB = F.assistClimbMax ?? 120;   // m/s the auto pull-up may use
+  const ASSIST_LOOK = F.assistLookAhead ?? 2.5;   // s of flight the soft floor looks ahead
+  const ASSIST_CLIMB = F.assistClimbMax ?? 180;   // m/s the auto pull-up may use
   // G19: the auto pull-up is a smooth command, not a jump. It winds up at ASSIST_ACCEL (m/s²),
   // eases off at ASSIST_RELEASE (m/s²) when the obstacle is behind, and at speed the look-ahead
   // is never shorter than ASSIST_MIN_DIST metres (more thinking time before a tall tower).
-  const ASSIST_ACCEL = F.assistAccel ?? 70;
-  const ASSIST_RELEASE = F.assistRelease ?? 55;
+  const ASSIST_ACCEL = F.assistAccel ?? 120;
+  const ASSIST_RELEASE = F.assistRelease ?? 80;
   const ASSIST_MIN_DIST = F.assistLookMinDist ?? 480;
   let landedPad = null;
   let assistClimb = 0;      // G19: m/s of automatic pull-up currently commanded
