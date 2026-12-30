@@ -121,6 +121,19 @@ export function createDiscWorld(worldData, opts = {}) {
   const crowd = createCrowd(data, topY, seed);
   group.add(crowd.group);
 
+  // ---- P3: flight-assist data for Disc World (LOCAL coordinates — the host adds DISC_POS) ----
+  // Every building item (bodies and their rooftop details) becomes a solid cylinder the gunship
+  // is never allowed to enter; the island's parks become ground helipads.
+  const buildingList = buildings.userData.buildings || [];
+  const obstacles = buildingList.map((b) => ({
+    x: b.x, z: b.z,
+    r: 0.5 * Math.hypot(b.w, b.d),
+    top: (b.baseY ?? topY) + b.h
+  }));
+  const padSites = (worldData.parks || []).map((p) => ({
+    x: p.centre.x, z: p.centre.z, y: topY, r: 10, kind: 'ground', name: p.id
+  }));
+
   function update(dt, elapsed, heliPos) {
     traffic.update(dt);
     crowd.update(elapsed);
@@ -136,6 +149,8 @@ export function createDiscWorld(worldData, opts = {}) {
     update,
     topY,
     radius: R,
+    obstacles,
+    padSites,
     counts: {
       palms: palms.palmCount || 0,
       cars: traffic.count || 0,
