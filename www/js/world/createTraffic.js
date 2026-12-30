@@ -38,7 +38,7 @@ function makeGlowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-export function createTraffic(worldData, topY, sessionSeed) {
+export function createTraffic(worldData, topY, sessionSeed, opts = {}) {
   const T = COCKPIT.traffic;
   const R = COCKPIT.roads;
   const group = new THREE.Group();
@@ -49,20 +49,70 @@ export function createTraffic(worldData, topY, sessionSeed) {
 
   if (!T || !T.enabled) return noop;
 
-  const allowedTypes = new Set(T.roadTypes || []);
+  // G18: 'causeway' (the bridge road, supplied through opts.extraRoads) carries traffic too.
+  const allowedTypes = new Set([...(T.roadTypes || []), 'causeway']);
   const roads = [];
 
-  (worldData.roads || []).forEach((road) => {
+  // G18: extra roads come in already in this world's local coordinates. A road with
+  // `elevated: true` carries its own height in points[i].y (the bridge deck); flat roads keep
+  // the old behaviour (y ignored, topY + surfaceYOffset).
+  (worldData.roads || []).concat(opts.extraRoads || []).forEach((road) => {
     if (!allowedTypes.has(road.type)) return;
-    const pts = road.points.map((p) => new THREE.Vector3(p.x, 0, p.z));
+    const pts = road.points.map((p) => new THREE.Vector3(p.x, p.y || 0, p.z));
     const curve = new THREE.CatmullRomCurve3(pts, Boolean(road.closed), 'centripetal');
     const length = curve.getLength();
     if (length < 20) return;
     const width = R.widths[road.type] || road.width;
-    roads.push({ road, curve, length, width });
+    roads.push({ road, curve, length, width, elevated: !!road.elevated });
   });
 
   if (roads.length === 0) return noop;
+
+  // ---- G18: junction map — flow ----
+  // Where an open road's end lands on another road, that end is a junction. A car reaching it
+  // carries straight on along whichever road continues its heading best, instead of bouncing
+  // back the way it came. Dangling ends (nothing within JUNCTION_RADIUS) still bounce.
+  const JUNCTION_RADIUS = 14;        // m
+  const JUNCTION_MIN_ALIGN = 0.15;   // cos of the sharpest turn a car will take at a junction
+  const roadSamples = roads.map((rd) => {
+    const n = Math.max(8, Math.min(6000, Math.ceil(rd.length / 1.5)));
+    const arr = new Array(n + 1);
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      const p = rd.curve.getPointAt(t);
+      const tan = rd.curve.getTangentAt(t);
+      arr[k] = { x: p.x, z: p.z, tx: tan.x, tz: tan.z, t };
+    }
+    return arr;
+  });
+  roads.forEach((rd, i) => {
+    rd.links = [null, null];
+    if (rd.road.closed) return;
+    for (let end = 0; end < 2; end++) {
+      const pts = roadSamples[i];
+      const e = end === 0 ? pts[0] : pts[pts.length - 1];
+      const hx = end === 0 ? -e.tx : e.tx;     // heading out of the road at this end
+      const hz = end === 0 ? -e.tz : e.tz;
+      let best = null;
+      for (let j = 0; j < roads.length; j++) {
+        if (j === i) continue;
+        const other = roadSamples[j];
+        let bk = -1, bd = JUNCTION_RADIUS * JUNCTION_RADIUS;
+        for (let k = 0; k < other.length; k++) {
+          const dx = other[k].x - e.x, dz = other[k].z - e.z;
+          const d = dx * dx + dz * dz;
+          if (d < bd) { bd = d; bk = k; }
+        }
+        if (bk < 0) continue;
+        const c = other[bk];
+        const dot = hx * c.tx + hz * c.tz;
+        const align = Math.abs(dot);
+        if (align < JUNCTION_MIN_ALIGN) continue;
+        if (!best || align > best.align) best = { align, roadIndex: j, t: c.t, dir: dot >= 0 ? 1 : -1 };
+      }
+      rd.links[end] = best;
+    }
+  });
 
   const rand = mulberry32((sessionSeed ^ 0x9e3779b9) >>> 0);
   const count = T.count;
@@ -214,19 +264,26 @@ export function createTraffic(worldData, topY, sessionSeed) {
 
       if (rd.road.closed) {
         c.dist = ((c.dist % rd.length) + rd.length) % rd.length;
-      } else {
-        if (c.dist > rd.length) {
-          c.dist = rd.length;
-          c.dir = -1;
-        } else if (c.dist < 0) {
-          c.dist = 0;
-          c.dir = 1;
+      } else if (c.dist > rd.length || c.dist < 0) {
+        // G18 flow: at a junction the car carries on along the connected road…
+        const link = rd.links[c.dist > rd.length ? 1 : 0];
+        if (link) {
+          const next = roads[link.roadIndex];
+          c.roadEntry = next;
+          c.dir = link.dir;
+          c.dist = link.t * next.length;
+          c.laneOffset = next.width * T.laneOffsetFraction;
+        } else {
+          // …a dangling end still turns the car round
+          if (c.dist > rd.length) { c.dist = rd.length; c.dir = -1; } else { c.dist = 0; c.dir = 1; }
         }
       }
 
       const t = Math.max(0, Math.min(1, c.dist / rd.length));
       const p = rd.curve.getPointAt(t);
       const tan = rd.curve.getTangentAt(t);
+      // G18: elevated roads (the causeway) carry their height on the curve itself
+      const roadY = rd.elevated ? p.y : surfaceY;
       const tl = Math.hypot(tan.x, tan.z) || 1;
       const tx = (tan.x / tl) * c.dir;
       const tz = (tan.z / tl) * c.dir;
@@ -245,7 +302,7 @@ export function createTraffic(worldData, topY, sessionSeed) {
       const v = c.variant;
       const isBike = v.name === 'bike';
       const bodyH = v.height;
-      const baseY = surfaceY + v.wheelRadius;
+      const baseY = roadY + v.wheelRadius;
 
       c.wheelAngle -= (c.speed * dt) / v.wheelRadius;
 
@@ -282,7 +339,7 @@ export function createTraffic(worldData, topY, sessionSeed) {
         const wxw = x + lx * Math.cos(yaw) + lz * Math.sin(yaw);
         const wzw = z - lx * Math.sin(yaw) + lz * Math.cos(yaw);
 
-        wheelDummy.position.set(wxw, surfaceY + v.wheelRadius, wzw);
+        wheelDummy.position.set(wxw, roadY + v.wheelRadius, wzw);
         wheelDummy.rotation.y = yaw;
         wheelDummy.rotation.x = c.wheelAngle;
 
@@ -297,14 +354,14 @@ export function createTraffic(worldData, topY, sessionSeed) {
       }
 
       // Shadow
-      dummy.position.set(x, surfaceY + 0.025, z);
+      dummy.position.set(x, roadY + 0.025, z);
       dummy.rotation.set(0, yaw, 0);
       dummy.scale.set(v.width * 1.15, 1, v.length * 1.15);
       dummy.updateMatrix();
       shadows.setMatrixAt(i, dummy.matrix);
 
       // Head / tail glow points
-      const lightY = surfaceY + v.wheelRadius + 0.22;
+      const lightY = roadY + v.wheelRadius + 0.22;
       const fz = v.length * 0.5 + 0.15;
       const bz = -(v.length * 0.5 + 0.15);
 
