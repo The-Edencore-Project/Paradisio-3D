@@ -296,11 +296,11 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
           const c = bottom - F.landClearance;
           if (c < ceiling) ceiling = c;
         }
-        if (top <= group.position.y) continue;           // already flying above it
-        if (bottom - group.position.y > F.landClearance) continue;   // comfortably underneath it
-        // inside the footprint: above the bottom it is a floor (never enter it); below the bottom
-        // it is only a ceiling (handled above) — a raised structure must never push the gunship up
+        // Keep the roof as a floor even when we're above it, so a descent cannot step through it.
+        // Beneath a raised structure, only the underside ceiling applies (handled above).
         if (inside) { if (group.position.y >= bottom && top > hardFloor) hardFloor = top; continue; }
+        if (top <= group.position.y) continue;           // already flying above an obstacle ahead
+        if (bottom - group.position.y > F.landClearance) continue;   // comfortably underneath it
         if (lookLen === 0) continue;                      // hovering: nothing to look ahead at
         const rawU = (-dx * vx - dz * vz) / vv;
         if (rawU <= 0) continue;                          // behind us / moving away
@@ -340,7 +340,8 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     else assistClimb = Math.max(assistWant, assistClimb - ASSIST_RELEASE * dt);
     if (assistClimb < 0.01) assistClimb = 0;
 
-    const climbNow = Math.max(climbSpeed, assistClimb);
+    // An idle assist must not override the pilot's negative (downward) rate.
+    const climbNow = assistClimb > 0 ? Math.max(climbSpeed, assistClimb) : climbSpeed;
     climbNowOut = climbNow;
     group.position.y += climbNow * dt;
 
@@ -353,12 +354,16 @@ transformGeo(bladeGeo, { ry: Math.PI / 2 })
     }
     if (group.position.y <= floorAlt) {
       group.position.y = floorAlt;
-      if (climbNow < 0) climbSpeed = 0;
+      if (climbNow < 0) {
+        climbSpeed = 0;
+        climbNowOut = 0;
+      }
     }
     if (group.position.y >= F.maxAlt) {
       group.position.y = F.maxAlt;
       if (climbSpeed > 0) climbSpeed = 0;
       if (assistClimb > 0) assistClimb = 0;
+      if (climbNow > 0) climbNowOut = 0;
     }
 
     // Snap: hovering inside a pad ring, within ~6 inches of its cushion, at a standstill → land.
