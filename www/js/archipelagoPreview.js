@@ -5,6 +5,9 @@
 // They sit on the same turquoise shallow shelf with open lagoon between them (no bridges).
 // P1: the shelf is now ONE shared shallow turquoise bank around both islands ('bank'); the old
 //     per-island strips are kept behind the SHALLOW switch below for comparison.
+// P2: the gunship is TRUE SIZE again (the G16 2.5x boost is cancelled), the chase camera sits
+//     closer and leads its own follow lag, top speed is ~400 mph, and the flight floor is back
+//     to the true-size clearances.
 // Island 3 (the new volcanic island) is designed separately and is NOT built here.
 // Life and ambience layers run for both islands; still no combat or cone collision.
 
@@ -29,8 +32,8 @@ import { createHelicopterAudio } from './flight/helicopterAudio.js';
 import { createHud } from './hud/hud.js';
 import { createTouchConsole } from './hud/touchConsole.js';
 
-// G16: how much bigger the garden gunship is drawn than the base model (2.5x)
-const HELI_BOOST = 2.5;
+// P2: the G16 gunship boost (HELI_BOOST 2.5 — drawn 2.5x larger for the garden) is CANCELLED.
+// The gunship is true to the world again; its size on screen comes from the camera framing below.
 
 // G17: where Disc World sits in the archipelago, in world metres.
 // Garden City Island runs x -6000..+6000 (volcano at +2600). Disc World (radius 1750 m) is
@@ -44,13 +47,16 @@ const DISC_RADIUS = 1750;
 //   'strips' = the old per-island two-tone ribbons (kept as the fallback — flip this one word to compare)
 const SHALLOW = 'bank';
 
-// G16: chase camera pulled back to suit the 2.5x gunship — same framing, bigger aircraft.
+// P2: the chase camera for the true-size gunship. G16 pulled it back to 54 / 17 to suit the 2.5x
+// model; now the model is back to true size, so the camera comes in close (19 m behind, 6.2 m
+// above — about 20 m away against G16's 57 m) and the gunship sits bigger and nearer the viewer.
+// The aim point (lookForward / lookUp) keeps the same gentle downward tilt as before.
 const CAM = {
   ...COCKPIT.camera,
-  followBack: 54,
-  followUp: 17,
-  lookForward: 21,
-  lookUp: 2.8
+  followBack: 19,
+  followUp: 6.2,
+  lookForward: 7.5,
+  lookUp: 1.2
 };
 
 function smoothstep(t) {
@@ -128,7 +134,7 @@ export async function startGardenPreview() {
   }
 
   // ---- helicopter ----------------------------------------------------------
-  // Same gunship + flight model, with the Garden envelope: 300 mph top speed, stronger
+  // Same gunship + flight model, with the Garden envelope: ~400 mph top speed (179 m/s), stronger
   // climb/descend, and a gentler default cruise when the pad is held with the slider at zero.
   // (Cone collision is not modelled yet — fly high!)
   const flightData = {
@@ -142,14 +148,15 @@ export async function startGardenPreview() {
         { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS } // Disc World
       ]
     },
-    // G16: the floor is raised for the bigger gunship (skids clear of the ground and the sea)
-    flight: { maxSpeed: 134.1, maxClimb: 120, maxDescend: 150, padCruise: 0.4, waterMinAlt: 10, landClearance: 4.2 }
+    // P2: true-size envelope — ~400 mph top speed (179 m/s = 400.2 mph; G16 was 300 mph), and the
+    // flight floor is back to the true-size clearances (G16 raised it for the 2.5x mesh:
+    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7). padCruise 0.3 keeps the gentle pad-held
+    // cruise at the same ~120 mph it was at 300 mph top speed.
+    flight: { maxSpeed: 179, maxClimb: 120, maxDescend: 150, padCruise: 0.3, waterMinAlt: 4.0, landClearance: 1.7 }
   };
   const heli = createHelicopter(flightData);
-  // G16: the gunship is drawn 2.5x larger in the garden (the Director: it looked too small and
-  // distant beside the 200 m keeps and 30 m roads). Flight model untouched — only the mesh
-  // scale, the chase camera and the ground clearance move with it.
-  heli.group.scale.multiplyScalar(HELI_BOOST);
+  // P2: true size — no mesh scaling (G16's 2.5x HELI_BOOST is cancelled). The gunship keeps the
+  // model's own scale (1.15); the chase camera and the flight envelope do the rest.
   heli.group.position.set(-2600, 240, 1650);   // just south of the Garden City, facing north
   scene.add(heli.group);
 
@@ -187,9 +194,15 @@ export async function startGardenPreview() {
   function placeChaseCamera(dt, snap) {
     const yaw = heli.group.rotation.y;
     const hx = heli.group.position.x, hy = heli.group.position.y, hz = heli.group.position.z;
-    const desiredX = hx + Math.sin(yaw) * CAM.followBack;
-    const desiredY = hy + CAM.followUp;
-    const desiredZ = hz + Math.cos(yaw) * CAM.followBack;
+    // P2: lead the camera by the follow lag (speed / lerp) so a fast gunship does not slide away
+    // from the lens. Without it the exponential follow trails ~50 m behind at 400 mph and the
+    // gunship shrinks in the frame; with it the framing holds from a hover to full speed.
+    const tel = heli.getTelemetry();
+    const lead = tel.speed / CAM.lerp;
+    const leadY = (tel.climb || 0) / CAM.lerp;
+    const desiredX = hx + Math.sin(yaw) * (CAM.followBack - lead);
+    const desiredY = hy + leadY + CAM.followUp;
+    const desiredZ = hz + Math.cos(yaw) * (CAM.followBack - lead);
     if (snap) {
       camera.position.set(desiredX, desiredY, desiredZ);
     } else {
