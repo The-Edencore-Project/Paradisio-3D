@@ -10,6 +10,7 @@ So imagine a mobile open-world game: a big city, cars, heists, police, gangs, fr
 The important thing is: the federation doesn’t automatically make the game smarter. It’s really a way of organising the AI. And there are two separate jobs here.
  
 1. The actual game world
+
 2. The distributed intelligence behind it
  
 Those could be linked, but they don’t have to be.
