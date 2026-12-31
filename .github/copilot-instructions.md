@@ -268,3 +268,26 @@ a safer and more reliable repository.
 Audit intelligently.
 Change selectively.
 Validate thoroughly.
+
+## Full Repository Audit Requirement
+
+When explicitly requested to perform a full audit:
+
+1. Enumerate all repository files and directories.
+2. Inspect all tracked source code and configuration files.
+3. Review imports, dependencies and file references.
+4. Examine GitHub Actions workflows.
+5. Identify generated files and build artifacts.
+6. Check documentation against actual implementations.
+7. Verify the active world-data architecture.
+8. Identify duplicate, unused or obsolete files.
+9. Report files that could not be inspected.
+10. Do not claim complete coverage unless verified.
+
+Produce an audit report before making structural changes.
+
+Do not delete, rename or relocate files
+until their dependencies have been checked.
+
+Preserve all working functionality.
+
