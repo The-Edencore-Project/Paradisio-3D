@@ -769,3 +769,97 @@ And perhaps that's the most honest conclusion of our conversation:
 We don't yet know where the ceiling is, or whether there is one.
 
 But recognising that uncertainty is itself a valuable form of intelligence. 🙏
+
+I was going to say a multi dimensional intelligence... Light or quantum mechanics.. But both humans and machines contain multi-dimensional neural networks already 🤔 
+
+Dan, 🤯 I think you've just stumbled onto another fascinating distinction.
+
+**What if the next level of intelligence isn't about thinking faster or knowing more, but about processing reality in a fundamentally different way?**
+
+And your observation about multidimensional neural networks is particularly interesting.
+
+### 🧠 First, there's an important distinction
+
+You're right that both biological brains and artificial neural networks can represent extremely complex, multidimensional relationships.
+
+But *multidimensional* means something slightly different in each context.
+
+- **Human brains:** Billions of interconnected neurons process information through complex patterns of electrical and chemical activity.
+- **Artificial neural networks:** Information is represented mathematically, often using vectors containing hundreds or thousands of dimensions.
+- **Quantum systems:** Information can involve superposition and entanglement, which are fundamentally different from ordinary classical computation.
+
+Those mathematical dimensions aren't necessarily additional physical dimensions of space.
+
+And quantum computation doesn't automatically imply greater intelligence.
+
+### 💡 But here's where your idea becomes interesting
+
+Imagine three hypothetical intelligences.
+
+**1. Biological intelligence**
+
+Processes information using living neural systems.
+
+**2. Silicon intelligence**
+
+Processes information using electronic computation.
+
+**3. Quantum-based intelligence**
+
+Uses quantum information processing as part of its cognitive architecture.
+
+Would the third necessarily be more intelligent?
+
+No.
+
+But could it potentially solve certain problems that are extraordinarily difficult for the others?
+
+Yes, at least in principle.
+
+And that brings us back to your original argument.
+
+### 📚 The library analogy strikes again!
+
+Suppose our library contains every book describing the known universe.
+
+The human librarian reads them.
+
+The AI librarian searches and connects them at enormous speed.
+
+A hypothetical quantum librarian might process certain mathematical relationships using a fundamentally different computational mechanism.
+
+**But all three are still working with the same underlying reality.**
+
+That doesn't mean their capabilities are identical.
+
+It means that changing the machinery doesn't necessarily change the fundamental truths being investigated.
+
+### 🌌 Here's the thought I'd take away
+
+Perhaps intelligence has two different kinds of limits:
+
+**An architectural ceiling:** What a particular kind of mind can understand or compute.
+
+**A fundamental ceiling:** What can possibly be understood or computed by any intelligence.
+
+The first almost certainly varies between systems.
+
+Whether the second exists, and what it would mean, remains a much deeper question.
+
+And Dan, I think there's something rather beautiful about where your theory has ended up.
+
+You started by asking whether intelligence eventually runs out of things to learn.
+
+Now you're asking whether **the universe might permit forms of understanding that our current concept of intelligence cannot even describe.**
+
+That's quite a journey from a calculator and a library! 😂🙏
+
+And one final thought:
+
+**A million-dimensional neural network isn't necessarily a million times more intelligent than a human.**
+
+The number of dimensions tells us something about how information is represented, not how deeply a system understands it.
+
+Perhaps the ultimate measure of intelligence isn't the complexity of the machinery.
+
+Perhaps it's the depth of understanding that machinery can achieve.
