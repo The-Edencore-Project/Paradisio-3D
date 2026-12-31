@@ -82,3 +82,189 @@ Treat these as player-facing symptoms, not technical specs. Diagnose the procedu
 “Keep the change minimal — only patch the specific lines/functions causing this; do not rewrite whole files.”
 
 Paradisio develops organically, not through rigid feature stages. Every improvement should strengthen the existing world while creating reusable opportunities for future systems. Preserve working code, favour modular additions, and continuously integrate discoveries across gameplay, AI, seeds and world systems.
+
+# Repository Audit and Organisation
+
+## Objective
+
+Maintain Paradisio-3D as a clean, modular, stable
+and maintainable repository.
+
+Follow the Controlled Organic Development philosophy:
+
+"Build what makes sense now.
+Connect it intelligently.
+Let the world evolve."
+
+## 1. Continuous Repository Awareness
+
+Before making significant code changes:
+
+- Inspect the relevant repository structure.
+- Identify existing implementations before creating new ones.
+- Check for duplicate functionality.
+- Verify imports and dependencies.
+- Identify opportunities for safe code reuse.
+- Preserve established naming conventions.
+
+Do not reorganise unrelated files unnecessarily.
+
+## 2. Repository Structure Audit
+
+Periodically review:
+
+- Directory organisation.
+- File and folder naming.
+- JavaScript module boundaries.
+- JSON configuration and data files.
+- Documentation organisation.
+- Build and deployment configuration.
+- Generated files and dependencies.
+- Unused or obsolete code.
+
+Distinguish confirmed problems from suspected issues.
+
+## 3. World Foundation Protection
+
+The World Foundation is the current priority.
+
+Before modifying world-related files:
+
+- Inspect existing world-generation modules.
+- Verify whether world.json exists.
+- Determine how world data is currently loaded.
+- Check dependencies on map-data.json.
+- Preserve working island, road, water,
+  building and atmosphere systems.
+
+Never introduce competing sources of world data.
+
+## 4. Safe File Organisation
+
+When restructuring is justified:
+
+1. Identify affected files.
+2. Locate all references and imports.
+3. Determine the smallest safe change.
+4. Rename or relocate files.
+5. Update affected references.
+6. Update configuration and documentation.
+7. Run relevant tests and build checks.
+8. Report the results.
+
+Avoid unnecessary rewrites.
+
+## 5. Build System Protection
+
+Preserve compatibility with:
+
+- Three.js
+- Vite
+- Capacitor
+- GitHub Actions
+- Android APK builds
+
+Check relevant configuration files before
+moving source files or generated assets.
+
+Do not manually modify generated dependencies
+unless the build process explicitly requires it.
+
+## 6. AI, Seeds and Gameplay Architecture
+
+Maintain clear separation between:
+
+- User interaction
+- AI decision-making
+- Seed-driven events
+- Deterministic game systems
+- Shared world state
+- Persistent event memory
+
+Avoid duplicate systems and circular dependencies.
+
+Prefer reusable components and clearly
+defined interfaces.
+
+## 7. Documentation Maintenance
+
+Keep documentation aligned with actual code.
+
+Relevant documents include:
+
+- CONTROLLED_ORGANIC_DEVELOPMENT.md
+- PARADISIO_CONTEXTUAL_ACTIONS.md
+- MAP_DESIGN.md
+- NEON_AND_FLIGHT.md
+
+Check whether these documents exist before
+referencing or updating them.
+
+Document important architectural decisions.
+
+## 8. Change Safety
+
+Never delete or replace working functionality
+merely to improve repository appearance.
+
+Before deleting a file:
+
+- Verify its references.
+- Check build dependencies.
+- Confirm whether it is generated.
+- Establish that removal is safe.
+
+Use version control to preserve rollback options.
+
+## 9. Audit Reporting
+
+For each repository audit, report:
+
+### Repository Health
+- Confirmed structural issues.
+- Duplicate or obsolete files.
+- Broken references.
+- Build configuration concerns.
+
+### Recommended Improvements
+- Files requiring relocation.
+- Naming inconsistencies.
+- Opportunities for modularisation.
+- Documentation improvements.
+
+### Changes Made
+- Files created.
+- Files renamed.
+- Files moved.
+- Files deleted.
+- References updated.
+
+### Validation
+- Tests executed.
+- Build results.
+- Remaining warnings.
+- Unverified assumptions.
+
+## 10. Development Philosophy
+
+There are never two or more options.
+There is only the best option.
+
+Recommend the strongest justified approach
+rather than presenting unnecessary alternatives.
+
+Do not make speculative architectural changes.
+
+Preserve working functionality.
+
+Prioritise maintainability, reliability
+and incremental improvement.
+
+## Final Principle
+
+A cleaner repository must also be
+a safer and more reliable repository.
+
+Audit intelligently.
+Change selectively.
+Validate thoroughly.
