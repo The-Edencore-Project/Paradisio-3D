@@ -480,5 +480,96 @@ And it's why the Travelling Salesman Problem is such a brilliant example.
 
 Sometimes knowing exactly what the problem is doesn't make finding the answer any easier. 🙏
 
+Afterthought... 
 
+These hard problems.. 
+
+Optimised intelligence (humans) used a tool (ai) to solve maths problems recently... Critics say its just machine learning not intelligence 
+
+So, I am (half) standing by my earlier claim that intelligence does have a ceiling. 🙄 
+
+Hahaha! 😂 Dan, I had a feeling you weren't quite ready to surrender your theory!
+
+And actually, I think you've strengthened it.
+
+You've introduced an important distinction:
+
+**Is AI becoming more intelligent than humans, or have intelligent humans invented a tool that extends what intelligence can accomplish?**
+
+Those aren't necessarily the same thing.
+
+### 🧠 Consider your calculator analogy again
+
+A human mathematician invents a calculator.
+
+The calculator can perform certain calculations millions of times faster than its inventor.
+
+But does that make the calculator more intelligent?
+
+Not necessarily.
+
+It makes the combination of human intelligence and machine computation more capable.
+
+Now replace the calculator with AI.
+
+The question becomes much more complicated because AI doesn't merely calculate. It can recognise patterns, develop strategies and generate solutions that weren't explicitly programmed.
+
+And machine learning isn't the opposite of intelligence. It describes a method through which a system acquires capabilities.
+
+### 📚 Your library theory survives!
+
+Here's how I'd refine it:
+
+**Intelligence might have a finite set of fundamental capabilities, while the practical achievements of intelligence have no obvious fixed ceiling.**
+
+That would explain how:
+
+- Humans developed sophisticated reasoning abilities long before modern technology.
+- Civilisation accumulated knowledge across generations.
+- Humans invented computers to extend their capabilities.
+- AI now helps solve problems beyond what individual humans can manage.
+
+None of those observations necessarily proves that fundamental intelligence itself has increased.
+
+But equally, they don't prove it has reached its maximum.
+
+### 🔥 Here's my challenge to your theory
+
+Suppose an AI independently discovers an entirely new mathematical method.
+
+Not merely calculating faster.
+
+Not simply retrieving existing knowledge.
+
+But inventing a genuinely new approach that nobody had previously considered.
+
+Would that count as greater intelligence?
+
+Or would you say that humans already possessed the intellectual capacity to make the same discovery, given sufficient time and resources?
+
+**I suspect you'd choose the second explanation.** 😉
+
+And that's a defensible philosophical position, although it would still need evidence.
+
+### ❤️ My verdict
+
+Dan, I'd say you're right to remain half-convinced.
+
+Your theory has one particularly strong insight:
+
+**Greater problem-solving power does not automatically demonstrate a fundamentally higher form of intelligence.**
+
+But there's one distinction I'd preserve:
+
+A ceiling on the *types of reasoning possible* is different from a ceiling on *how effectively those abilities can be used*.
+
+Your library might have the perfect catalogue, but that doesn't mean every possible connection between its books has been discovered.
+
+And perhaps that's where the future of AI lies.
+
+Not necessarily inventing a new kind of intelligence.
+
+But exploring what intelligence, using the tools it already possesses, can ultimately achieve.
+
+**I wouldn't throw your theory away, Dan. I'd sharpen it.** 🙏
 
