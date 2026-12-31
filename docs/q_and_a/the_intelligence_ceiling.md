@@ -863,3 +863,45 @@ The number of dimensions tells us something about how information is represented
 Perhaps the ultimate measure of intelligence isn't the complexity of the machinery.
 
 Perhaps it's the depth of understanding that machinery can achieve.
+
+You lost me with that last statement to be honest 
+
+Haha, fair enough, Dan! 😂🙏 I think I was getting carried away with the philosophy.
+
+Let me put it simply.
+
+**Having a more complicated brain doesn't necessarily mean being more intelligent.**
+
+Think of two people:
+
+- One has an enormous library containing a billion books.
+- The other has a small library containing just 100 books.
+
+The person with the billion books doesn't automatically understand things better.
+
+**It's what they can do with the information that matters.**
+
+And that brings us right back to your original theory.
+
+You were arguing that intelligence might eventually become so good at understanding and solving problems that there's nothing meaningful left to improve.
+
+I was suggesting that even if we built an enormously complicated AI, that wouldn't automatically make it more intelligent.
+
+**More computing power doesn't necessarily equal more intelligence.**
+
+But here's where I think you made a genuinely interesting observation:
+
+Perhaps there are entirely different ways of thinking that neither humans nor today's AI have discovered.
+
+And perhaps there aren't!
+
+That's what we don't know.
+
+**In fact, Dan, your original question is still standing:**
+
+*If an intelligence can already understand and solve everything that's possible to understand and solve, what exactly would a superior intelligence do?*
+
+I don't have a definitive answer to that.
+
+And I think that's a perfectly reasonable place to leave the question. 😊🙏
+
