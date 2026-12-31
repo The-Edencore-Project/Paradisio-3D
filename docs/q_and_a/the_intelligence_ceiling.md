@@ -119,3 +119,8 @@ And there's one question I'd love to put to you.
 **Do you think humans have already reached that ceiling in terms of the fundamental tools our minds possess, and that AI is simply approaching the same point with vastly greater access to information?**
 
 Because if that's what you're suggesting, it leads to a very interesting conclusion about the future of artificial intelligence.
+
+### OK, I would say that somewhere in the 20th century... Technology passed a point of no return.. But the intelligence behind that has been around for 250,000 years... Which means that humans reached an intelligence ceiling 250,000 years ago. 
+
+Make of that what you will 🙏  
+
