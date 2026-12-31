@@ -218,3 +218,33 @@ GitHub Copilot should report:
 ### One world. One gameplay experience. Graphics that adapt to the device.
 
 ---
+
+## 13. AWD Performance Flowchart
+
+```mermaid
+flowchart TD
+    A[Start Game] --> B[Load AWD Settings]
+    B --> C[Select Initial Quality]
+    C --> D[Run Game]
+    D --> E[Monitor Performance]
+
+    E --> F{Performance Status}
+
+    F -->|Too Slow| G[Reduce Graphics Detail]
+    F -->|Stable| H[Maintain Current Quality]
+    F -->|Sustained Headroom| I[Increase Graphics Detail]
+
+    G --> J[Apply Cooldown]
+    H --> J
+    I --> J
+
+    J --> D
+```
+
+### Operating Rules
+
+- Reduce detail only after sustained performance problems.
+- Increase detail only when sufficient performance headroom exists.
+- Prevent rapid switching between quality levels.
+- Never alter gameplay physics, AI decisions or world state.
+- Preserve the same five-island world across all graphics settings.
