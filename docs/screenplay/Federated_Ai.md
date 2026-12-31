@@ -389,3 +389,167 @@ The danger would be making it too clever. If the game becomes too unpredictable,
 #### Honestly, that’s the future I could see.
  
 Not a giant AI taking over the game. More like a living simulation, with the designers acting as the gods of the story.
+
+## Q: 🚦 Lots of expert ai or hives or just federated? 
+
+## A: 🏁 Good question. And I’d say: not an either/or.
+ 
+The strongest version would probably be all three, but each doing a different job.
+ 
+### Just federated
+ 
+Federated is really the delivery method.
+ 
+It means:
+ 
+Devices contribute small pieces, and the server combines them.
+ 
+It doesn’t, by itself, create a hive mind or make the game intelligent. You could have one single world model and still call the whole thing federated.
+ 
+### That’s the simplest design:
+ 
+- One main world model
+- Phones run the local slice
+- Phones send anonymised updates
+- Server improves the model
+ 
+But I think that would hit a ceiling pretty quickly.
+ 
+Because an open-world game is actually lots of separate problems.
+ 
+### Lots of expert AIs
+ 
+This is where I’d put the main intelligence.
+ 
+Instead of one giant model trying to do everything, you’d have specialist systems:
+ 
+1. Traffic expert – congestion, lane changes, aggressive drivers
+2. Driving expert – vehicle handling, crash behaviour, chase tactics
+3. Police expert – pursuit strategy, roadblocks, helicopters
+4. Gang expert – territory, retaliation, alliances
+5. Pedestrian expert – crowds, panic, street life
+6. Economy expert – property, car prices, black-market demand
+7. Mission/event expert – opportunities, ambushes, dynamic jobs
+8. Dialogue expert – NPC conversation and criminal banter
+9. Animation/behaviour expert – how NPCs move and react
+10. Balance expert – is this actually fun, or just annoying?
+ 
+Then there’d be a router or orchestrator deciding which expert gets involved.
+ 
+### For example, a police chase might trigger:
+ 
+- Driving expert
+- Traffic expert
+- Police strategy
+- Event system
+- Maybe the dialogue model
+ 
+That’s basically an MoE idea, but applied to the whole game, not just a language model.
+ 
+The big advantage is that each specialist can improve independently. The traffic team can upgrade their model without rewriting the gang system. And it’s easier to spot when something goes wrong.
+ 
+The downside is complexity. If the police, traffic, and gang experts all make decisions, they can fight each other. The gang might be trying to escape, the traffic system creates a jam, and the police expert then does something ridiculous.
+ 
+### So you absolutely need a top-level arbiter:
+ 
+“This is the intended experience. Don’t let the simulation spiral.”
+ 
+### Hives
+ 
+Now, a hive is the more exotic option.
+ 
+A true hive would mean lots of independent agents communicating and collectively deciding.
+ 
+For example:
+ 
+- Each district has its own agent
+- The docks agent knows the criminal activity there
+- Downtown has another
+- The industrial estate has another
+- Each gang has its own agent
+- Individual police units are agents too
+ 
+They’d trade information:
+ 
+“The docks crew is moving.”
+ 
+“The east side is getting hot.”
+ 
+“Players keep using the river route.”
+ 
+Then a higher-level system builds the overall picture.
+ 
+That would create a much richer, emergent world. The city wouldn’t just have one brain. It would be a network of competing interests.
+ 
+### But that’s also the dangerous part.
+ 
+If every agent is autonomous, the game can become chaotic. The agents might learn weird strategies, reinforce each other’s mistakes, or create situations the designers never intended. Sometimes that’s brilliant. Sometimes it’s an unplayable mess.
+ 
+Also, a hive doesn’t automatically equal intelligence. A thousand agents can still produce nonsense if they’re badly designed.
+ 
+And it definitely wouldn’t mean the game has a consciousness. It would just be a multi-agent system. “Hive” would mostly be a cool name for it.
+ 
+### How I’d combine them
+ 
+My preferred architecture would be:
+ 
+1. Human-designed world and story
+2. Specialist AIs for the main systems
+3. District/gang agents for local behaviour
+4. An orchestrator to keep everything coherent
+5. Federated learning as the way to improve it
+6. Server-side validation and rollback
+ 
+So:
+ 
+- The experts run the simulation
+- The hive-like agents create local personality and conflict
+- The federation collects what works across millions of players
+ 
+The phones wouldn’t need to be full members of the hive.
+ 
+### They’d mainly handle:
+ 
+- Rendering
+- Local physics
+- Nearby NPCs
+- Short-term behaviour
+- Small adapter updates
+ 
+Then, while charging and opted in, they’d send things like:
+ 
+“This chase lasted 12 minutes.”
+ 
+“Players always escape here.”
+ 
+“This event feels too hard.”
+ 
+Or, more advanced, a tiny LoRA-style update for the driving or police system.
+ 
+The server would combine those contributions. It would test the changes on a huge replay database, then let the designers decide what goes live.
+ 
+For the more ambitious version, you could have regional hives:
+ 
+- One cluster for Europe
+- One for North America
+- Separate models for different device tiers
+ 
+But I still wouldn’t make every phone a live node in the main hive. Real-time, that would be brutal. A player in a tunnel shouldn’t be waiting for some distant district agent to respond.
+ 
+### So the final answer
+ 
+For a first version:
+ 
+Lots of experts, federated.
+ 
+For the big, dream version:
+ 
+Lots of experts, organised into local hives, all fed by federated learning.
+ 
+I don’t think a single federated model would be enough. And I don’t think a full hive would be stable enough on its own.
+ 
+The sweet spot is a controlled multi-agent world. The “hive” provides the living, competing city. The experts provide competence. The federation makes it evolve.
+ 
+### And the designers remain the final authority.
+ 
+That, to me, would be the proper version. Not a giant brain. More like a city full of brains, all being gently herded by the game.
