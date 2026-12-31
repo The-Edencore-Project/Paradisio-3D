@@ -80,3 +80,5 @@ Treat these as player-facing symptoms, not technical specs. Diagnose the procedu
 - Keep summaries short and practical for review on GitHub Mobile.
 
 “Keep the change minimal — only patch the specific lines/functions causing this; do not rewrite whole files.”
+
+Paradisio develops organically, not through rigid feature stages. Every improvement should strengthen the existing world while creating reusable opportunities for future systems. Preserve working code, favour modular additions, and continuously integrate discoveries across gameplay, AI, seeds and world systems.
