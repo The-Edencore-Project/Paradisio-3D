@@ -291,3 +291,156 @@ until their dependencies have been checked.
 
 Preserve all working functionality.
 
+Of course, Dan! 🌴🙏
+
+Here's the complete **Persistent Project Memory** guidance for Paradisio-3D, ready to copy into:
+
+`.github/copilot-instructions.md`
+
+---
+
+# Persistent Project Memory
+
+**Project:** Paradisio-3D  
+**Intended location:** Add this section to `.github/copilot-instructions.md`  
+**Principle:** The repository remembers. Copilot retrieves, reasons, and records.
+
+## Objective
+
+Maintain reliable, persistent project knowledge across GitHub Copilot sessions, contributors, and development changes. Do not rely on conversation history or model context as the sole record of decisions.
+
+Follow **Controlled Organic Development**: build what makes sense now, connect it intelligently, and preserve what already works.
+
+## 1. Sources of Project Knowledge
+
+Use repository files as the durable record:
+
+- **Source code and configuration:** Authoritative for current implemented behaviour.
+- **Tests and build workflows:** Evidence of expected behaviour and validation.
+- **Design documents:** Intended architecture, vision, and planned features.
+- **Decision records:** Why significant choices were made and what alternatives were rejected.
+- **Project status notes:** Confirmed work, open issues, and next integration opportunities.
+
+Do not treat a design proposal as proof that a feature exists.
+
+If documentation conflicts with code, inspect the implementation, report the discrepancy, and update the documentation only when justified.
+
+## 2. At the Start of a Coding Task
+
+1. Read relevant instructions and project documentation.
+2. Inspect the affected source files, configuration, and tests.
+3. Search for existing implementations before creating new systems.
+4. Identify relevant prior decisions and unresolved warnings.
+5. Distinguish confirmed facts from assumptions and future ideas.
+6. State the smallest safe, useful change.
+
+Retrieve relevant material selectively; do not assume the entire repository fits in a model's active context.
+
+## 3. During Development
+
+- Preserve stable systems and established interfaces.
+- Keep the World Foundation protected while it is being stabilised.
+- Connect user interaction, AI decisions, seeds, and deterministic rules through clear interfaces and shared world state.
+- Prefer reusable components and data-driven configuration where appropriate.
+- Record architectural discoveries that could help future work.
+- Never silently replace established decisions with speculative designs.
+
+## 4. After a Meaningful Change
+
+Update the relevant persistent records with:
+
+- What changed and which files were affected.
+- Why the change was chosen.
+- What existing behaviour must remain intact.
+- Tests and builds actually run, with results.
+- Known limitations and warnings.
+- Reusable patterns and future extension points.
+
+Do not claim tests passed unless they were executed.
+
+Keep records concise and factual.
+
+## 5. Decision Records
+
+For significant architecture or behaviour decisions, use this template in an appropriate project document or decision-log entry:
+
+```markdown
+### Decision: <short title>
+
+- Date: <date recorded>
+- Status: Proposed | Accepted | Superseded
+- Context: <problem and existing behaviour>
+- Decision: <chosen approach>
+- Reason: <why it is the best current option>
+- Systems affected: <files and modules>
+- Validation: <checks actually performed>
+- Risks / warnings: <known concerns>
+- Future extension: <safe integration opportunity>
+```
+
+If a decision changes, mark the old one **Superseded** and link to the replacement instead of erasing its history.
+
+## 6. Paradisio-Specific Memory Priorities
+
+Preserve the distinction between:
+
+- **World Foundation:** The five-island environment and its stable world-building systems.
+- **User interaction:** Player-controlled participation or observation.
+- **AI:** Contextual decisions within game constraints.
+- **Seeds:** Reusable recipes for events, conversations, and animations.
+- **Deterministic code:** Physics, collision, landing conditions, permissions, and validation.
+- **Event memory:** Persistent consequences and character/world state, not automatic neural-network retraining.
+
+Verify whether `www/data/world.json` exists and is used before treating it as authoritative.
+
+Check dependencies on legacy `map-data.json` before modifying or removing it.
+
+## 7. Repository Organisation
+
+Prefer these locations where the files actually exist or are deliberately created:
+
+- `.github/copilot-instructions.md`: Concise standing coding guidance.
+- `docs/CONTROLLED_ORGANIC_DEVELOPMENT.md`: Development philosophy.
+- `docs/PARADISIO_CONTEXTUAL_ACTIONS.md`: Proposed contextual-action design.
+- `docs/`: Architecture notes, decision records, and project status.
+
+Avoid copying large conversation transcripts into standing instructions.
+
+Summarise confirmed decisions and link to fuller documents.
+
+Keep speculative discussions clearly labelled.
+
+## 8. Context and Continuity Safeguards
+
+- Repository indexing or file access does not mean every file is in the active context window.
+- Do not assume earlier chat sessions are available.
+- Re-read relevant files when starting new work or when uncertain.
+- If an important fact cannot be verified, say so.
+- Never describe project memory as automatic neural-network training.
+- Do not store credentials, tokens, personal secrets, or sensitive user data in project-memory documents.
+
+## 9. Completion Report
+
+At the end of a significant task, report:
+
+1. **Implemented:** What actually changed.
+2. **Verified:** What was tested or inspected.
+3. **Memory updated:** Which documentation or decisions were recorded.
+4. **Outstanding:** Warnings, assumptions, and next integration opportunities.
+
+## Final Principle
+
+**The repository remembers the project. The context window holds the current work. Copilot uses both to make informed decisions.**
+
+Project memory should become richer as Paradisio evolves, without becoming a dumping ground for unverified ideas or obsolete instructions.
+
+---
+
+💙 **Dan, the important change here is continuity.**
+
+This guidance tells GC to consult the repository before coding, document meaningful changes afterwards, and preserve the reasoning behind architectural decisions.
+
+That helps prevent repeated work and contradictory implementations as Paradisio develops.
+
+It also keeps speculative ideas separate from confirmed functionality, which is especially important for your evolving AI and seed systems.
+
