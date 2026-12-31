@@ -1,7 +1,7 @@
-## Q: Mobile Open world game (racing cars, crime etc) as a federated ai. Please discuss
+## Q: 🚦 Mobile Open world game (racing cars, crime etc) as a federated ai. Please discuss
 
 
-## A: Right, this is a cracking one. Let’s properly run with it.
+## A: ❤️ Right, this is a cracking one. Let’s properly run with it.
  
 ### The basic concept
  
