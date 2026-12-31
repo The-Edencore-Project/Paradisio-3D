@@ -444,3 +444,198 @@ That helps prevent repeated work and contradictory implementations as Paradisio 
 
 It also keeps speculative ideas separate from confirmed functionality, which is especially important for your evolving AI and seed systems.
 
+# PARADISIO-3D: CODE RECYCLING AND REUSE
+
+## Objective
+
+Maximise the reuse of existing code, components,
+animations, data structures and game systems.
+
+Before creating new functionality, investigate
+whether existing functionality can be reused,
+extended, adapted or combined.
+
+Follow Controlled Organic Development.
+
+## 1. Reuse Before Creation
+
+Before writing new code:
+
+- Search the repository for similar functionality.
+- Inspect existing modules and dependencies.
+- Identify reusable functions and components.
+- Check whether existing code can be extended.
+- Avoid duplicating established behaviour.
+- Prefer small improvements over unnecessary rewrites.
+
+Never create a replacement system without
+understanding the existing implementation.
+
+## 2. Identify Reusable Systems
+
+Prioritise reuse across:
+
+- World generation
+- Island infrastructure
+- Buildings and scenery
+- Roads and transport
+- Flight controls
+- Vehicle behaviour
+- Character animations
+- AI decision-making
+- Seed recipes
+- Event handling
+- Persistent memory
+- User interactions
+
+Design reusable components that can support
+multiple activities across Paradisio's five islands.
+
+## 3. Recycle Animations
+
+Maintain reusable animation actions.
+
+Examples:
+
+- Walk
+- Run
+- Sit
+- Stand
+- Greet
+- Hug
+- Talk
+- Listen
+- Enter vehicle
+- Exit vehicle
+- Pick up object
+
+Animations should not be duplicated for
+individual characters unnecessarily.
+
+Seed recipes should reference reusable
+animations rather than recreate them.
+
+## 4. Recycle Gameplay Logic
+
+Identify mechanics shared between:
+
+- Racing
+- Boat racing
+- Submarine racing
+- Thunderoll operations
+- Tourism
+- NPC activities
+
+Reuse common systems where technically appropriate.
+
+Avoid forcing unrelated mechanics into
+a single overly complicated implementation.
+
+## 5. Recycle AI Behaviour
+
+Prefer shared AI utilities for:
+
+- Navigation
+- Decision-making
+- Event selection
+- Character routines
+- Contextual actions
+- Memory retrieval
+
+Allow characters and systems to use common
+behaviour components with different configurations.
+
+Do not duplicate AI engines unnecessarily.
+
+## 6. Recycle Seed Components
+
+Treat seeds as reusable event recipes.
+
+Separate:
+
+- Triggers
+- Conditions
+- Participants
+- Animations
+- Dialogue
+- Outcomes
+- Memory updates
+
+Allow different seeds to reuse the same
+underlying actions and interaction systems.
+
+Do not create a giant master seed.
+
+## 7. Data-Driven Reuse
+
+Prefer configurable systems where appropriate.
+
+Use validated JSON configuration for:
+
+- World objects
+- Character attributes
+- Behaviour parameters
+- Seed definitions
+- Event conditions
+- Vehicle configuration
+
+Keep fundamental game rules in code.
+
+Do not create competing sources of truth.
+
+## 8. Safe Refactoring
+
+When reusable code is discovered:
+
+1. Identify all existing uses.
+2. Examine dependencies.
+3. Preserve current behaviour.
+4. Extract reusable functionality.
+5. Update references.
+6. Test affected systems.
+7. Document the improvement.
+
+Do not refactor unrelated code merely
+to make the repository appear cleaner.
+
+## 9. Code Recycling Register
+
+During significant development tasks,
+identify opportunities for future reuse.
+
+Record:
+
+- Existing component
+- Current purpose
+- Potential additional uses
+- Required modifications
+- Dependencies
+- Risks
+- Recommended priority
+
+Avoid implementing speculative improvements
+without a clear current benefit.
+
+## 10. Development Principle
+
+There are never two or more options.
+There is only the best option.
+
+Prefer the strongest justified implementation.
+
+Do not duplicate what already works.
+
+Do not rewrite what can be extended safely.
+
+Do not introduce abstractions without
+a demonstrated need.
+
+## Final Rule
+
+SEARCH FIRST.
+REUSE SECOND.
+EXTEND THIRD.
+CREATE ONLY WHEN NECESSARY.
+
+Every improvement should strengthen
+the existing Paradisio world.
