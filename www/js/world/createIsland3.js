@@ -38,11 +38,12 @@ function direction(from, to) {
   const dz = to.z - from.z;
   const length = Math.hypot(dx, dz);
 
-  if (length < 1e-8) {
-    return { x: 0, z: -1 };
-  }
+  if (length < 1e-8) return { x: 0, z: -1 };
 
-  return { x: dx / length, z: dz / length };
+  return {
+    x: dx / length,
+    z: dz / length
+  };
 }
 
 function shore(origin, dir, coast) {
@@ -87,10 +88,12 @@ function mesh(name, positions, colours, indices, material) {
     'position',
     new THREE.Float32BufferAttribute(positions, 3)
   );
+
   geometry.setAttribute(
     'color',
     new THREE.Float32BufferAttribute(colours, 3)
   );
+
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -118,7 +121,11 @@ export function createIsland3({
     throw new Error('Island 3: gardenAnchor and disc are required');
   }
 
-  const centre = { x: I.x, z: I.z };
+  const centre = {
+    x: I.x,
+    z: I.z
+  };
+
   const coast = [];
 
   const cosAngle = Math.cos(I.angle);
@@ -193,7 +200,8 @@ export function createIsland3({
 
     landIndices.push(0, 1 + j, 1 + i);
 
-    for (let bandIndex = 0;
+    for (
+      let bandIndex = 0;
       bandIndex < I.bands.length - 2;
       bandIndex++
     ) {
@@ -351,6 +359,11 @@ export function createIsland3({
       radius: I.radius
     },
     coast,
-    landings
+    landings,
+    shallowBank: {
+      centre,
+      coast,
+      radius: I.radius
+    }
   };
 }
