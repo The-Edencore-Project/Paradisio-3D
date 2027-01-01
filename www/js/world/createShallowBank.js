@@ -1,7 +1,7 @@
 // www/js/world/createShallowBank.js
 // Paradisio-3D — P1: shared shallow turquoise bank around the three-island archipelago.
 
-import * * as THREE from 'three';
+import * as THREE from 'three';
 import { GARDEN } from '../cockpit/garden.js';
 
 const STOPS = [
