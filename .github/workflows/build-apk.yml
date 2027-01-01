@@ -21,11 +21,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - - name: Build Garden City world
-  run: node tools/garden/build_garden.mjs
-
-      - name: Sync Capacitor
-  run: npx cap sync android
+      - name: Build Garden City world
+        run: node tools/garden/build_garden.mjs
 
       - name: Vendor Three.js
         run: |
