@@ -21,8 +21,7 @@
 // G19b: 1000 mph — top speed 447 m/s with climb, descend, acceleration, braking and turn rate
 //     scaled to match. The chase camera stiffens, eases back (19 → 26 m) and widens a little
 //     (FOV +4°) with speed so the follow lag never outruns the chase distance.
-// Island 3: flyable layout placeholder south of the existing pair, with two bridge connections:
-// Island 3 to Disc World and Island 3 to Garden City.
+// Island 3: flyable layout with two bridge connections and an optional seeded neon-punk settlement.
 // Only the original two islands run life and ambience systems.
 
 import * as THREE from 'three';
@@ -40,6 +39,7 @@ import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
 import { createDiscWorld } from './world/createDiscWorld.js';
 import { createIsland3 } from './world/createIsland3.js';
+import { createIsland3NeonPunk } from './world/createIsland3NeonPunk.js';
 import { createIsland3Causeway } from './world/createIsland3Causeway.js';
 import { createIsland3GardenCauseway } from './world/createIsland3GardenCauseway.js';
 import { createShallowBank } from './world/createShallowBank.js';
@@ -196,6 +196,16 @@ export async function startGardenPreview() {
 
   scene.add(island3.group);
 
+  // Optional deterministic neon-punk settlement, roads, huts, fire beacons,
+  // and coral shoreline accents. Existing Island 3 causeways remain unchanged.
+  const island3NeonPunk = createIsland3NeonPunk({
+    island3,
+    topY: gardenWorld.plainTopY,
+    seed: 3032027
+  });
+
+  scene.add(island3NeonPunk.group);
+
   // ---- Island 3 Causeway: Island 3 → Disc World ---------------------------
   const island3Causeway = createIsland3Causeway({
     island3,
@@ -249,6 +259,7 @@ export async function startGardenPreview() {
       x: o.x + DISC_POS.x,
       z: o.z + DISC_POS.z
     })),
+    ...island3NeonPunk.obstacles,
     ...causeway.obstacles,
     ...island3Causeway.obstacles,
     ...island3GardenCauseway.obstacles
