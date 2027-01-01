@@ -11,13 +11,13 @@ Purpose: Creative world-building reference only
 
 ## 1. OVERVIEW
 
-This records the current real-world inspiration area for Paradisio.
+Records the current real-world inspiration area for Paradisio.
 
-This is NOT a land claim.
+NOT a land claim.
 
-The location is submerged seafloor.
+Submerged seafloor.
 
-None of these points are confirmed islands, peaks, volcanoes or craters.
+No point confirmed as an island, peak, volcano or crater.
 
 ---
 
@@ -28,46 +28,45 @@ None of these points are confirmed islands, peaks, volcanoes or craters.
 - Five Points: RECORDED
 - Confirmed Summits: NO
 - Volcanic Field: UNCONFIRMED
-- Caldera / Crater: UNCONFIRMED
+- Caldera: UNCONFIRMED
 - Distance Table: RECORDED — PENDING RAW VERIFICATION
 - Bounding Envelope: RECORDED — PENDING VERIFICATION
-- Convex Hull: PENDING
-- Summit Envelope: PENDING
+- Hull Numbering: PROPOSED
+- Convex Hull: PRELIMINARY
+- Summit Envelope: PRELIMINARY
 - Bridge Planning: NOT STARTED
 - Geology: UNCONFIRMED
 - Maritime Status: NOT CONFIRMED
 - World Layout: NOT LOCKED
-- Island Names: NOT STARTED
+- Names: NOT STARTED
 
 ---
 
 ## 3. COORDINATE REGISTER
 
-> ASSUMPTION: First value = Latitude
-> ASSUMPTION: Second value = Longitude
->
-> These are map pin locations only.
-> They are NOT verified summit points.
+> ASSUMED: first = Latitude
+> ASSUMED: second = Longitude
+> Pin locations only. NOT verified summits.
 
-| ID | Latitude | Longitude | Working Position |
-|---|---:|---:|---|
-| A | 27.148374 | -66.091588 | North |
-| B | 27.019703 | -66.227505 | West |
-| C | 27.039687 | -66.062064 | Upper / Central |
-| D | 26.929852 | -66.183392 | South-west |
-| E | 26.965617 | -65.936608 | South-east |
+| Survey ID | Hull # | Latitude | Longitude | Working Position |
+|---|---:|---:|---:|---|
+| A | 1 | 27.148374 | -66.091588 | North |
+| B | 2 | 27.019703 | -66.227505 | West |
+| D | 3 | 26.929852 | -66.183392 | South-west |
+| E | 4 | 26.965617 | -65.936608 | South-east |
+| C | 5 | 27.039687 | -66.062064 | Interior / Central |
+
+> Survey IDs stay permanent.
+> Hull # is for reading around the boundary.
+> Proposal only — awaiting final sign-off.
 
 ---
 
 ## 4. ROUGH VISUAL LAYOUT
 
-This is only a human-readable guide.
-
-It is NOT a plotted map.
-
 ```text
-            A
+            1
 
-B           C
+2                 5
 
-      D           E
+      3                 4
