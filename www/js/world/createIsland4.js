@@ -71,8 +71,9 @@ function closestPointOnCoast(point, polygon) {
 }
 
 function surfaceHeight(z, scale, topY) {
+  const dz = (z - ISLAND.z) / ISLAND.ridgeHalfWidth;
   const ridge =
-    Math.exp(-((z - ISLAND.z) / ISLAND.ridgeHalfWidth) ** 2) *
+    Math.exp(-(dz * dz)) *
     Math.sin(Math.PI * scale);
 
   return topY + ISLAND.ridgeHeight * ridge;
@@ -95,7 +96,6 @@ export function createIsland4({ topY, gardenCoast } = {}) {
   const group = new THREE.Group();
   group.name = 'Island_4';
 
-  // Radial terrain rings rise into a broad ridge, with a short underwater skirt.
   const scales = [0, 0.2, 0.42, 0.64, 0.82, 1];
   const positions = [];
   const colors = [];
@@ -128,6 +128,7 @@ export function createIsland4({ topY, gardenCoast } = {}) {
       const x = ISLAND.x + (point.x - ISLAND.x) * scale;
       const z = ISLAND.z + (point.z - ISLAND.z) * scale;
       const y = surfaceHeight(z, scale, topY);
+
       addVertex(x, y, z, y - topY);
     }
   }
@@ -136,6 +137,7 @@ export function createIsland4({ topY, gardenCoast } = {}) {
 
   // Center fan.
   const firstRing = 1;
+
   for (let i = 0; i < n; i++) {
     const next = (i + 1) % n;
     indices.push(0, firstRing + next, firstRing + i);
@@ -152,6 +154,7 @@ export function createIsland4({ topY, gardenCoast } = {}) {
       const b = innerStart + next;
       const c = outerStart + i;
       const d = outerStart + next;
+
       indices.push(a, b, c, b, d, c);
     }
   }
@@ -178,6 +181,7 @@ export function createIsland4({ topY, gardenCoast } = {}) {
       emissiveIntensity: 0.18
     })
   );
+
   terrain.name = 'Island_4_Terrain';
   group.add(terrain);
 
@@ -196,6 +200,7 @@ export function createIsland4({ topY, gardenCoast } = {}) {
     const b = a + 1;
     const c = next * 2;
     const d = c + 1;
+
     skirtIndices.push(a, c, b, b, c, d);
   }
 
@@ -215,6 +220,7 @@ export function createIsland4({ topY, gardenCoast } = {}) {
       side: THREE.DoubleSide
     })
   );
+
   skirt.name = 'Island_4_Coast';
   group.add(skirt);
 
@@ -238,7 +244,9 @@ export function createIsland4({ topY, gardenCoast } = {}) {
     }
   }
 
-  const landingThere = closestPointOnCoast(landingHere, gardenCoast);
+  const landingThere = landingHere
+    ? closestPointOnCoast(landingHere, gardenCoast)
+    : null;
 
   if (!landingHere || !landingThere) {
     throw new Error('Island 4: could not determine Garden landing points');
@@ -250,7 +258,8 @@ export function createIsland4({ topY, gardenCoast } = {}) {
     radius: Math.max(ISLAND.radiusX, ISLAND.radiusZ) + 100
   };
 
-  // Flight-assist obstacle for the ridge. Its height is deliberately conservative.
+  // Flight-assist obstacle for the ridge.
+  // Its height is deliberately conservative.
   const obstacles = [{
     x: ISLAND.x,
     z: ISLAND.z,
