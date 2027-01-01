@@ -1,3 +1,21 @@
+Perfect.
+ 
+That’s basically the pack.
+ 
+Just two fixes before commit:
+ 
+1. Fix the broken code fences
+2. Add the new sections properly
+ 
+And remember:
+ 
+- Bank Boundary should be DIRECTOR NOMINATED
+- Coder Start Position goes before the checklist
+- Individual Survey comes before Seed
+ 
+Here’s the final clean version.
+ 
+markdown  
 # PARADISIO / PARADISIO-3D
 ## LOCATION & WORLD BUILD DRAFT
 
@@ -47,7 +65,7 @@ It is NOT the explanation.
 | Peak Numbering | PROPOSED |
 | Summit Envelope | PRELIMINARY |
 | Bank | CANDIDATE |
-| Bank Boundary | DIRECTOR CONFIRMED |
+| Bank Boundary | DIRECTOR NOMINATED |
 | Bank Seafloor Verification | PENDING |
 | Concept Sketch #2 | RECORDED |
 | Final World Target | RECORDED |
@@ -56,6 +74,7 @@ It is NOT the explanation.
 | Edge of Open World | LOGGED / TO BE RESTORED |
 | Full Overlay | PENDING |
 | Geodesic Area | PENDING |
+| Coder Start Position | READY FOR REVIEW |
 | Names | NOT STARTED |
 | Geology | UNCONFIRMED |
 
@@ -79,71 +98,64 @@ Hull numbers remain proposed.
 
 Proposed outer hull:
 
-1 → 2 → 3 → 4 → back
-
-Interior point:
-
-C / #5
-
-### Rough Visual Layout
-
 ```text
+1 → 2 → 3 → 4 → back
+ 
+ 
+Interior point:
+ 
+text  
+C / #5
+ 
+ 
+Rough Visual Layout
+ 
+text  
             1
 
 2                 5
 
       3                 4
-
-Yep — that’s the top.
+ 
  
-It cuts off at the visual layout.
+Visual only.
  
-So here’s the clean continuation to drop straight in.
+Not to scale.
  
-I’ve also made one small status tweak:
+ 
  
-Bank Boundary = DIRECTOR NOMINATED
+4. PEAK DISTANCE DATA
  
-Because we’ve got the points, but not seafloor proof.
- 
-CONTINUE FROM HERE
- 
-markdown  
----
-
-## 4. PEAK DISTANCE DATA
-
 Status: HAVERSINE / PEAK-TO-PEAK
-
+ 
 Straight line only.
-
+ 
 Not roads.
-
+ 
 Preliminary.
-
+ 
 Pending raw verification.
-
-| Pair | Miles |
-|---|---:|
-| A-B | 12.20 |
-| A-C | 7.73 |
-| A-D | 16.12 |
-| A-E | 15.82 |
-| B-C | 10.28 |
-| B-D | 6.78 |
-| B-E | 18.30 |
-| C-D | 10.65 |
-| C-E | 9.26 |
-| D-E | 15.40 |
-
+ 
+Pair Miles 
+A-B 12.20 
+A-C 7.73 
+A-D 16.12 
+A-E 15.82 
+B-C 10.28 
+B-D 6.78 
+B-E 18.30 
+C-D 10.65 
+C-E 9.26 
+D-E 15.40 
+ 
 These figures must be independently rechecked.
-
----
-
-## 5. PEAK BOUNDING ENVELOPE
-
+ 
+ 
+ 
+5. PEAK BOUNDING ENVELOPE
+ 
 Recorded earlier:
-
+ 
 - Min Lat: 26.929852 (D)
 - Max Lat: 27.148374 (A)
 - Min Lon: -66.227505 (B)
@@ -151,41 +163,43 @@ Recorded earlier:
 - North/South: 15.08 mi
 - East/West: 17.88 mi
 - Rectangle: ≈ 269.56 sq mi
-
+ 
 Status: PRELIMINARY / PENDING VERIFICATION
-
+ 
 This is only the box containing the points.
-
+ 
 It is NOT occupied area.
-
+ 
 It is NOT bank area.
-
+ 
 It is NOT land.
-
----
-
-## 6. SUMMIT ENVELOPE
-
+ 
+ 
+ 
+6. SUMMIT ENVELOPE
+ 
 Convex hull:
-
+ 
+text  
 A → B → D → E
-
+ 
+ 
 C is interior.
-
+ 
 Earlier reported result:
-
-> Summit Envelope ≈ 146.0 sq mi
-
+ 
+Summit Envelope ≈ 146.0 sq mi
+ 
 Status: PRELIMINARY
-
+ 
 Local flat approximation.
-
+ 
 Pending raw recalculation.
-
+ 
 This represents only the outer spread of the peaks.
-
+ 
 It is NOT:
-
+ 
 - the bank
 - the platform
 - the actual footprint
@@ -193,52 +207,51 @@ It is NOT:
 - volcano base
 - lagoon
 - buildable area
-
+ 
 Design wording:
-
-> Summit Envelope: ≈ 146 sq mi
-> Status: PRELIMINARY
-
----
-
-## 7. BANK
-
+ 
+Summit Envelope: ≈ 146 sq mi
+Status: PRELIMINARY
+ 
+ 
+ 
+7. BANK
+ 
 Status: CANDIDATE
-
+ 
 Vertices: 8
-
+ 
 Boundary: DIRECTOR NOMINATED
-
+ 
 Seafloor Verification: PENDING
-
+ 
 This is a game boundary candidate.
-
+ 
 It has NOT been proven to follow the actual seafloor.
-
+ 
 Director has confirmed for the creative target:
-
-> CYAN = BANK = TRUE
-
+ 
+CYAN = BANK = TRUE
+ 
 This is a creative decision.
-
+ 
 It is NOT geological proof.
-
-### 7.1 BANK REGISTER
-
-| ID | Lat | Lon |
-|---|---:|---:|
-| B1 | 26.858272 | -66.082565 |
-| B2 | 26.838566 | -66.248077 |
-| B3 | 27.032977 | -66.340118 |
-| B4 | 27.183516 | -66.217787 |
-| B5 | 27.250616 | -66.074813 |
-| B6 | 27.085721 | -65.924536 |
-| B7 | 26.932639 | -65.862064 |
-| B8 | 26.856744 | -66.035148 |
-
-### 7.2 NOMINATED POLYGON ORDER
-
-```text
+ 
+7.1 BANK REGISTER
+ 
+ID Lat Lon 
+B1 26.858272 -66.082565 
+B2 26.838566 -66.248077 
+B3 27.032977 -66.340118 
+B4 27.183516 -66.217787 
+B5 27.250616 -66.074813 
+B6 27.085721 -65.924536 
+B7 26.932639 -65.862064 
+B8 26.856744 -66.035148 
+ 
+7.2 NOMINATED POLYGON ORDER
+ 
+text  
 B2
 → B3
 → B4
@@ -352,7 +365,7 @@ Sketch rectangle:
  
 Director reading:
  
-- Cyan = Bank = TRUE
+Cyan = Bank = TRUE
  
 This is the overall creative target.
  
@@ -400,15 +413,28 @@ Status: OPEN
  
 Rule:
  
+- Full Survey = overall spread
+- Individual Survey = the landmass
+- Build = construction
+- Seed = starting shape
 - Summit point ≠ island outline
 - Survey position ≠ final shoreline
  
-Survey ID Proposed # Type Above Water? Outline Area Status 
-A 1 Peak / Possible Landmass UNKNOWN PENDING PENDING BUILT? 
-B 2 Peak / Possible Landmass UNKNOWN PENDING PENDING BUILT? 
-C 5 Interior Peak UNKNOWN PENDING PENDING PENDING 
-D 3 Peak / Possible Landmass UNKNOWN PENDING PENDING PENDING 
-E 4 Peak / Possible Landmass UNKNOWN PENDING PENDING PENDING 
+Order:
+ 
+text  
+Individual Survey
+→ Build
+→ Seed
+→ Director Review
+ 
+ 
+Survey ID Proposed # Type Above Water? Survey Record Outline Area Build Status 
+A 1 Peak / Possible Landmass UNKNOWN OPEN PENDING PENDING BUILT? 
+B 2 Peak / Possible Landmass UNKNOWN OPEN PENDING PENDING BUILT? 
+C 5 Interior Peak UNKNOWN OPEN PENDING PENDING PENDING 
+D 3 Peak / Possible Landmass UNKNOWN OPEN PENDING PENDING PENDING 
+E 4 Peak / Possible Landmass UNKNOWN OPEN PENDING PENDING PENDING 
  
 Notes:
  
@@ -416,6 +442,7 @@ Notes:
 - Their Survey IDs: PENDING
 - No shoreline has been formally recorded.
 - No individual landmass area has been calculated.
+- Built does NOT mean surveyed.
 - The landmasses may sit on one continuous bank.
 - Above-water status must be confirmed.
 - Names: NOT STARTED
@@ -423,14 +450,16 @@ Notes:
 Each landmass will receive:
  
 - Survey ID
-- Outline
+- Position
 - Shoreline
+- Outline
 - Area
 - Interior land
 - Buildable area
 - Roads
 - Bridges
 - Marina
+- Build status
 - Notes
  
  
@@ -439,7 +468,7 @@ Each landmass will receive:
  
 Status: PROPOSED
  
-Source: Full Survey
+Source: Full Survey + Individual Landmass Surveys
  
 All five landmasses may be positioned from the survey results.
  
@@ -449,20 +478,22 @@ Pending: 3
  
 Rule:
  
-Survey = position / spread
+text  
+Full Survey = overall position / spread
+Individual Survey = final landmass record
+Build = construction
 Seed = starting shape
-Individual survey = final record
+Director Review = final approval
+ 
  
-Seeds do NOT replace individual surveys.
- 
-Note:
+No landmass may be used as a seed until its Individual Survey exists.
  
 Two landmasses are already built.
+ 
 Their Survey IDs: PENDING
  
-All five may be seeded from the survey results.
- 
 The survey provides position and spread only.
+ 
 It does NOT confirm shorelines.
  
 Each landmass still requires its own individual survey entry.
@@ -618,7 +649,43 @@ Not invented geology.
  
  
  
-16. THE MYSTERY
+16. CODER START POSITION
+ 
+Status: READY FOR REVIEW
+ 
+The lead coder has enough information to begin.
+ 
+Permitted:
+ 
+- Artistic licence
+- Atmosphere
+- Terrain styling
+- Neon / brutalist details
+- General composition
+- Suggested roads and bridges
+ 
+NOT permitted without approval:
+ 
+- Changing Survey IDs
+- Moving confirmed positions
+- Changing the bank
+- Declaring geology
+- Inventing final shorelines
+- Treating provisional figures as final
+ 
+Rule:
+ 
+text  
+Survey = fixed reference
+Artistic licence = visual interpretation
+Individual Survey = still required
+ 
+ 
+Artistic work does NOT replace survey data.
+ 
+ 
+ 
+17. THE MYSTERY
  
 Status: CREATIVE CONCEPT
  
@@ -658,7 +725,7 @@ Geology remains UNCONFIRMED.
  
  
  
-17. SPLASH SCREEN CONCEPT
+18. SPLASH SCREEN CONCEPT
  
 Working Title:
  
@@ -690,7 +757,7 @@ Must not reveal the full mystery.
  
  
  
-18. OUTSTANDING CHECKLIST
+19. OUTSTANDING CHECKLIST
  
 Record the two built Survey IDs
 Independently verify peak coordinates
@@ -705,6 +772,7 @@ Validate bank polygon
 Check B8 → B1 closing edge
 Full bank overview
 Confirm landmass mapping
+Complete Individual Survey for each landmass
 Trace individual shorelines
 Complete individual surveys
 Confirm Seed Approach
@@ -721,7 +789,7 @@ Commit
  
  
  
-19. SIGN-OFF
+20. SIGN-OFF
  
 Prepared: AI Working Draft
  
@@ -737,38 +805,12 @@ This document must not be treated as a verified survey.
  
 plaintext  
 
-That’s it.
+That’s the one.
 
-Top half you’ve got.
+Save as:
 
-This is the rest.
-
-## CODER START POSITION
-
-Status: READY FOR REVIEW
-
-The lead coder has enough information to begin.
-
-Permitted:
-- Artistic licence
-- Atmosphere
-- Terrain styling
-- Neon / brutalist details
-- General composition
-- Suggested roads and bridges
-
-NOT permitted without approval:
-- Changing Survey IDs
-- Moving confirmed positions
-- Changing the bank
-- Declaring geology
-- Inventing final shorelines
-- Treating provisional figures as final
-
-Rule:
-Survey = fixed reference
-Artistic licence = visual interpretation
-Individual Survey = still required
-
-Artistic work does NOT replace survey data.
-
+```text
+docs/paradisio-location.md
+ 
+ 
+Then it’s ready for your final review.
