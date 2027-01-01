@@ -2,7 +2,8 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -28,10 +29,19 @@ jobs:
         run: |
           mkdir -p www/vendor
           cp node_modules/three/build/three.module.js www/vendor/three.module.js
+
           if [ -d node_modules/three/examples/jsm ]; then
             mkdir -p www/vendor/jsm
             cp -r node_modules/three/examples/jsm/. www/vendor/jsm/
           fi
+
+      - name: Verify source app files
+        run: |
+          test -s www/index.html
+          test -s www/js/archipelagoPreview.js
+          test -s www/vendor/three.module.js
+          test -s www/data/world.json
+          test -s www/data/garden_world.json
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -46,7 +56,13 @@ jobs:
           fi
 
       - name: Sync Capacitor
-        run: npx cap sync android
+        run: |
+          npx cap sync android
+          test -s android/app/src/main/assets/public/index.html
+          test -s android/app/src/main/assets/public/js/archipelagoPreview.js
+          test -s android/app/src/main/assets/public/vendor/three.module.js
+          test -s android/app/src/main/assets/public/data/world.json
+          test -s android/app/src/main/assets/public/data/garden_world.json
 
       - name: Build debug APK
         working-directory: android
