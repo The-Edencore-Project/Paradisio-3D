@@ -1,28 +1,10 @@
 // www/js/archipelagoPreview.js
-// Paradisio-3D — G17: the archipelago. TWO islands in one world, one sea, one sky, one gunship:
-//   1. Garden City Island  (the garden world, unchanged)
-//   2. Disc World          (the original night-city island, unchanged — see createDiscWorld.js)
-// They sit on the same turquoise shallow shelf with open lagoon between them.
-// P1: the shelf is now ONE shared shallow turquoise bank around both islands ('bank'); the old
-//     per-island strips are kept behind the SHALLOW switch below for comparison.
-// P2: the gunship is TRUE SIZE again (the G16 2.5x boost is cancelled), the chase camera sits
-//     closer and leads its own follow lag, top speed is ~400 mph, and the flight floor is back
-//     to the true-size clearances.
-// P3: helipad network (20 keep rooftops + ground pads on both islands), automatic throttle on the
-//     left pad (no speed slider), and flight assists — never enter a building/keep/terrace, and
-//     a hover within ~6 inches of a pad snaps the gunship down onto it.
-// G18: The Causeway — a lit cable-stayed bridge joins Garden City's east coast to Disc World's
-//     west ring across the lagoon. Traffic now flows through junctions and drives over the bridge,
-//     and the Ring Circuit sends a pack of sports cars round Disc's coastal ring.
-// G19: flight feel + camera — the camera holds its chase view up to 2000 m (P4), the gunship sits
-//     lower in the frame, the auto pull-up is acceleration-limited (no more jerky climb), the
-//     star dome rides with the camera, and raised structures (spire undercroft, garden keeps,
-//     the Causeway arch) can be flown under.
-// G19b: 1000 mph — top speed 447 m/s with climb, descend, acceleration, braking and turn rate
-//     scaled to match. The chase camera stiffens, eases back (19 → 26 m) and widens a little
-//     (FOV +4°) with speed so the follow lag never outruns the chase distance.
-// Island 3: flyable layout with two bridge connections and an optional seeded neon-punk settlement.
-// Only the original two islands run life and ambience systems.
+// Paradisio-3D — the archipelago: four flyable islands in one world, one sea, one sky, one gunship.
+//   1. Garden City Island
+//   2. Disc World
+//   3. Island 3, with an optional seeded neon-punk settlement
+//   4. Island 4, the northern ridge island, connected to Garden City by a causeway
+// Only Garden City and Disc World run life and ambience systems.
 
 import * as THREE from 'three';
 import { COCKPIT } from './cockpit.js';
@@ -42,6 +24,8 @@ import { createIsland3 } from './world/createIsland3.js';
 import { createIsland3NeonPunk } from './world/createIsland3NeonPunk.js';
 import { createIsland3Causeway } from './world/createIsland3Causeway.js';
 import { createIsland3GardenCauseway } from './world/createIsland3GardenCauseway.js';
+import { createIsland4 } from './world/createIsland4.js';
+import { createIsland4Causeway } from './world/createIsland4Causeway.js';
 import { createShallowBank } from './world/createShallowBank.js';
 import { createCauseway } from './world/createCauseway.js';
 import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
@@ -51,32 +35,26 @@ import { createHelicopterAudio } from './flight/helicopterAudio.js';
 import { createHud } from './hud/hud.js';
 import { createTouchConsole } from './hud/touchConsole.js';
 
-// P2: the G16 gunship boost (HELI_BOOST 2.5 — drawn 2.5x larger for the garden) is CANCELLED.
+// P2: the G16 gunship boost (HELI_BOOST 2.5 — drawn 2.5x larger for the garden) is cancelled.
 // The gunship is true to the world again; its size on screen comes from the camera framing below.
 
 // G17: where Disc World sits in the archipelago, in world metres.
-// Garden City Island runs x -6000..+6000 (volcano at +2600). Disc World (radius 1750 m) is
-// set down to the east at x = 8900: 1150 m of open lagoon between the two coasts.
-// The garden ambience patrol ellipse (rx 7000) clears its western shore by ~150 m.
 const DISC_POS = { x: 8900, z: 0 };
 const DISC_RADIUS = 1750;
 
 // P1 experiment — the shallow-water look:
-//   'bank'   = ONE shared shallow turquoise bank around both islands (the Bahamas look)
-//   'strips' = the old per-island two-tone ribbons (kept as the fallback — flip this one word to compare)
+//   'bank'   = shared shallow turquoise bank around the original island group
+//   'strips' = the old per-island two-tone ribbons
 const SHALLOW = 'bank';
 
-// P2: the chase camera for the true-size gunship. G16 pulled it back to 54 / 17 to suit the 2.5x
-// model; now the model is back to true size, so the camera comes in close (19 m behind, 6.2 m
-// above — about 20 m away against G16's 57 m) and the gunship sits bigger and nearer the viewer.
-// The aim point (lookForward / lookUp) keeps the same gentle downward tilt as before.
+// Chase camera for the true-size gunship.
 const CAM = {
   ...COCKPIT.camera,
   followBack: 19,
   followUp: 6.2,
   lookForward: 7.5,
-  lookUp: 3.0,         // G19: was 1.2 — aim a little higher so the gunship sits lower on screen
-  speedRef: 447        // G19b: the speed (m/s) at which the speed dials below are fully applied
+  lookUp: 3.0,
+  speedRef: 447
 };
 
 function smoothstep(t) {
@@ -129,12 +107,11 @@ export async function startGardenPreview() {
     COCKPIT.renderer.cameraFar
   );
 
-  // sky, stars, moon and lights — the same night atmosphere as the city
+  // Sky, stars, moon and lights — the same night atmosphere as the city.
   const atmosphere = createAtmosphere(base);
 
-  // The two city point lights were placed for the old 3.5 km island; the garden is
-  // 12 km across and lights its own landmarks with emissive materials, so drop them
-  // to save fragment work on the phone.
+  // The city point lights were placed for the old 3.5 km island. The garden
+  // lights its landmarks with emissive materials, so disable these to save work.
   atmosphere.traverse((o) => {
     if (o.isPointLight) o.visible = false;
   });
@@ -145,18 +122,14 @@ export async function startGardenPreview() {
   scene.fog.near = 2000;
   scene.fog.far = 12000;
 
-  // P1: the horizon glow ring (radius 6800 m) was centred on the world origin — Disc World sits
-  // at x = 8900, outside it, so the ring showed as a hard edge low down and an arc across the
-  // sea from above. It now rides with the camera, so it always sits on the horizon.
+  // Keep the horizon glow and star dome centered on the camera.
   const horizonGlow = atmosphere.getObjectByName('Horizon_Glow');
 
-  // G19/P4: the star dome (stars, bright stars, constellation lines) rides with the camera the
-  // same way the horizon ring does, so the raised 8000 m ceiling never leaves the stars behind.
   const starDome = ['Night_Stars', 'Night_Bright_Stars', 'Night_Constellations']
-    .map((n) => atmosphere.getObjectByName(n))
+    .map((name) => atmosphere.getObjectByName(name))
     .filter(Boolean);
 
-  // ---- the new world -------------------------------------------------------
+  // ---- Garden City -------------------------------------------------------
   scene.add(createGardenWater());
   scene.add(createGardenLand(gardenWorld, { halos: SHALLOW !== 'bank' }));
   scene.add(createGardenRoads(gardenWorld));
@@ -170,13 +143,11 @@ export async function startGardenPreview() {
   const ambience = createGardenAmbience(gardenWorld);
   scene.add(ambience.group);
 
-  // ---- G18: The Causeway — bridge from Garden City's east shore to Disc World's west ring ----
-  // Built first so its road (Disc-local coordinates, with deck elevation) can go straight into
-  // Disc World's traffic, and its deck cylinders into the flight-assist obstacle list below.
+  // ---- Causeway: Garden City → Disc World -------------------------------
   const causeway = createCauseway({ disc: DISC_POS });
   scene.add(causeway.group);
 
-  // ---- island 2: Disc World (the original city island, built by its own modules) ----
+  // ---- Island 2: Disc World ---------------------------------------------
   const disc = createDiscWorld(base, {
     seed: 20261229,
     halos: SHALLOW !== 'bank',
@@ -186,7 +157,7 @@ export async function startGardenPreview() {
   disc.group.position.set(DISC_POS.x, 0, DISC_POS.z);
   scene.add(disc.group);
 
-  // ---- Island 3 -----------------------------------------------------------
+  // ---- Island 3 ----------------------------------------------------------
   const island3 = createIsland3({
     topY: gardenWorld.plainTopY,
     gardenCoast: gardenWorld.coast.polygon,
@@ -196,8 +167,6 @@ export async function startGardenPreview() {
 
   scene.add(island3.group);
 
-  // Optional deterministic neon-punk settlement, roads, huts, fire beacons,
-  // and coral shoreline accents. Existing Island 3 causeways remain unchanged.
   const island3NeonPunk = createIsland3NeonPunk({
     island3,
     topY: gardenWorld.plainTopY,
@@ -206,7 +175,7 @@ export async function startGardenPreview() {
 
   scene.add(island3NeonPunk.group);
 
-  // ---- Island 3 Causeway: Island 3 → Disc World ---------------------------
+  // ---- Island 3 Causeways -------------------------------------------------
   const island3Causeway = createIsland3Causeway({
     island3,
     disc: {
@@ -218,7 +187,6 @@ export async function startGardenPreview() {
 
   scene.add(island3Causeway.group);
 
-  // ---- Island 3 Garden Causeway: Island 3 → Garden City -------------------
   const island3GardenCauseway = createIsland3GardenCauseway({
     island3,
     topY: gardenWorld.plainTopY
@@ -226,7 +194,22 @@ export async function startGardenPreview() {
 
   scene.add(island3GardenCauseway.group);
 
-  // Preserve the existing turquoise bank for the original pair in this layout preview.
+  // ---- Island 4: northern ridge island -----------------------------------
+  const island4 = createIsland4({
+    topY: gardenWorld.plainTopY,
+    gardenCoast: gardenWorld.coast.polygon
+  });
+
+  scene.add(island4.group);
+
+  const island4Causeway = createIsland4Causeway({
+    island4,
+    topY: gardenWorld.plainTopY
+  });
+
+  scene.add(island4Causeway.group);
+
+  // Preserve the existing shared turquoise bank for the original island group.
   if (SHALLOW === 'bank') {
     scene.add(createShallowBank({
       disc: {
@@ -238,9 +221,7 @@ export async function startGardenPreview() {
     }));
   }
 
-  // ---- P3: the helipad network + the solid world for the flight assists ----
-  // Garden City: 20 keep rooftops (beside each mast) + 6 ground pads (the home pad sits under
-  // the start position). Disc World: its parks. Disc's lists are local — shift them to DISC_POS.
+  // ---- Helipads and flight-assist obstacles ------------------------------
   const padSites = [
     ...gardenHelipadSites(gardenWorld),
     ...disc.padSites.map((p) => ({
@@ -260,38 +241,32 @@ export async function startGardenPreview() {
       z: o.z + DISC_POS.z
     })),
     ...island3NeonPunk.obstacles,
+    ...island4.obstacles,
     ...causeway.obstacles,
     ...island3Causeway.obstacles,
-    ...island3GardenCauseway.obstacles
+    ...island3GardenCauseway.obstacles,
+    ...island4Causeway.obstacles
   ];
 
-  // ---- helicopter ----------------------------------------------------------
-  // Same gunship + flight model, with the Garden envelope: ~400 mph top speed (179 m/s), stronger
-  // climb/descend, and a gentler default cruise when the pad is held with the slider at zero.
-  // (Cone collision is not modelled yet — fly high!)
+  // ---- helicopter --------------------------------------------------------
   const flightData = {
     ...base,
 
-    // The boundary is the union of the three flight zones (see helicopter.js).
+    // The flight boundary is the union of all four island zones.
     island: {
       ...base.island,
       radiusX: 6400,
       radiusZ: 3600,
       topY: 2.4,
       zones: [
-        { x: 0, z: 0, radius: 6400 },                       // Garden City Island
-        { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS }, // Disc World
-        island3.zone
+        { x: 0, z: 0, radius: 6400 },
+        { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS },
+        island3.zone,
+        island4.zone
       ]
     },
 
-    // P2: true-size envelope — ~400 mph top speed (179 m/s = 400.2 mph; G16 was 300 mph), and the
-    // flight floor is back to the true-size clearances (G16 raised it for the 2.5x mesh:
-    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7). padCruise 0.3 keeps the gentle pad-held
-    // cruise at the same ~120 mph it was at 300 mph top speed.
     flight: {
-      // G19b: 1000 mph = 447 m/s. Climb, descend, acceleration, braking and turn rate are scaled
-      // to match (0 → 1000 mph in ~4.3 s, 1000 → 0 in ~3.4 s, turn radius ~450 m at top speed).
       maxSpeed: 447,
       maxClimb: 180,
       maxDescend: 220,
@@ -304,10 +279,6 @@ export async function startGardenPreview() {
       waterMinAlt: 4.0,
       landClearance: 1.7,
 
-      // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
-      // G19: the auto pull-up is acceleration-limited (assistAccel / assistRelease).
-      // G19b: at 1000 mph it looks 2.5 s ahead (1.1 km) and may pull up at 180 m/s, so even from
-      // sea level it can clear the tallest keeps (~290 m) smoothly; the wind-up stays smooth.
       padThrottle: 1,
       padSnapGap: 0.15,
       assistLookAhead: 2.5,
@@ -322,9 +293,7 @@ export async function startGardenPreview() {
 
   const heli = createHelicopter(flightData);
 
-  // P2: true size — no mesh scaling (G16's 2.5x HELI_BOOST is cancelled). The gunship keeps the
-  // model's own scale (1.15); the chase camera and the flight envelope do the rest.
-  heli.group.position.set(-2600, 240, 1650); // just south of the Garden City, facing north
+  heli.group.position.set(-2600, 240, 1650);
   scene.add(heli.group);
 
   const controls = createControls();
@@ -358,12 +327,12 @@ export async function startGardenPreview() {
   });
 
   if (btnAudio) {
-    btnAudio.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
+    btnAudio.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
     });
 
-    btnAudio.addEventListener('click', (e) => {
-      e.stopPropagation();
+    btnAudio.addEventListener('click', (event) => {
+      event.stopPropagation();
       audioUnlocked = true;
       audio.unlock();
 
@@ -373,13 +342,9 @@ export async function startGardenPreview() {
     });
   }
 
-  // ---- chase camera (same rig as main.js) ------------------------------------
+  // ---- chase camera ------------------------------------------------------
   const lookTarget = new THREE.Vector3();
   let camClimbLead = 0;
-
-  // G19b: at 1000 mph the follow lag (speed / lerp) would outrun the 19 m chase distance, so the
-  // camera stiffens (lerp 3.5 → 26), eases back (19 → 26 m), rises a little (6.2 → 8.5 m) and
-  // widens (FOV +4°) with speed. These are smoothed so a throttle change never snaps the view.
   const baseFov = camera.fov;
 
   let camLerpNow = CAM.lerp;
@@ -391,12 +356,8 @@ export async function startGardenPreview() {
     const hx = heli.group.position.x;
     const hy = heli.group.position.y;
     const hz = heli.group.position.z;
-
-    // P2: lead the camera by the follow lag (speed / lerp) so a fast gunship does not slide away
-    // from the lens. With the lag led, the steady-state distance behind is exactly camBackNow.
     const tel = heli.getTelemetry();
 
-    // G19b: speed factor 0 (hover) → 1 (top speed), squared so the low-speed chase feel is kept.
     const sf = Math.max(
       0,
       Math.min(1, Math.abs(tel.speed) / CAM.speedRef)
@@ -418,22 +379,18 @@ export async function startGardenPreview() {
       camBackNow = wantBack;
       camUpNow = wantUp;
     } else {
-      const rs = Math.min(2.5 * dt, 1);
-      camLerpNow += (wantLerp - camLerpNow) * rs;
-      camBackNow += (wantBack - camBackNow) * rs;
-      camUpNow += (wantUp - camUpNow) * rs;
+      const rate = Math.min(2.5 * dt, 1);
+      camLerpNow += (wantLerp - camLerpNow) * rate;
+      camBackNow += (wantBack - camBackNow) * rate;
+      camUpNow += (wantUp - camUpNow) * rate;
     }
 
-    // G19b: the exact lead for the exponential follow used below, so the steady-state distance
-    // behind is camBackNow at any frame rate (speed / lerp under-leads when frames are long).
     const lead =
       (snap || dt <= 0)
         ? tel.speed / camLerpNow
         : (tel.speed * dt) /
           (Math.exp(camLerpNow * dt) - 1);
 
-    // G19: the vertical lead follows a smoothed climb rate and is capped at ±4 m, so an auto
-    // pull-up (or any quick climb) can no longer kick the camera up and down.
     if (snap) {
       camClimbLead = tel.climb || 0;
     } else {
@@ -454,7 +411,6 @@ export async function startGardenPreview() {
     const desiredZ =
       hz + Math.cos(yaw) * (camBackNow - lead);
 
-    // G19b: a touch of FOV at speed — reads as speed without shrinking the gunship on its own.
     const wantFov =
       baseFov +
       (CAM.fovSpeedBoost || 0) * sf2;
@@ -492,24 +448,14 @@ export async function startGardenPreview() {
       )
     );
 
-    const lowLookX =
-      hx + fwdX * CAM.lookForward;
-    const lowLookY =
-      hy + CAM.lookUp;
-    const lowLookZ =
-      hz + fwdZ * CAM.lookForward;
+    const lowLookX = hx + fwdX * CAM.lookForward;
+    const lowLookY = hy + CAM.lookUp;
+    const lowLookZ = hz + fwdZ * CAM.lookForward;
 
-    const highLookX =
-      hx + fwdX * CAM.lookForward * 2.0;
+    const highLookX = hx + fwdX * CAM.lookForward * 2.0;
     const highLookY = 0;
-    const highLookZ =
-      hz + fwdZ * CAM.lookForward * 2.0;
+    const highLookZ = hz + fwdZ * CAM.lookForward * 2.0;
 
-    // P4/G19: blend the camera's PITCH ANGLE between the chase view and the bird's-eye view,
-    // instead of blending the aim point's height. Blending the height dropped the aim point
-    // toward sea level almost at once, so the view snapped to near-vertical just above the old
-    // start height. Interpolating the angle tilts the camera gradually across the whole band
-    // (lookGroundBlendStartAlt → lookGroundBlendEndAlt, now 2000 → 4200 m).
     const camX = camera.position.x;
     const camY = camera.position.y;
     const camZ = camera.position.z;
@@ -519,22 +465,22 @@ export async function startGardenPreview() {
         lowLookX - camX,
         lowLookZ - camZ
       ) || 1;
-    const lowPitch =
-      Math.atan2(
-        camY - lowLookY,
-        lowHoriz
-      );
+
+    const lowPitch = Math.atan2(
+      camY - lowLookY,
+      lowHoriz
+    );
 
     const highHoriz =
       Math.hypot(
         highLookX - camX,
         highLookZ - camZ
       ) || 1;
-    const highPitch =
-      Math.atan2(
-        camY - highLookY,
-        highHoriz
-      );
+
+    const highPitch = Math.atan2(
+      camY - highLookY,
+      highHoriz
+    );
 
     const pitch =
       lowPitch +
@@ -568,11 +514,11 @@ export async function startGardenPreview() {
   function updateFlightHud() {
     if (!flightHudEl) return;
 
-    const t = heli.getTelemetry();
+    const telemetry = heli.getTelemetry();
 
     flightHudEl.textContent =
-      `Height ${Math.round(t.altitude)} m · ` +
-      `Speed ${Math.round(t.speed * 2.23694)} mph`;
+      `Height ${Math.round(telemetry.altitude)} m · ` +
+      `Speed ${Math.round(telemetry.speed * 2.23694)} mph`;
   }
 
   const clock = new THREE.Clock();
