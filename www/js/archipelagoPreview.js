@@ -2,7 +2,7 @@
 // Paradisio-3D — G17: the archipelago. TWO islands in one world, one sea, one sky, one gunship:
 //   1. Garden City Island  (the garden world, unchanged)
 //   2. Disc World          (the original night-city island, unchanged — see createDiscWorld.js)
-// They sit on the same turquoise shallow shelf with open lagoon between them (no bridges).
+// They sit on the same turquoise shallow shelf with open lagoon between them.
 // P1: the shelf is now ONE shared shallow turquoise bank around both islands ('bank'); the old
 //     per-island strips are kept behind the SHALLOW switch below for comparison.
 // P2: the gunship is TRUE SIZE again (the G16 2.5x boost is cancelled), the chase camera sits
@@ -21,7 +21,8 @@
 // G19b: 1000 mph — top speed 447 m/s with climb, descend, acceleration, braking and turn rate
 //     scaled to match. The chase camera stiffens, eases back (19 → 26 m) and widens a little
 //     (FOV +4°) with speed so the follow lag never outruns the chase distance.
-// Island 3: flyable layout placeholder south of the existing pair, with two future bridge landings.
+// Island 3: flyable layout placeholder south of the existing pair, with two bridge connections:
+// Island 3 to Disc World and Island 3 to Garden City.
 // Only the original two islands run life and ambience systems.
 
 import * as THREE from 'three';
@@ -40,6 +41,7 @@ import { createTracers } from './world/createTracers.js';
 import { createDiscWorld } from './world/createDiscWorld.js';
 import { createIsland3 } from './world/createIsland3.js';
 import { createIsland3Causeway } from './world/createIsland3Causeway.js';
+import { createIsland3GardenCauseway } from './world/createIsland3GardenCauseway.js';
 import { createShallowBank } from './world/createShallowBank.js';
 import { createCauseway } from './world/createCauseway.js';
 import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
@@ -206,6 +208,14 @@ export async function startGardenPreview() {
 
   scene.add(island3Causeway.group);
 
+  // ---- Island 3 Garden Causeway: Island 3 → Garden City -------------------
+  const island3GardenCauseway = createIsland3GardenCauseway({
+    island3,
+    topY: gardenWorld.plainTopY
+  });
+
+  scene.add(island3GardenCauseway.group);
+
   // Preserve the existing turquoise bank for the original pair in this layout preview.
   if (SHALLOW === 'bank') {
     scene.add(createShallowBank({
@@ -240,7 +250,8 @@ export async function startGardenPreview() {
       z: o.z + DISC_POS.z
     })),
     ...causeway.obstacles,
-    ...island3Causeway.obstacles
+    ...island3Causeway.obstacles,
+    ...island3GardenCauseway.obstacles
   ];
 
   // ---- helicopter ----------------------------------------------------------
