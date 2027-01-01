@@ -1,5 +1,5 @@
 # PARADISIO / PARADISIO-3D
-## LOCATION & WORLD BOUNDARY DRAFT
+## LOCATION & WORLD BUILD DRAFT
 
 Working Title: Paradisio-3D
 Inspiration: Fictional volcanic archipelago
@@ -19,13 +19,12 @@ Director: User
 
 ## 1. OVERVIEW
 
-This document holds the three separate boundary sets for Paradisio.
+This document holds the separate world data for Paradisio.
 
-1. Peaks
+1. Full Survey
 2. Bank
-3. Edge of Open World
-
-These must remain separate.
+3. Individual Landmass Surveys
+4. Edge of Open World
 
 The real-world location is inspiration only.
 
@@ -44,16 +43,19 @@ It is NOT the explanation.
 
 | Item | Status |
 |---|---|
-| Peaks | RECEIVED |
+| Full Survey | COMPLETE (AS HELD) |
 | Peak Numbering | PROPOSED |
 | Summit Envelope | PRELIMINARY |
 | Bank | CANDIDATE |
 | Bank Boundary | DIRECTOR CONFIRMED |
 | Bank Seafloor Verification | PENDING |
-| Edge of Open World | RECEIVED / TO BE RESTORED |
-| Geodesic Area | PENDING |
+| Concept Sketch #2 | RECORDED |
+| Final World Target | RECORDED |
+| Individual Landmass Surveys | OPEN |
+| Seed Approach | PROPOSED |
+| Edge of Open World | LOGGED / TO BE RESTORED |
 | Full Overlay | PENDING |
-| Concept Sketch | RECORDED |
+| Geodesic Area | PENDING |
 | Names | NOT STARTED |
 | Geology | UNCONFIRMED |
 
