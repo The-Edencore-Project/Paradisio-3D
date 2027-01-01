@@ -39,6 +39,7 @@ import { createGardenAmbience } from './world/createGardenAmbience.js';
 import { createTracers } from './world/createTracers.js';
 import { createDiscWorld } from './world/createDiscWorld.js';
 import { createIsland3 } from './world/createIsland3.js';
+import { createIsland3Causeway } from './world/createIsland3Causeway.js';
 import { createShallowBank } from './world/createShallowBank.js';
 import { createCauseway } from './world/createCauseway.js';
 import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
@@ -59,7 +60,7 @@ const DISC_POS = { x: 8900, z: 0 };
 const DISC_RADIUS = 1750;
 
 // P1 experiment — the shallow-water look:
-//   'bank'   = ONE shared shallow turquoise bank around the islands (the Bahamas look)
+//   'bank'   = ONE shared shallow turquoise bank around both islands (the Bahamas look)
 //   'strips' = the old per-island two-tone ribbons (kept as the fallback — flip this one word to compare)
 const SHALLOW = 'bank';
 
@@ -72,8 +73,8 @@ const CAM = {
   followBack: 19,
   followUp: 6.2,
   lookForward: 7.5,
-  lookUp: 3.0,
-  speedRef: 447
+  lookUp: 3.0,         // G19: was 1.2 — aim a little higher so the gunship sits lower on screen
+  speedRef: 447        // G19b: the speed (m/s) at which the speed dials below are fully applied
 };
 
 function smoothstep(t) {
@@ -96,6 +97,7 @@ export async function startGardenPreview() {
     throw new Error('garden_world.json is incomplete — the generator did not run');
   }
 
+  // Island area in square metres (stats.areaKm2 comes from the generator).
   const areaSqm = Math.round(((gardenWorld.stats && gardenWorld.stats.areaKm2) || 66.9) * 1e6);
   const areaText = areaSqm.toLocaleString('en-US');
 
@@ -106,7 +108,9 @@ export async function startGardenPreview() {
     powerPreference: 'high-performance'
   });
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, COCKPIT.renderer.maxPixelRatio));
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, COCKPIT.renderer.maxPixelRatio)
+  );
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();
@@ -123,24 +127,34 @@ export async function startGardenPreview() {
     COCKPIT.renderer.cameraFar
   );
 
-  // Sky, stars, moon and lights — the same night atmosphere as the city.
+  // sky, stars, moon and lights — the same night atmosphere as the city
   const atmosphere = createAtmosphere(base);
-  atmosphere.traverse((object) => {
-    if (object.isPointLight) object.visible = false;
+
+  // The two city point lights were placed for the old 3.5 km island; the garden is
+  // 12 km across and lights its own landmarks with emissive materials, so drop them
+  // to save fragment work on the phone.
+  atmosphere.traverse((o) => {
+    if (o.isPointLight) o.visible = false;
   });
 
   scene.fog = atmosphere.userData.fog;
   scene.add(atmosphere);
+
   scene.fog.near = 2000;
   scene.fog.far = 12000;
 
-  // The horizon glow and star dome follow the camera.
+  // P1: the horizon glow ring (radius 6800 m) was centred on the world origin — Disc World sits
+  // at x = 8900, outside it, so the ring showed as a hard edge low down and an arc across the
+  // sea from above. It now rides with the camera, so it always sits on the horizon.
   const horizonGlow = atmosphere.getObjectByName('Horizon_Glow');
+
+  // G19/P4: the star dome (stars, bright stars, constellation lines) rides with the camera the
+  // same way the horizon ring does, so the raised 8000 m ceiling never leaves the stars behind.
   const starDome = ['Night_Stars', 'Night_Bright_Stars', 'Night_Constellations']
-    .map((name) => atmosphere.getObjectByName(name))
+    .map((n) => atmosphere.getObjectByName(n))
     .filter(Boolean);
 
-  // ---- Garden City Island ------------------------------------------------
+  // ---- the new world -------------------------------------------------------
   scene.add(createGardenWater());
   scene.add(createGardenLand(gardenWorld, { halos: SHALLOW !== 'bank' }));
   scene.add(createGardenRoads(gardenWorld));
@@ -154,11 +168,13 @@ export async function startGardenPreview() {
   const ambience = createGardenAmbience(gardenWorld);
   scene.add(ambience.group);
 
-  // ---- G18: Causeway ------------------------------------------------------
+  // ---- G18: The Causeway — bridge from Garden City's east shore to Disc World's west ring ----
+  // Built first so its road (Disc-local coordinates, with deck elevation) can go straight into
+  // Disc World's traffic, and its deck cylinders into the flight-assist obstacle list below.
   const causeway = createCauseway({ disc: DISC_POS });
   scene.add(causeway.group);
 
-  // ---- Disc World ---------------------------------------------------------
+  // ---- island 2: Disc World (the original city island, built by its own modules) ----
   const disc = createDiscWorld(base, {
     seed: 20261229,
     halos: SHALLOW !== 'bank',
@@ -178,7 +194,19 @@ export async function startGardenPreview() {
 
   scene.add(island3.group);
 
-  // Pass Island 3's x/z/radius zone to the shared bank generator.
+  // ---- Island 3 Causeway: Island 3 → Disc World ---------------------------
+  const island3Causeway = createIsland3Causeway({
+    island3,
+    disc: {
+      x: DISC_POS.x,
+      z: DISC_POS.z,
+      radius: DISC_RADIUS
+    }
+  });
+
+  scene.add(island3Causeway.group);
+
+  // Preserve the existing turquoise bank for the original pair in this layout preview.
   if (SHALLOW === 'bank') {
     scene.add(createShallowBank({
       disc: {
@@ -190,13 +218,15 @@ export async function startGardenPreview() {
     }));
   }
 
-  // ---- Helipads and flight-assist obstacles -------------------------------
+  // ---- P3: the helipad network + the solid world for the flight assists ----
+  // Garden City: 20 keep rooftops (beside each mast) + 6 ground pads (the home pad sits under
+  // the start position). Disc World: its parks. Disc's lists are local — shift them to DISC_POS.
   const padSites = [
     ...gardenHelipadSites(gardenWorld),
-    ...disc.padSites.map((pad) => ({
-      ...pad,
-      x: pad.x + DISC_POS.x,
-      z: pad.z + DISC_POS.z
+    ...disc.padSites.map((p) => ({
+      ...p,
+      x: p.x + DISC_POS.x,
+      z: p.z + DISC_POS.z
     }))
   ];
 
@@ -204,29 +234,42 @@ export async function startGardenPreview() {
 
   const obstacles = [
     ...gardenObstacles(gardenWorld),
-    ...disc.obstacles.map((obstacle) => ({
-      ...obstacle,
-      x: obstacle.x + DISC_POS.x,
-      z: obstacle.z + DISC_POS.z
+    ...disc.obstacles.map((o) => ({
+      ...o,
+      x: o.x + DISC_POS.x,
+      z: o.z + DISC_POS.z
     })),
-    ...causeway.obstacles
+    ...causeway.obstacles,
+    ...island3Causeway.obstacles
   ];
 
-  // ---- helicopter ---------------------------------------------------------
+  // ---- helicopter ----------------------------------------------------------
+  // Same gunship + flight model, with the Garden envelope: ~400 mph top speed (179 m/s), stronger
+  // climb/descend, and a gentler default cruise when the pad is held with the slider at zero.
+  // (Cone collision is not modelled yet — fly high!)
   const flightData = {
     ...base,
+
+    // The boundary is the union of the three flight zones (see helicopter.js).
     island: {
       ...base.island,
       radiusX: 6400,
       radiusZ: 3600,
       topY: 2.4,
       zones: [
-        { x: 0, z: 0, radius: 6400 },
-        { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS },
+        { x: 0, z: 0, radius: 6400 },                       // Garden City Island
+        { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS }, // Disc World
         island3.zone
       ]
     },
+
+    // P2: true-size envelope — ~400 mph top speed (179 m/s = 400.2 mph; G16 was 300 mph), and the
+    // flight floor is back to the true-size clearances (G16 raised it for the 2.5x mesh:
+    // waterMinAlt 10 -> 4.0, landClearance 4.2 -> 1.7). padCruise 0.3 keeps the gentle pad-held
+    // cruise at the same ~120 mph it was at 300 mph top speed.
     flight: {
+      // G19b: 1000 mph = 447 m/s. Climb, descend, acceleration, braking and turn rate are scaled
+      // to match (0 → 1000 mph in ~4.3 s, 1000 → 0 in ~3.4 s, turn radius ~450 m at top speed).
       maxSpeed: 447,
       maxClimb: 180,
       maxDescend: 220,
@@ -238,6 +281,11 @@ export async function startGardenPreview() {
       pitchFactor: 0.17,
       waterMinAlt: 4.0,
       landClearance: 1.7,
+
+      // P3: assists + helipads. padThrottle 1 = holding the pad accelerates to top speed.
+      // G19: the auto pull-up is acceleration-limited (assistAccel / assistRelease).
+      // G19b: at 1000 mph it looks 2.5 s ahead (1.1 km) and may pull up at 180 m/s, so even from
+      // sea level it can clear the tallest keeps (~290 m) smoothly; the wind-up stays smooth.
       padThrottle: 1,
       padSnapGap: 0.15,
       assistLookAhead: 2.5,
@@ -251,7 +299,10 @@ export async function startGardenPreview() {
   };
 
   const heli = createHelicopter(flightData);
-  heli.group.position.set(-2600, 240, 1650);
+
+  // P2: true size — no mesh scaling (G16's 2.5x HELI_BOOST is cancelled). The gunship keeps the
+  // model's own scale (1.15); the chase camera and the flight envelope do the rest.
+  heli.group.position.set(-2600, 240, 1650); // just south of the Garden City, facing north
   scene.add(heli.group);
 
   const controls = createControls();
@@ -262,7 +313,10 @@ export async function startGardenPreview() {
   scene.add(tracers.group);
 
   const audio = createHelicopterAudio();
-  if (btnAudio) btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
+
+  if (btnAudio) {
+    btnAudio.textContent = audio.isEnabled() ? '🔊' : '🔇';
+  }
 
   let audioUnlocked = false;
 
@@ -277,15 +331,17 @@ export async function startGardenPreview() {
     }
   }
 
-  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((eventName) => {
-    window.addEventListener(eventName, unlockAudioOnce, { passive: true });
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, unlockAudioOnce, { passive: true });
   });
 
   if (btnAudio) {
-    btnAudio.addEventListener('pointerdown', (event) => event.stopPropagation());
+    btnAudio.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
 
-    btnAudio.addEventListener('click', (event) => {
-      event.stopPropagation();
+    btnAudio.addEventListener('click', (e) => {
+      e.stopPropagation();
       audioUnlocked = true;
       audio.unlock();
 
@@ -295,9 +351,13 @@ export async function startGardenPreview() {
     });
   }
 
-  // ---- chase camera -------------------------------------------------------
+  // ---- chase camera (same rig as main.js) ------------------------------------
   const lookTarget = new THREE.Vector3();
   let camClimbLead = 0;
+
+  // G19b: at 1000 mph the follow lag (speed / lerp) would outrun the 19 m chase distance, so the
+  // camera stiffens (lerp 3.5 → 26), eases back (19 → 26 m), rises a little (6.2 → 8.5 m) and
+  // widens (FOV +4°) with speed. These are smoothed so a throttle change never snaps the view.
   const baseFov = camera.fov;
 
   let camLerpNow = CAM.lerp;
@@ -309,106 +369,162 @@ export async function startGardenPreview() {
     const hx = heli.group.position.x;
     const hy = heli.group.position.y;
     const hz = heli.group.position.z;
-    const telemetry = heli.getTelemetry();
 
-    const speedFactor = Math.max(
+    // P2: lead the camera by the follow lag (speed / lerp) so a fast gunship does not slide away
+    // from the lens. With the lag led, the steady-state distance behind is exactly camBackNow.
+    const tel = heli.getTelemetry();
+
+    // G19b: speed factor 0 (hover) → 1 (top speed), squared so the low-speed chase feel is kept.
+    const sf = Math.max(
       0,
-      Math.min(1, Math.abs(telemetry.speed) / CAM.speedRef)
+      Math.min(1, Math.abs(tel.speed) / CAM.speedRef)
     );
-    const speedFactorSquared = speedFactor * speedFactor;
+    const sf2 = sf * sf;
 
-    const wantedLerp =
-      CAM.lerp + (CAM.chaseLerpAtSpeed - CAM.lerp) * speedFactorSquared;
-    const wantedBack =
-      CAM.followBack + (CAM.chaseBackAtSpeed - CAM.followBack) * speedFactorSquared;
-    const wantedUp =
-      CAM.followUp + (CAM.chaseUpAtSpeed - CAM.followUp) * speedFactorSquared;
+    const wantLerp =
+      CAM.lerp +
+      (CAM.chaseLerpAtSpeed - CAM.lerp) * sf2;
+    const wantBack =
+      CAM.followBack +
+      (CAM.chaseBackAtSpeed - CAM.followBack) * sf2;
+    const wantUp =
+      CAM.followUp +
+      (CAM.chaseUpAtSpeed - CAM.followUp) * sf2;
 
     if (snap) {
-      camLerpNow = wantedLerp;
-      camBackNow = wantedBack;
-      camUpNow = wantedUp;
+      camLerpNow = wantLerp;
+      camBackNow = wantBack;
+      camUpNow = wantUp;
     } else {
-      const response = Math.min(2.5 * dt, 1);
-      camLerpNow += (wantedLerp - camLerpNow) * response;
-      camBackNow += (wantedBack - camBackNow) * response;
-      camUpNow += (wantedUp - camUpNow) * response;
+      const rs = Math.min(2.5 * dt, 1);
+      camLerpNow += (wantLerp - camLerpNow) * rs;
+      camBackNow += (wantBack - camBackNow) * rs;
+      camUpNow += (wantUp - camUpNow) * rs;
     }
 
-    const lead = (snap || dt <= 0)
-      ? telemetry.speed / camLerpNow
-      : (telemetry.speed * dt) / (Math.exp(camLerpNow * dt) - 1);
+    // G19b: the exact lead for the exponential follow used below, so the steady-state distance
+    // behind is camBackNow at any frame rate (speed / lerp under-leads when frames are long).
+    const lead =
+      (snap || dt <= 0)
+        ? tel.speed / camLerpNow
+        : (tel.speed * dt) /
+          (Math.exp(camLerpNow * dt) - 1);
 
+    // G19: the vertical lead follows a smoothed climb rate and is capped at ±4 m, so an auto
+    // pull-up (or any quick climb) can no longer kick the camera up and down.
     if (snap) {
-      camClimbLead = telemetry.climb || 0;
+      camClimbLead = tel.climb || 0;
     } else {
       camClimbLead +=
-        ((telemetry.climb || 0) - camClimbLead) * Math.min(5 * dt, 1);
+        ((tel.climb || 0) - camClimbLead) *
+        Math.min(5 * dt, 1);
     }
 
-    const leadY = Math.max(-4, Math.min(4, camClimbLead / camLerpNow));
-    const desiredX = hx + Math.sin(yaw) * (camBackNow - lead);
-    const desiredY = hy + leadY + camUpNow;
-    const desiredZ = hz + Math.cos(yaw) * (camBackNow - lead);
-    const wantedFov = baseFov + (CAM.fovSpeedBoost || 0) * speedFactorSquared;
+    const leadY = Math.max(
+      -4,
+      Math.min(4, camClimbLead / camLerpNow)
+    );
+
+    const desiredX =
+      hx + Math.sin(yaw) * (camBackNow - lead);
+    const desiredY =
+      hy + leadY + camUpNow;
+    const desiredZ =
+      hz + Math.cos(yaw) * (camBackNow - lead);
+
+    // G19b: a touch of FOV at speed — reads as speed without shrinking the gunship on its own.
+    const wantFov =
+      baseFov +
+      (CAM.fovSpeedBoost || 0) * sf2;
 
     if (snap) {
       camera.position.set(desiredX, desiredY, desiredZ);
-      camera.fov = wantedFov;
+      camera.fov = wantFov;
       camera.updateProjectionMatrix();
     } else {
-      const response = 1 - Math.exp(-camLerpNow * dt);
-      camera.position.x += (desiredX - camera.position.x) * response;
-      camera.position.y += (desiredY - camera.position.y) * response;
-      camera.position.z += (desiredZ - camera.position.z) * response;
+      const k = 1 - Math.exp(-camLerpNow * dt);
 
-      if (Math.abs(camera.fov - wantedFov) > 0.01) {
-        camera.fov += (wantedFov - camera.fov) * Math.min(6 * dt, 1);
+      camera.position.x +=
+        (desiredX - camera.position.x) * k;
+      camera.position.y +=
+        (desiredY - camera.position.y) * k;
+      camera.position.z +=
+        (desiredZ - camera.position.z) * k;
+
+      if (Math.abs(camera.fov - wantFov) > 0.01) {
+        camera.fov +=
+          (wantFov - camera.fov) *
+          Math.min(6 * dt, 1);
         camera.updateProjectionMatrix();
       }
     }
 
-    const forwardX = -Math.sin(yaw);
-    const forwardZ = -Math.cos(yaw);
+    const fwdX = -Math.sin(yaw);
+    const fwdZ = -Math.cos(yaw);
 
-    const altitudeBlend = smoothstep(
+    const altBlend = smoothstep(
       (hy - CAM.lookGroundBlendStartAlt) /
-      (CAM.lookGroundBlendEndAlt - CAM.lookGroundBlendStartAlt)
+      (
+        CAM.lookGroundBlendEndAlt -
+        CAM.lookGroundBlendStartAlt
+      )
     );
 
-    const lowLookX = hx + forwardX * CAM.lookForward;
-    const lowLookY = hy + CAM.lookUp;
-    const lowLookZ = hz + forwardZ * CAM.lookForward;
+    const lowLookX =
+      hx + fwdX * CAM.lookForward;
+    const lowLookY =
+      hy + CAM.lookUp;
+    const lowLookZ =
+      hz + fwdZ * CAM.lookForward;
 
-    const highLookX = hx + forwardX * CAM.lookForward * 2;
+    const highLookX =
+      hx + fwdX * CAM.lookForward * 2.0;
     const highLookY = 0;
-    const highLookZ = hz + forwardZ * CAM.lookForward * 2;
+    const highLookZ =
+      hz + fwdZ * CAM.lookForward * 2.0;
 
-    const cameraX = camera.position.x;
-    const cameraY = camera.position.y;
-    const cameraZ = camera.position.z;
+    // P4/G19: blend the camera's PITCH ANGLE between the chase view and the bird's-eye view,
+    // instead of blending the aim point's height. Blending the height dropped the aim point
+    // toward sea level almost at once, so the view snapped to near-vertical just above the old
+    // start height. Interpolating the angle tilts the camera gradually across the whole band
+    // (lookGroundBlendStartAlt → lookGroundBlendEndAlt, now 2000 → 4200 m).
+    const camX = camera.position.x;
+    const camY = camera.position.y;
+    const camZ = camera.position.z;
 
-    const lowHorizontal = Math.hypot(
-      lowLookX - cameraX,
-      lowLookZ - cameraZ
-    ) || 1;
+    const lowHoriz =
+      Math.hypot(
+        lowLookX - camX,
+        lowLookZ - camZ
+      ) || 1;
+    const lowPitch =
+      Math.atan2(
+        camY - lowLookY,
+        lowHoriz
+      );
 
-    const lowPitch = Math.atan2(cameraY - lowLookY, lowHorizontal);
+    const highHoriz =
+      Math.hypot(
+        highLookX - camX,
+        highLookZ - camZ
+      ) || 1;
+    const highPitch =
+      Math.atan2(
+        camY - highLookY,
+        highHoriz
+      );
 
-    const highHorizontal = Math.hypot(
-      highLookX - cameraX,
-      highLookZ - cameraZ
-    ) || 1;
-
-    const highPitch = Math.atan2(cameraY - highLookY, highHorizontal);
-    const pitch = lowPitch + (highPitch - lowPitch) * altitudeBlend;
-    const horizontal =
-      lowHorizontal + (highHorizontal - lowHorizontal) * altitudeBlend;
+    const pitch =
+      lowPitch +
+      (highPitch - lowPitch) * altBlend;
+    const horiz =
+      lowHoriz +
+      (highHoriz - lowHoriz) * altBlend;
 
     lookTarget.set(
-      cameraX + forwardX * horizontal,
-      cameraY - Math.tan(pitch) * horizontal,
-      cameraZ + forwardZ * horizontal
+      camX + fwdX * horiz,
+      camY - Math.tan(pitch) * horiz,
+      camZ + fwdZ * horiz
     );
 
     camera.lookAt(lookTarget);
@@ -419,25 +535,26 @@ export async function startGardenPreview() {
   function updateStats(fps) {
     if (!statsEl) return;
 
-    const triangles = renderer.info.render.triangles;
+    const tris = renderer.info.render.triangles;
 
     statsEl.textContent =
       `ARCHIPELAGO · ${flightData.island.zones.length} islands · ${SHALLOW} · ` +
-      `Tris ${Math.round(triangles / 1000)}k · FPS ${fps} · ` +
+      `Tris ${Math.round(tris / 1000)}k · FPS ${fps} · ` +
       `Draws ${renderer.info.render.calls}`;
   }
 
   function updateFlightHud() {
     if (!flightHudEl) return;
 
-    const telemetry = heli.getTelemetry();
-    const mph = Math.round(telemetry.speed * 2.23694);
+    const t = heli.getTelemetry();
 
     flightHudEl.textContent =
-      `Height ${Math.round(telemetry.altitude)} m · Speed ${mph} mph`;
+      `Height ${Math.round(t.altitude)} m · ` +
+      `Speed ${Math.round(t.speed * 2.23694)} mph`;
   }
 
   const clock = new THREE.Clock();
+
   let elapsed = 0;
   let frameCount = 0;
   let fps = 0;
@@ -457,21 +574,38 @@ export async function startGardenPreview() {
     life.update(dt);
     ambience.update(dt, elapsed);
     disc.update(dt, elapsed, heli.group.position);
-    tracers.update(dt, heli.group, controls.state.firing, camera);
+
+    tracers.update(
+      dt,
+      heli.group,
+      controls.state.firing,
+      camera
+    );
+
     pilotHud.update();
     placeChaseCamera(dt, false);
 
     const altitude = heli.group.position.y;
+
     const fogBlend = smoothstep(
-      (altitude - COCKPIT.atmosphere.fogAltExpandStart) /
-      (COCKPIT.atmosphere.fogAltExpandEnd -
-        COCKPIT.atmosphere.fogAltExpandStart)
+      (
+        altitude -
+        COCKPIT.atmosphere.fogAltExpandStart
+      ) /
+      (
+        COCKPIT.atmosphere.fogAltExpandEnd -
+        COCKPIT.atmosphere.fogAltExpandStart
+      )
     );
 
     scene.fog.near = 2000 + fogBlend * 1800;
     scene.fog.far = 12000 + fogBlend * 4500;
 
-    audio.update(heli.getTelemetry(), altitude, false);
+    audio.update(
+      heli.getTelemetry(),
+      altitude,
+      false
+    );
 
     if (horizonGlow) {
       horizonGlow.position.x = camera.position.x;
@@ -487,7 +621,10 @@ export async function startGardenPreview() {
     frameCount++;
 
     if (now - lastStats >= COCKPIT.renderer.statsIntervalMs) {
-      fps = Math.round((frameCount * 1000) / (now - lastStats));
+      fps = Math.round(
+        (frameCount * 1000) /
+        (now - lastStats)
+      );
       frameCount = 0;
       lastStats = now;
       updateStats(fps);
@@ -502,8 +639,13 @@ export async function startGardenPreview() {
   animate(performance.now());
 
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.aspect =
+      window.innerWidth /
+      window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(
+      window.innerWidth,
+      window.innerHeight
+    );
   });
 }
