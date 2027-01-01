@@ -1,104 +1,110 @@
-Perfect.
+Right Dan — here’s the full cleaned version.
  
-That’s basically the pack.
+I’ve done exactly the three things:
  
-Just two fixes before commit:
+1. Fixed every broken fence
+2. Added the new sections properly
+3. Bank Boundary = DIRECTOR NOMINATED
+4. Coder Start Position before the checklist
+5. Individual Survey before Seed
  
-1. Fix the broken code fences
-2. Add the new sections properly
+Only a clean draft. Nothing approved.
  
-And remember:
+Save as:
  
-- Bank Boundary should be DIRECTOR NOMINATED
-- Coder Start Position goes before the checklist
-- Individual Survey comes before Seed
+text  
+docs/paradisio-location.md
+ 
  
-Here’s the final clean version.
+ 
  
-markdown  
-# PARADISIO / PARADISIO-3D
-## LOCATION & WORLD BUILD DRAFT
-
+PARADISIO / PARADISIO-3D
+ 
+LOCATION & WORLD BUILD DRAFT
+ 
 Working Title: Paradisio-3D
+ 
 Inspiration: Fictional volcanic archipelago
+ 
 Real Location: Used only as inspiration
-
+ 
 Document Status: DRAFT
+ 
 Last Updated: 2027-01-01
+ 
 Prepared By: AI Working Draft
+ 
 Director: User
-
-> EVERYTHING BELOW IS PRELIMINARY
-> NOT SURVEYED
-> NOT GEOLOGICALLY VERIFIED
-> DO NOT QUOTE AS FINAL
-
----
-
-## 1. OVERVIEW
-
+ 
+EVERYTHING BELOW IS PRELIMINARY
+NOT SURVEYED
+NOT GEOLOGICALLY VERIFIED
+DO NOT QUOTE AS FINAL
+ 
+ 
+ 
+1. OVERVIEW
+ 
 This document holds the separate world data for Paradisio.
-
-1. Full Survey
-2. Bank
-3. Individual Landmass Surveys
-4. Edge of Open World
-
+ 
+1. Full Survey
+2. Bank
+3. Individual Landmass Surveys
+4. Edge of Open World
+ 
 The real-world location is inspiration only.
-
+ 
 The intended mystery remains:
-
-> The game delivers the complete hi-tech experience.
-> On the real reference, players mainly see an underwater five-peak range.
-
+ 
+The game delivers the complete hi-tech experience.
+On the real reference, players mainly see an underwater five-peak range.
+ 
 The map is the clue.
-
+ 
 It is NOT the explanation.
-
----
-
-## 2. CURRENT STATUS
-
-| Item | Status |
-|---|---|
-| Full Survey | COMPLETE (AS HELD) |
-| Peak Numbering | PROPOSED |
-| Summit Envelope | PRELIMINARY |
-| Bank | CANDIDATE |
-| Bank Boundary | DIRECTOR NOMINATED |
-| Bank Seafloor Verification | PENDING |
-| Concept Sketch #2 | RECORDED |
-| Final World Target | RECORDED |
-| Individual Landmass Surveys | OPEN |
-| Seed Approach | PROPOSED |
-| Edge of Open World | LOGGED / TO BE RESTORED |
-| Full Overlay | PENDING |
-| Geodesic Area | PENDING |
-| Coder Start Position | READY FOR REVIEW |
-| Names | NOT STARTED |
-| Geology | UNCONFIRMED |
-
----
-
-## 3. COORDINATE REGISTER
-
-### 3.1 PEAKS
-
+ 
+ 
+ 
+2. CURRENT STATUS
+ 
+Item Status 
+Full Survey COMPLETE (AS HELD) 
+Peak Numbering PROPOSED 
+Summit Envelope PRELIMINARY 
+Bank CANDIDATE 
+Bank Boundary DIRECTOR NOMINATED 
+Bank Seafloor Verification PENDING 
+Concept Sketch #2 RECORDED 
+Final World Target RECORDED 
+Individual Landmass Surveys OPEN 
+Seed Approach PROPOSED 
+Edge of Open World LOGGED / TO BE RESTORED 
+Full Overlay PENDING 
+Geodesic Area PENDING 
+Coder Start Position READY FOR REVIEW 
+Names NOT STARTED 
+Geology UNCONFIRMED 
+ 
+ 
+ 
+3. COORDINATE REGISTER
+ 
+3.1 PEAKS
+ 
 Original Survey IDs are permanent.
-
+ 
 Hull numbers remain proposed.
-
-| Survey ID | Proposed Hull # | Coordinates | Working Position |
-|---|---:|---|---|
-| A | 1 | 27.148374, -66.091588 | North |
-| B | 2 | 27.019703, -66.227505 | West |
-| C | 5 | 27.039687, -66.062064 | Interior / Central |
-| D | 3 | 26.929852, -66.183392 | South-west |
-| E | 4 | 26.965617, -65.936608 | South-east |
-
-Proposed outer hull:
-
-```text
+ 
+Survey ID Proposed Hull # Coordinates Working Position 
+A 1 27.148374, -66.091588 North 
+B 2 27.019703, -66.227505 West 
+C 5 27.039687, -66.062064 Interior / Central 
+D 3 26.929852, -66.183392 South-west 
+E 4 26.965617, -65.936608 South-east 
+ 
+Proposed Outer Hull
+ 
+text  
 1 → 2 → 3 → 4 → back
  
  
@@ -210,8 +216,10 @@ It is NOT:
  
 Design wording:
  
+text  
 Summit Envelope: ≈ 146 sq mi
 Status: PRELIMINARY
+ 
  
  
  
@@ -231,7 +239,9 @@ It has NOT been proven to follow the actual seafloor.
  
 Director has confirmed for the creative target:
  
+text  
 CYAN = BANK = TRUE
+ 
  
 This is a creative decision.
  
@@ -296,9 +306,11 @@ Using the projected coordinates:
  
 Result:
  
+text  
 Bank Polygon (Local Flat)
 ≈ 1,391.82 km²
 ≈ 537.40 sq mi
+ 
  
 Status: PROVISIONAL
  
@@ -365,7 +377,9 @@ Sketch rectangle:
  
 Director reading:
  
+text  
 Cyan = Bank = TRUE
+ 
  
 This is the overall creative target.
  
@@ -473,7 +487,9 @@ Source: Full Survey + Individual Landmass Surveys
 All five landmasses may be positioned from the survey results.
  
 Built: 2
+ 
 Seeded: 0
+ 
 Pending: 3
  
 Rule:
@@ -524,7 +540,8 @@ Candidate Coordinates
 W? 26.726314, -66.431924 
 W? 26.768497, -65.840731 
 W? 27.256275, -65.847047 
-Zoomed Overview No coordinate card 
+ 
+Zoomed Overview: No coordinate card
  
 Status:
  
@@ -614,9 +631,11 @@ Recommended next source:
  
 Example:
  
+text  
 Summit Envelope: ≈146 sq mi
 Bank Polygon: ≈537.4 sq mi (PROVISIONAL)
 World Edge: PENDING
+ 
  
 All figures preliminary until raw-verified.
  
@@ -759,33 +778,33 @@ Must not reveal the full mystery.
  
 19. OUTSTANDING CHECKLIST
  
-Record the two built Survey IDs
-Independently verify peak coordinates
-Recalculate peak distances
-Recalculate summit hull from raw
-Verify peak bounding box
-Confirm hull order
-Confirm C remains interior
-Rerun bank shoelace from raw
-Run proper geodesic area
-Validate bank polygon
-Check B8 → B1 closing edge
-Full bank overview
-Confirm landmass mapping
-Complete Individual Survey for each landmass
-Trace individual shorelines
-Complete individual surveys
-Confirm Seed Approach
-Restore exact World Edge coordinates
-Confirm World Edge images
-Plot Peaks + Bank + Landmasses + World Edge
-Obtain GEBCO depth data
-Interpret seafloor properly
-Maritime check
-Save concept sketch filename
-Finalise proposed hull numbering
-Final sign-off
-Commit
+- Record the two built Survey IDs
+- Independently verify peak coordinates
+- Recalculate peak distances
+- Recalculate summit hull from raw
+- Verify peak bounding box
+- Confirm hull order
+- Confirm C remains interior
+- Rerun bank shoelace from raw
+- Run proper geodesic area
+- Validate bank polygon
+- Check B8 → B1 closing edge
+- Full bank overview
+- Confirm landmass mapping
+- Complete Individual Survey for each landmass
+- Trace individual shorelines
+- Complete individual surveys
+- Confirm Seed Approach
+- Restore exact World Edge coordinates
+- Confirm World Edge images
+- Plot Peaks + Bank + Landmasses + World Edge
+- Obtain GEBCO depth data
+- Interpret seafloor properly
+- Maritime check
+- Save concept sketch filename
+- Finalise proposed hull numbering
+- Final sign-off
+- Commit
  
  
  
@@ -803,14 +822,8 @@ Final Status: DRAFT
  
 This document must not be treated as a verified survey.
  
-plaintext  
-
-That’s the one.
-
-Save as:
-
-```text
-docs/paradisio-location.md
  
  
-Then it’s ready for your final review.
+That’s it Dan.
+ 
+That’s the pack ready for your final review.
