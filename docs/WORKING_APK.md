@@ -60,8 +60,13 @@ Keep this file. When the island has a volcano on it, this is the proof
 that the round island existed, flew well, and sounded like a turbine
 aircraft.
 
-# #361 was the last build before the gunship (#368) gets fitted out...  
+### #361 was the last build before the gunship (#368) gets fitted out...  
 
 Every looks OK even if the roads are disjointed and the palms look fake as.
 
-# #508 was the last build, before the archipelago was created... (Merging the 2 first islands) 
+### #508 was the last build, before the archipelago was created... (Merging the 2 first islands)
+
+### #684 We now have 4 islands and 4 bridges and 3 cities. The first 2 islands are not completed but look spectacular. Island 3 is a basic neon tower city.. Looks nice from a distance but close up it looks very basic. 
+
+Next is island 5..a 5000 metre mountain with 5 peaks... Not sure if 5000 metres is too high but we will see. 
+
