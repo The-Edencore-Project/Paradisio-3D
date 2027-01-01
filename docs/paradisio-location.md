@@ -1,70 +1,89 @@
-# PARADISIO — LOCATION & WORLD BRIEF
+# PARADISIO / PARADISIO-3D
+## LOCATION & WORLD BOUNDARY DRAFT
 
-Status: EXPLORATION / CREATIVE CANDIDATE
+Working Title: Paradisio-3D
+Inspiration: Fictional volcanic archipelago
+Real Location: Used only as inspiration
+
+Document Status: DRAFT
 Last Updated: 2027-01-01
-Prepared By: Dola
-Source: Google Maps (user captured)
-Region: Western Atlantic / North Atlantic
-Purpose: Creative world-building reference only
+Prepared By: AI Working Draft
+Director: User
+
+> EVERYTHING BELOW IS PRELIMINARY
+> NOT SURVEYED
+> NOT GEOLOGICALLY VERIFIED
+> DO NOT QUOTE AS FINAL
 
 ---
 
 ## 1. OVERVIEW
 
-Records the current real-world inspiration area for Paradisio.
+This document holds the three separate boundary sets for Paradisio.
 
-NOT a land claim.
+1. Peaks
+2. Bank
+3. Edge of Open World
 
-Submerged seafloor.
+These must remain separate.
 
-No point confirmed as an island, peak, volcano or crater.
+The real-world location is inspiration only.
+
+The intended mystery remains:
+
+> The game delivers the complete hi-tech experience.
+> On the real reference, players mainly see an underwater five-peak range.
+
+The map is the clue.
+
+It is NOT the explanation.
 
 ---
 
 ## 2. CURRENT STATUS
 
-- Location: CREATIVE CANDIDATE
-- Survey: IN PROGRESS
-- Five Points: RECORDED
-- Confirmed Summits: NO
-- Volcanic Field: UNCONFIRMED
-- Caldera: UNCONFIRMED
-- Distance Table: RECORDED — PENDING RAW VERIFICATION
-- Bounding Envelope: RECORDED — PENDING VERIFICATION
-- Hull Numbering: PROPOSED
-- Convex Hull: PRELIMINARY
-- Summit Envelope: PRELIMINARY
-- Concept Sketch: RECORDED
-- Mystery: RECORDED
-- Bridge Planning: NOT STARTED
-- Geology: UNCONFIRMED
-- Maritime Status: NOT CONFIRMED
-- World Layout: NOT LOCKED
-- Names: NOT STARTED
+| Item | Status |
+|---|---|
+| Peaks | RECEIVED |
+| Peak Numbering | PROPOSED |
+| Summit Envelope | PRELIMINARY |
+| Bank | CANDIDATE |
+| Bank Boundary | DIRECTOR CONFIRMED |
+| Bank Seafloor Verification | PENDING |
+| Edge of Open World | RECEIVED / TO BE RESTORED |
+| Geodesic Area | PENDING |
+| Full Overlay | PENDING |
+| Concept Sketch | RECORDED |
+| Names | NOT STARTED |
+| Geology | UNCONFIRMED |
 
 ---
 
 ## 3. COORDINATE REGISTER
 
-> ASSUMED: first = Latitude
-> ASSUMED: second = Longitude
-> Pin locations only. NOT verified summits.
+### 3.1 PEAKS
 
-| Survey ID | Hull # | Latitude | Longitude | Working Position |
-|---|---:|---:|---:|---|
-| A | 1 | 27.148374 | -66.091588 | North |
-| B | 2 | 27.019703 | -66.227505 | West |
-| C | 5 | 27.039687 | -66.062064 | Interior / Central |
-| D | 3 | 26.929852 | -66.183392 | South-west |
-| E | 4 | 26.965617 | -65.936608 | South-east |
+Original Survey IDs are permanent.
 
-> Survey IDs stay permanent.
-> Hull # is for reading around the boundary.
-> Proposal only — awaiting final sign-off.
+Hull numbers remain proposed.
 
----
+| Survey ID | Proposed Hull # | Coordinates | Working Position |
+|---|---:|---|---|
+| A | 1 | 27.148374, -66.091588 | North |
+| B | 2 | 27.019703, -66.227505 | West |
+| C | 5 | 27.039687, -66.062064 | Interior / Central |
+| D | 3 | 26.929852, -66.183392 | South-west |
+| E | 4 | 26.965617, -65.936608 | South-east |
 
-## 4. ROUGH VISUAL LAYOUT
+Proposed outer hull:
+
+1 → 2 → 3 → 4 → back
+
+Interior point:
+
+C / #5
+
+### Rough Visual Layout
 
 ```text
             1
