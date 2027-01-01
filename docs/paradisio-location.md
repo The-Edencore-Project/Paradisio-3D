@@ -11,15 +11,13 @@ Purpose: Creative world-building reference only
 
 ## 1. OVERVIEW
 
-This document records the current real-world inspiration area for Paradisio.
-
-The area is being explored as a possible inspiration point for a fictional volcanic archipelago.
+This records the current real-world inspiration area for Paradisio.
 
 This is NOT a land claim.
 
 The location is submerged seafloor.
 
-None of these points have been confirmed as islands, peaks, volcanoes or craters.
+None of these points are confirmed islands, peaks, volcanoes or craters.
 
 ---
 
@@ -31,8 +29,10 @@ None of these points have been confirmed as islands, peaks, volcanoes or craters
 - Confirmed Summits: NO
 - Volcanic Field: UNCONFIRMED
 - Caldera / Crater: UNCONFIRMED
-- Convex Hull: PENDING REBUILD
-- Summit Envelope: PENDING REBUILD
+- Distance Table: RECORDED — PENDING RAW VERIFICATION
+- Bounding Envelope: RECORDED — PENDING VERIFICATION
+- Convex Hull: PENDING
+- Summit Envelope: PENDING
 - Bridge Planning: NOT STARTED
 - Geology: UNCONFIRMED
 - Maritime Status: NOT CONFIRMED
