@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  >
   <title>Paradisio-3D</title>
   <link rel="stylesheet" href="./css/style.css">
+
   <script type="importmap">
     {
       "imports": {
@@ -20,20 +24,26 @@
     <div class="splash-inner">
       <div class="splash-kicker">ISLAND CITY</div>
       <h1 class="splash-title">PARADISIO-3D</h1>
+
       <div class="splash-lines">
         <p>They built paradise on the water.</p>
         <p>Now organised crime, terrorism and rogue states use it as a crossroads.</p>
         <p>The city bought the best gunship money can make.</p>
       </div>
-      <div class="splash-thunderoll">THUNDEROLL — HARBOUR CITY NIGHT PATROL</div>
+
+      <div class="splash-thunderoll">
+        THUNDEROLL — HARBOUR CITY NIGHT PATROL
+      </div>
+
       <div class="splash-motto">One island. Many lives.</div>
       <div class="splash-tap" id="splashTap">TAP TO BEGIN</div>
-</div>
+    </div>
   </div>
 
   <div class="hud-title">PARADISIO-3D</div>
   <div class="stats" id="stats"></div>
   <div class="hud-flight" id="flightHud">Height 0 m · Speed 0 mph</div>
+
   <button class="mini-btn" id="btnAudio" aria-label="Toggle audio">🔊</button>
 
   <div class="controls">
@@ -41,11 +51,13 @@
       <button class="ctrl-btn" id="btnLeft" aria-label="Turn left">↺</button>
       <button class="ctrl-btn" id="btnRight" aria-label="Turn right">↻</button>
     </div>
+
     <div class="pad thrust">
       <div class="pad-col">
         <button class="ctrl-btn small" id="btnUp" aria-label="Climb">▲</button>
         <button class="ctrl-btn small" id="btnDown" aria-label="Descend">▼</button>
       </div>
+
       <div class="pad-col">
         <button class="ctrl-btn" id="btnForward" aria-label="Throttle">⏩</button>
         <button class="ctrl-btn small" id="btnBackward" aria-label="Brake">⏪</button>
@@ -55,19 +67,57 @@
 
   <script>
     (function () {
-      const show = (tag, msg) => {
-const el = document.getElementById('stats');
-        if (el) el.textContent = tag + ': ' + msg;
+      const showError = (title, value) => {
+        let panel = document.getElementById('startupError');
+
+        if (!panel) {
+          panel = document.createElement('div');
+          panel.id = 'startupError';
+          panel.style.cssText =
+            'position:fixed;' +
+            'inset:0;' +
+            'z-index:9999;' +
+            'padding:24px;' +
+            'background:#071426;' +
+            'color:#ffb4b4;' +
+            'font:14px monospace;' +
+            'overflow:auto;' +
+            'white-space:pre-wrap;';
+          document.body.appendChild(panel);
+        }
+
+        const detail =
+          value && (value.stack || value.message)
+            ? (value.stack || value.message)
+            : String(value);
+
+        panel.textContent = title + '\n\n' + detail;
       };
 
-      window.addEventListener('error', function (e) {
-        show('ERR', e.message || e.error || e);
+      window.addEventListener('error', function (event) {
+        showError('JavaScript error', event.error || event.message);
       });
 
-      window.addEventListener('unhandledrejection', function (e) {
-        const r = e.reason;
-        show('ERR', (r && (r.stack || r.message)) || r);
+      window.addEventListener('unhandledrejection', function (event) {
+        showError('Unhandled promise rejection', event.reason);
       });
+
+      try {
+        const testCanvas = document.createElement('canvas');
+        const gl =
+          testCanvas.getContext('webgl2') ||
+          testCanvas.getContext('webgl') ||
+          testCanvas.getContext('experimental-webgl');
+
+        if (!gl) {
+          showError(
+            'WebGL unavailable',
+            'This device could not create a WebGL context.'
+          );
+        }
+      } catch (error) {
+        showError('WebGL check failed', error);
+      }
     })();
   </script>
 
@@ -75,30 +125,78 @@ const el = document.getElementById('stats');
     (function () {
       const splash = document.getElementById('splash');
       if (!splash) return;
+
       const hide = () => {
         splash.classList.add('hidden');
-        setTimeout(() => { splash.style.display = 'none'; }, 650);
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 650);
       };
-      window.addEventListener('load', () => splash.classList.add('ready'), { once: true });
+
+      window.addEventListener(
+        'load',
+        () => splash.classList.add('ready'),
+        { once: true }
+      );
+
       window.addEventListener('pointerdown', hide, { once: true });
       window.addEventListener('keydown', hide, { once: true });
+
       setTimeout(hide, 4200);
     })();
   </script>
 
-  <!-- WORLD SWITCH: './js/archipelagoPreview.js' = G17 two-island archipelago · './js/gardenPreview.js' = Garden City alone · './js/main.js' = original night city -->
+  <!--
+    Available entry points:
+    ./js/archipelagoPreview.js — two-island archipelago
+    ./js/gardenPreview.js     — Garden City alone
+    ./js/main.js              — original night city
+  -->
   <script type="module">
     const ENTRY = './js/archipelagoPreview.js';
-    import(ENTRY).then(function (m) {
-      if (typeof m.startGardenPreview === 'function') return m.startGardenPreview();
-    }).catch(function (e) {
-      const el = document.getElementById('stats');
-      const msg = (e && (e.message || e.stack)) || String(e);
-      if (el) el.textContent = 'ERR: ' + msg;
+
+    try {
+      const module = await import(ENTRY);
+
+      if (typeof module.startGardenPreview !== 'function') {
+        throw new Error(
+          'The entry module does not export startGardenPreview.'
+        );
+      }
+
+      await module.startGardenPreview();
+    } catch (error) {
+      console.error(error);
+
+      let panel = document.getElementById('startupError');
+
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'startupError';
+        panel.style.cssText =
+          'position:fixed;' +
+          'inset:0;' +
+          'z-index:9999;' +
+          'padding:24px;' +
+          'background:#071426;' +
+          'color:#ffb4b4;' +
+          'font:14px monospace;' +
+          'overflow:auto;' +
+          'white-space:pre-wrap;';
+        document.body.appendChild(panel);
+      }
+
+      const detail =
+        error && (error.stack || error.message)
+          ? (error.stack || error.message)
+          : String(error);
+
+      panel.textContent =
+        'Application startup failed\n\n' + detail;
+
       const splash = document.getElementById('splash');
       if (splash) splash.style.display = 'none';
-    });
+    }
   </script>
-
 </body>
 </html>
