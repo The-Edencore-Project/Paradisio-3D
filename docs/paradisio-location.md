@@ -742,3 +742,33 @@ That’s it.
 Top half you’ve got.
 
 This is the rest.
+
+## CODER START POSITION
+
+Status: READY FOR REVIEW
+
+The lead coder has enough information to begin.
+
+Permitted:
+- Artistic licence
+- Atmosphere
+- Terrain styling
+- Neon / brutalist details
+- General composition
+- Suggested roads and bridges
+
+NOT permitted without approval:
+- Changing Survey IDs
+- Moving confirmed positions
+- Changing the bank
+- Declaring geology
+- Inventing final shorelines
+- Treating provisional figures as final
+
+Rule:
+Survey = fixed reference
+Artistic licence = visual interpretation
+Individual Survey = still required
+
+Artistic work does NOT replace survey data.
+
