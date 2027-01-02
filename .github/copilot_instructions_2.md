@@ -72,3 +72,11 @@ Preserve previous code through Git history.
 Never discard unfinished work.
 
 Follow Controlled Organic Development.
+
+Finish every coding task with 4 clear lines
+
+COMMIT: <SHA>
+BRANCH: main
+APK BUILD: <run number and status>
+ARTIFACT: <download name>
+
