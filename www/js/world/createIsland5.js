@@ -1,6 +1,6 @@
 // www/js/world/createIsland5.js
 // Paradisio-3D — Island 5: opposite Island 4, across Garden City.
-// A steampunk, 5000 m five-peaked mountain island.
+// A steampunk, 300 m five-peaked mountain island.
 
 import * as THREE from 'three';
 
