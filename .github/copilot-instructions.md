@@ -16,6 +16,19 @@ The other instruction files remain in place.
 
 If another file conflicts with this file, protect existing functionality and report the conflict in the final report.
 
+## Founding Statement
+
+Read first: docs/founding-statement.md
+
+The Founding Statement is the heart of Paradisio.
+
+It defines what the project is.
+
+If any task conflicts with the Founding Statement, protect the core experience and report the conflict.
+
+The Director remains the final authority.
+
+
 ## Authority and Purpose
 
 Paradisio-3D is a mobile-first, modular Three.js/Capacitor five-island archipelago game.
