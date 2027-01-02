@@ -22,7 +22,7 @@ Playtest logs are OK... Some panaramic views from heights of 3000 or 4000 metres
 
 Triangle count and other metrics are OK... We are pushing the limits but even the chopper juddering actually adds atmosphere to game. 
 
-### Copilot Observation
+### 👾 Copilot Observation
 
 Date: 2027-01-02
 
