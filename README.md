@@ -60,4 +60,4 @@ Paradisio-3D/
 │   └── index.html
 ├── capacitor.config.json
 ├── package.json
-└── vite.config.js
+└── 
