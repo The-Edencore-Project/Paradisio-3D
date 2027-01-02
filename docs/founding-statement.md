@@ -262,24 +262,6 @@ That’s the foundation.
 Everything else follows.
  
 —
- 
-Drop it here
- 
- docs/founding-statement.md 
- 
-Then at the very top of  copilot-instructions.md :
- 
-markdown  
-## Founding Statement
 
-Read first: docs/founding-statement.md
-
-The Founding Statement is the heart of Paradisio.
-
-It defines what the project is.
-
-If any task conflicts with the Founding Statement, protect the core experience and report the conflict.
-
-The Director remains the final authority.
  
  
