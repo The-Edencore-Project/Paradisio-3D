@@ -125,3 +125,42 @@ The archipelago remains the hero.
 Do not change the creative direction.
 
 — End
+
+## Diagnostic HUD
+
+Add a toggleable DEBUG section to the existing HUD.
+
+Do not replace the existing readouts.
+
+Display:
+
+- FPS
+- Frame time
+- Tris
+- Draw calls
+- CPU frame time (if available)
+- GPU frame time (if available)
+- Active lights
+- Shadow-casting lights
+- Transparent object count
+- Post-processing state
+- Render scale
+- Memory (if available)
+
+Only display a true fill-rate figure if the device and Unity version support it reliably.
+
+If a true fill-rate metric is unavailable, display:
+
+Fill: N/A
+
+Do not estimate and label it as fact.
+
+Throttle updates to approximately 2–4 times per second.
+
+Keep the diagnostic HUD disabled by default.
+
+Do not change the world, lighting, water, or visual result.
+
+This task is diagnostics only unless the Director gives further instruction.
+
+Report whether CPU and GPU timings are actually available on the test device.
