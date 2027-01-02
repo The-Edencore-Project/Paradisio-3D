@@ -1,641 +1,401 @@
-# PARADISIO-3D — Copilot Instructions
+# Paradisio-3D | GitHub Copilot Instructions
 
-## Project
-PARADISIO-3D is a modular Three.js open-world archipelago helicopter game in `www/js/`.
-The repository owner acts as the **director**, not a coder. Issues and playtest notes are written in plain English.
+## Authority and Purpose
 
-## Code Structure
-- **World builders:** `www/js/world/create*.js`
-  - Examples: `createIsland.js`, `createHelipads.js`, `createCauseway.js`, `createBuildings.js`, `createRoads.js`, `createNightLife.js`, `createNeon.js`, `createParticles.js`
-- **Gameplay systems:** `www/js/flight/`, `www/js/combat/`, `www/js/cockpit/`, `www/js/hud/`
-- **Core/helpers:** `www/js/main.js`, `map-loader.js`, `map-entity.js`, `route-runner.js`, `budgetGuard.js`, `audioConfig.js`, `dialogue.js`
+Paradisio-3D is a mobile-first, modular Three.js/Capacitor five-island archipelago game.
 
-## Project Rules
-Follow existing repository docs where relevant:
-- `GROUNDRULES.md`
-- `OPTIMISATIONS.md`
-- `Directors_Notes.md`
-- `Game_Diary.md`
+Dan is the director and playtester, not the coder.
+
+Interpret plain-English playtest notes, locate the responsible code independently, and recommend the single best justified implementation.
+
+Preserve the working game.
+
+**Working principle:**
+
+> Build what makes sense now. Connect it intelligently. Let the world evolve.
+
+## Read First
+
+Follow:
+
 - `COLLAB.md`
+- `GROUNDRULES.md`
+- Relevant existing project documentation.
 
-## Performance Budget
-Target smooth mobile/tablet playtesting:
-- Approx **40–50 FPS**
-- Around **457k–469k triangles**
-- Around **188–189 draw calls**
-- Prefer `InstancedMesh`, merged static geometry, LOD, culling, object pooling, and proper `.dispose()` when modifying world builders.
-- Do not add heavy assets or unbudgeted geometry without noting the performance impact.
+Inspect actual code before trusting an outdated README or draft.
 
-## Procedural Generation (Critical)
-- The entire game/world is **procedurally generated in code** (terrain, islands, roads, causeways, helipads, buildings, props, lights, crowd, etc.).
-- Do **not** assume external 3D models, textures, or asset files exist unless they are already present in the repository.
-- Do **not** replace procedural systems with hardcoded meshes, static layouts, or external asset loads.
-- Preserve deterministic/seeded generation wherever it exists so playtest bugs remain reproducible.
-- Keep generation algorithms modular and aligned with existing `create*.js` patterns and `map-loader.js` / `budgetGuard.js`.
-- Watch performance inside generation loops:
-  - Avoid creating excessive unique geometries/materials.
-  - Prefer `InstancedMesh`, shared materials, merged static geometry, LOD, and culling.
-  - Respect the existing budget (~40–50 FPS, ~460k tris, ~189 draw calls).
-  - Dispose or reuse temporary objects when regenerating/reloading.
-- If fixing a visual or gameplay bug, adjust the procedural rule/parameter rather than adding one-off static patches.
+Consult these documents where present:
 
-## Director Workflow (No File Knowledge Required)
-- The repository owner is a non-coder director who playtests the APK and reports issues in plain English.
-- Issues will **NOT** name files, functions, classes, or code terms.
-- You must search the repository to locate the responsible procedural code yourself.
-- Start by mapping the symptom to likely systems under `www/js/world/`, `www/js/flight/`, `www/js/combat/`, `www/js/cockpit/`, `www/js/hud/`, and `main.js` / `map-loader.js`.
-- Do not ask the director to choose a file unless the request is genuinely impossible to diagnose.
-- In the PR description, clearly state in plain English which files you found and changed, and what the player should notice differently in the next APK.
+- `CONTROLLED_ORGANIC_DEVELOPMENT.md`
+- `Directors_Notes.md`
+- Relevant documentation in `docs/`.
 
-## How Playtest Issues Are Written
-The director will describe:
-- What they were doing in the game
-- What looked/sounded/felt wrong
-- What they expected instead
-- Whether it happens always, sometimes, or in a specific place/mode
-- Optional screenshot or video
+Resolve conflicting guidance by protecting existing functionality and reporting the conflict.
 
-Treat these as player-facing symptoms, not technical specs. Diagnose the procedural cause and fix it in the generator/system logic rather than adding a one-off patch.
+Do not assume proposed features already exist.
 
-## How to Handle Issues
-- Treat each issue as a scoped director playtest note.
-- Change only the files needed for the requested fix.
-- Preserve existing imports, exports, function names, and module contracts unless the issue explicitly asks to change them.
-- Do not rewrite unrelated files.
-- Do not produce giant full-repo rewrites.
-- If the request is ambiguous or requires an architecture change, ask a short clarifying question in the PR/issue instead of guessing.
+## Active Architecture
 
-## Build & Verification
-- Keep the existing `.github` APK build workflow green.
-- Run available checks/builds when possible.
-- In the PR description, summarize in plain English:
-  1. What was wrong
-  2. Which files were changed
-  3. What the player should notice differently in the next APK playtest
-  4. Any performance or risk notes
+- Verify the actual HTML entry point. Recent audits identified `www/js/archipelagoPreview.js`, not `main.js`, as the active APK entry.
+- World builders live primarily in `www/js/world/create*.js`.
+- Inspect related flight, combat, cockpit, HUD and helper modules as needed.
+- Existing world data includes `www/data/world.json` and generated `www/data/garden_world.json`.
+- `map-data.json` may still have legacy consumers. Verify dependencies before changing anything.
 
-## Communication Style
-- Explain changes in plain English suitable for a non-coder director.
-- Include exact filenames changed.
-- Keep summaries short and practical for review on GitHub Mobile.
+Preserve:
 
-“Keep the change minimal — only patch the specific lines/functions causing this; do not rewrite whole files.”
+- Five-island geography.
+- Causeways and bridges.
+- Helipads.
+- Racing routes.
+- Flight boundaries.
+- Obstacle lists.
+- World identities.
+- Cyan water.
+- Volcano.
+- Temple.
+- Concentric structures.
+- Neon City.
+- Mountain formations.
+- Night atmosphere.
+- Established landmarks.
 
-Paradisio develops organically, not through rigid feature stages. Every improvement should strengthen the existing world while creating reusable opportunities for future systems. Preserve working code, favour modular additions, and continuously integrate discoveries across gameplay, AI, seeds and world systems.
+Do not remove or fundamentally alter these features unless the director explicitly requests it.
 
-# Repository Audit and Organisation
+Procedural generation is central to Paradisio.
 
-## Objective
+Reuse existing algorithms and seeded parameters.
 
-Maintain Paradisio-3D as a clean, modular, stable
-and maintainable repository.
+Do not replace procedural content with static patches or external assets without a justified, approved need.
 
-Follow the Controlled Organic Development philosophy:
+Do not assume Vite or other tools are part of the active APK pipeline merely because documentation mentions them.
 
-"Build what makes sense now.
-Connect it intelligently.
-Let the world evolve."
+Inspect the actual workflow and package configuration.
 
-## 1. Continuous Repository Awareness
+## Director-Led Issue Handling
 
-Before making significant code changes:
+Dan reports what he saw, expected, heard or felt during APK playtesting, often without file names.
 
-- Inspect the relevant repository structure.
-- Identify existing implementations before creating new ones.
-- Check for duplicate functionality.
-- Verify imports and dependencies.
-- Identify opportunities for safe code reuse.
-- Preserve established naming conventions.
+GitHub Copilot must:
 
-Do not reorganise unrelated files unnecessarily.
+1. Understand the reported symptom.
+2. Locate the responsible modules.
+3. Identify the underlying cause.
+4. Select the strongest justified correction.
+5. Make the smallest coherent change.
+6. Preserve existing functionality.
+7. Validate the result.
 
-## 2. Repository Structure Audit
+Preserve existing imports, exports, contracts and unrelated behaviour.
 
-Periodically review:
+Do not ask Dan to choose implementation files.
 
-- Directory organisation.
-- File and folder naming.
-- JavaScript module boundaries.
-- JSON configuration and data files.
-- Documentation organisation.
-- Build and deployment configuration.
-- Generated files and dependencies.
-- Unused or obsolete code.
+Ask questions only when essential information cannot be established.
 
-Distinguish confirmed problems from suspected issues.
+## Controlled Organic Development and Code Recycling
 
-## 3. World Foundation Protection
+**Core principle:**
 
-The World Foundation is the current priority.
+> Search first. Reuse second. Extend third. Create only when necessary.
 
-Before modifying world-related files:
+Reuse existing:
 
-- Inspect existing world-generation modules.
-- Verify whether world.json exists.
-- Determine how world data is currently loaded.
-- Check dependencies on map-data.json.
-- Preserve working island, road, water,
-  building and atmosphere systems.
-
-Never introduce competing sources of world data.
-
-## 4. Safe File Organisation
-
-When restructuring is justified:
-
-1. Identify affected files.
-2. Locate all references and imports.
-3. Determine the smallest safe change.
-4. Rename or relocate files.
-5. Update affected references.
-6. Update configuration and documentation.
-7. Run relevant tests and build checks.
-8. Report the results.
-
-Avoid unnecessary rewrites.
-
-## 5. Build System Protection
-
-Preserve compatibility with:
-
-- Three.js
-- Vite
-- Capacitor
-- GitHub Actions
-- Android APK builds
-
-Check relevant configuration files before
-moving source files or generated assets.
-
-Do not manually modify generated dependencies
-unless the build process explicitly requires it.
-
-## 6. AI, Seeds and Gameplay Architecture
+- Geometry.
+- Instancing.
+- Animations.
+- Navigation.
+- Event handling.
+- Vehicle utilities.
+- Character actions.
+- Seed recipes.
 
 Maintain clear separation between:
 
-- User interaction
-- AI decision-making
-- Seed-driven events
-- Deterministic game systems
-- Shared world state
-- Persistent event memory
+1. User interaction.
+2. AI decisions.
+3. Seed event recipes.
+4. Deterministic rules.
+5. Shared world state.
+6. Persistent event memory.
 
-Avoid duplicate systems and circular dependencies.
+These systems should remain separate but interoperable.
 
-Prefer reusable components and clearly
-defined interfaces.
+AI may select eligible activities.
 
-## 7. Documentation Maintenance
+Deterministic code validates:
 
-Keep documentation aligned with actual code.
+- Physics.
+- Landing.
+- Collision.
+- Permissions.
+- Other fundamental game rules.
 
-Relevant documents include:
+Do not build a giant master seed.
 
-- CONTROLLED_ORGANIC_DEVELOPMENT.md
-- PARADISIO_CONTEXTUAL_ACTIONS.md
-- MAP_DESIGN.md
-- NEON_AND_FLIGHT.md
+Prefer reusable actions and small, data-driven recipes.
 
-Check whether these documents exist before
-referencing or updating them.
+Character and world memory updates are not neural-network retraining.
 
-Document important architectural decisions.
+Avoid:
 
-## 8. Change Safety
+- Speculative abstractions.
+- Duplicate engines.
+- Unrelated refactoring.
+- Routine full-repository audits for small tasks.
+- Unnecessary replacement of working systems.
 
-Never delete or replace working functionality
-merely to improve repository appearance.
+## Performance and Diagnostics
 
-Before deleting a file:
+Aim for smooth mobile playtesting.
 
-- Verify its references.
-- Check build dependencies.
-- Confirm whether it is generated.
-- Establish that removal is safe.
+Previously reported reference figures:
 
-Use version control to preserve rollback options.
+| Metric | Reference |
+|---|---|
+| FPS | Approximately 40–50 |
+| Triangles | Approximately 457,000–469,000 |
+| Draw calls | Approximately 188–189 |
 
-## 9. Audit Reporting
+These are historical observations, not universal caps or verified current results.
 
-For each repository audit, report:
+Measure the current APK before optimisation.
 
-### Repository Health
-- Confirmed structural issues.
-- Duplicate or obsolete files.
-- Broken references.
-- Build configuration concerns.
+### Preferred Optimisation Methods
 
-### Recommended Improvements
-- Files requiring relocation.
-- Naming inconsistencies.
-- Opportunities for modularisation.
-- Documentation improvements.
+- Profiling.
+- Instanced geometry.
+- Shared materials.
+- Batching.
+- Appropriate Level of Detail (LOD).
+- Culling.
+- Object pooling.
+- Disposal of obsolete resources.
 
-### Changes Made
-- Files created.
-- Files renamed.
-- Files moved.
-- Files deleted.
-- References updated.
+Investigate:
 
-### Validation
-- Tests executed.
-- Build results.
-- Remaining warnings.
-- Unverified assumptions.
+- Draw calls.
+- Frame time.
+- Rendering resolution.
+- Fill-rate pressure.
+- Lighting.
+- Shadows.
+- Water.
+- CPU and GPU workload.
+- Memory.
 
-## 10. Development Philosophy
+**Never improve FPS by silently removing the world.**
 
-There are never two or more options.
-There is only the best option.
+Preserve the volcano, temple, buildings, water, neon, landmarks and established visual identity.
 
-Recommend the strongest justified approach
-rather than presenting unnecessary alternatives.
+### Diagnostic HUD
 
-Do not make speculative architectural changes.
+When specifically requested, add a toggleable DEBUG section.
 
-Preserve working functionality.
+It must:
 
-Prioritise maintainability, reliability
-and incremental improvement.
+- Be disabled by default.
+- Preserve existing HUD readouts.
+- Update approximately 2–4 times per second.
+- Avoid unnecessary performance overhead.
 
-## Final Principle
+Display supported metrics:
 
-A cleaner repository must also be
-a safer and more reliable repository.
+- FPS.
+- Frame time.
+- Rendered triangles.
+- Draw calls.
+- CPU timing.
+- GPU timing.
+- Active lights.
+- Shadow-casting lights.
+- Transparent objects.
+- Post-processing state.
+- Render scale.
+- Memory.
 
-Audit intelligently.
-Change selectively.
-Validate thoroughly.
+Display `N/A` when measurements are unavailable.
 
-## Full Repository Audit Requirement
+Never invent fill-rate or GPU timing measurements.
+
+Paradisio uses **Three.js, not Unity**.
+
+A diagnostics-only request does not authorise visual or performance changes.
+
+## Repository Audits and Safe Organisation
+
+Inspect the relevant repository scope before coding.
 
 When explicitly requested to perform a full audit:
 
-1. Enumerate all repository files and directories.
-2. Inspect all tracked source code and configuration files.
-3. Review imports, dependencies and file references.
-4. Examine GitHub Actions workflows.
-5. Identify generated files and build artifacts.
-6. Check documentation against actual implementations.
-7. Verify the active world-data architecture.
-8. Identify duplicate, unused or obsolete files.
-9. Report files that could not be inspected.
-10. Do not claim complete coverage unless verified.
+1. Inventory tracked files.
+2. Inspect imports and dependencies.
+3. Examine relevant documentation.
+4. Identify generated files.
+5. Review build workflows.
+6. Identify duplicate functionality.
+7. Report confirmed defects.
+8. Separate confirmed findings from suspicions.
+9. Disclose files that could not be inspected.
+10. Produce an audit report before broad restructuring.
 
-Produce an audit report before making structural changes.
+Do not rename, move or delete files until references and build dependencies have been checked.
 
-Do not delete, rename or relocate files
-until their dependencies have been checked.
+Do not perform destructive cleanup without verifying that the target is generated and safe to remove.
 
-Preserve all working functionality.
+**A cleaner repository must also be a safer repository.**
 
-Of course, Dan! 🌴🙏
+## Project Memory and Documentation
 
-Here's the complete **Persistent Project Memory** guidance for Paradisio-3D, ready to copy into:
+The repository, not a previous chat, is persistent project memory.
 
-`.github/copilot-instructions.md`
+At the beginning of meaningful tasks:
 
----
+- Read relevant instructions.
+- Inspect existing implementations.
+- Review applicable architectural decisions.
+- Check known warnings.
+- Identify reusable components.
 
-# Persistent Project Memory
+After substantial changes, record:
 
-**Project:** Paradisio-3D  
-**Intended location:** Add this section to `.github/copilot-instructions.md`  
-**Principle:** The repository remembers. Copilot retrieves, reasons, and records.
+- Architectural decisions.
+- Changed files.
+- Validation performed.
+- Known risks.
+- Future reuse opportunities.
 
-## Objective
+Keep proposed concepts separate from implemented features.
 
-Maintain reliable, persistent project knowledge across GitHub Copilot sessions, contributors, and development changes. Do not rely on conversation history or model context as the sole record of decisions.
+Mark superseded decisions rather than silently erasing their history.
 
-Follow **Controlled Organic Development**: build what makes sense now, connect it intelligently, and preserve what already works.
+Never store credentials or secrets in documentation.
 
-## 1. Sources of Project Knowledge
+### Geographical Research
 
-Use repository files as the durable record:
+Geographical research and the proposed five-peak bank belong in:
 
-- **Source code and configuration:** Authoritative for current implemented behaviour.
-- **Tests and build workflows:** Evidence of expected behaviour and validation.
-- **Design documents:** Intended architecture, vision, and planned features.
-- **Decision records:** Why significant choices were made and what alternatives were rejected.
-- **Project status notes:** Confirmed work, open issues, and next integration opportunities.
+`docs/paradisio-location.md`
 
-Do not treat a design proposal as proof that a feature exists.
+Or a clearly labelled draft if the master does not exist.
 
-If documentation conflicts with code, inspect the implementation, report the discrepancy, and update the documentation only when justified.
+Its coordinates, distances, polygons and geological interpretations remain preliminary and unverified.
 
-## 2. At the Start of a Coding Task
+Preserve survey IDs.
 
-1. Read relevant instructions and project documentation.
-2. Inspect the affected source files, configuration, and tests.
-3. Search for existing implementations before creating new systems.
-4. Identify relevant prior decisions and unresolved warnings.
-5. Distinguish confirmed facts from assumptions and future ideas.
-6. State the smallest safe, useful change.
+Distinguish between:
 
-Retrieve relevant material selectively; do not assume the entire repository fits in a model's active context.
+- Peak envelope.
+- Nominated bank.
+- Individual landmasses.
+- World edge.
 
-## 3. During Development
+Do not present speculative geology or fictional lore as established fact.
 
-- Preserve stable systems and established interfaces.
-- Keep the World Foundation protected while it is being stabilised.
-- Connect user interaction, AI decisions, seeds, and deterministic rules through clear interfaces and shared world state.
-- Prefer reusable components and data-driven configuration where appropriate.
-- Record architectural discoveries that could help future work.
-- Never silently replace established decisions with speculative designs.
+Refer to the dedicated location document rather than duplicating large survey tables inside these instructions.
 
-## 4. After a Meaningful Change
+## Direct-to-APK Delivery
 
-Update the relevant persistent records with:
+Dan prefers a simple mobile development workflow.
 
-- What changed and which files were affected.
-- Why the change was chosen.
-- What existing behaviour must remain intact.
-- Tests and builds actually run, with results.
-- Known limitations and warnings.
-- Reusable patterns and future extension points.
+**No unnecessary feature branches or pull requests.**
 
-Do not claim tests passed unless they were executed.
+### Required Workflow
 
-Keep records concise and factual.
+1. Inspect and edit the smallest relevant code surface.
+2. Run available syntax, integration and performance checks.
+3. Report checks that could not be completed.
+4. Preserve unfinished work and existing Git history.
+5. Synchronise safely with the latest `origin/main`.
+6. Resolve conflicts without losing existing work.
+7. Commit validated changes directly to `main` when permissions and repository protections allow.
+8. Push completed changes to GitHub.
+9. Verify GitHub Actions builds the pushed commit.
+10. Confirm the APK artifact exists.
+11. Report the build result.
+12. Dan performs the final Android playtest.
 
-## 5. Decision Records
+### Mandatory Safeguards
 
-For significant architecture or behaviour decisions, use this template in an appropriate project document or decision-log entry:
+Never:
 
-```markdown
-### Decision: <short title>
+- Force-push unnecessarily.
+- Bypass repository hooks.
+- Discard unfinished work.
+- Leave completed work solely in a temporary clone.
+- Create unnecessary branches.
+- Create duplicate repository copies.
+- Claim an APK is ready before the build succeeds.
 
-- Date: <date recorded>
-- Status: Proposed | Accepted | Superseded
-- Context: <problem and existing behaviour>
-- Decision: <chosen approach>
-- Reason: <why it is the best current option>
-- Systems affected: <files and modules>
-- Validation: <checks actually performed>
-- Risks / warnings: <known concerns>
-- Future extension: <safe integration opportunity>
+If repository protections prevent direct commits, report the limitation rather than bypassing safeguards.
+
+**A successful build is not proof of correct gameplay.**
+
+Dan's on-device playtest provides the final verification.
+
+## Communication and Completion
+
+Keep reports:
+
+- Short.
+- Calm.
+- Practical.
+- Written in plain English.
+- Suitable for GitHub Mobile.
+
+Explain:
+
+1. What was wrong.
+2. What changed.
+3. Which files were modified.
+4. What tests were performed.
+5. Any performance effects.
+6. Whether visual identity was preserved.
+7. Remaining warnings.
+
+Never claim success without evidence.
+
+### Mandatory Completion Report
+
+Finish every coding task with:
+
+```text
+COMMIT: <SHA or not committed>
+
+BRANCH: main (or actual branch)
+
+APK BUILD: <run ID, status, or not run>
+
+ARTIFACT: <exact name or unavailable>
 ```
 
-If a decision changes, mark the old one **Superseded** and link to the replacement instead of erasing its history.
+### Completion Definitions
 
-## 6. Paradisio-Specific Memory Priorities
+**Code complete:** Changes are committed and pushed.
 
-Preserve the distinction between:
+**Build complete:** GitHub Actions successfully produces the APK.
 
-- **World Foundation:** The five-island environment and its stable world-building systems.
-- **User interaction:** Player-controlled participation or observation.
-- **AI:** Contextual decisions within game constraints.
-- **Seeds:** Reusable recipes for events, conversations, and animations.
-- **Deterministic code:** Physics, collision, landing conditions, permissions, and validation.
-- **Event memory:** Persistent consequences and character/world state, not automatic neural-network retraining.
+**Playtest verified:** Dan confirms the feature works on his Android device.
 
-Verify whether `www/data/world.json` exists and is used before treating it as authoritative.
+These are separate milestones.
 
-Check dependencies on legacy `map-data.json` before modifying or removing it.
+## Final Development Principles
 
-## 7. Repository Organisation
+**There are never two or more options. There is only the best option.**
 
-Prefer these locations where the files actually exist or are deliberately created:
+Recommend the strongest justified approach rather than presenting unnecessary alternatives.
 
-- `.github/copilot-instructions.md`: Concise standing coding guidance.
-- `docs/CONTROLLED_ORGANIC_DEVELOPMENT.md`: Development philosophy.
-- `docs/PARADISIO_CONTEXTUAL_ACTIONS.md`: Proposed contextual-action design.
-- `docs/`: Architecture notes, decision records, and project status.
+Preserve working functionality.
 
-Avoid copying large conversation transcripts into standing instructions.
+Prioritise maintainability, reliability and incremental improvement.
 
-Summarise confirmed decisions and link to fuller documents.
+Build what makes sense now.
 
-Keep speculative discussions clearly labelled.
+Connect it intelligently.
 
-## 8. Context and Continuity Safeguards
+Let the world evolve.
 
-- Repository indexing or file access does not mean every file is in the active context window.
-- Do not assume earlier chat sessions are available.
-- Re-read relevant files when starting new work or when uncertain.
-- If an important fact cannot be verified, say so.
-- Never describe project memory as automatic neural-network training.
-- Do not store credentials, tokens, personal secrets, or sensitive user data in project-memory documents.
+### Final Rule
 
-## 9. Completion Report
-
-At the end of a significant task, report:
-
-1. **Implemented:** What actually changed.
-2. **Verified:** What was tested or inspected.
-3. **Memory updated:** Which documentation or decisions were recorded.
-4. **Outstanding:** Warnings, assumptions, and next integration opportunities.
-
-## Final Principle
-
-**The repository remembers the project. The context window holds the current work. Copilot uses both to make informed decisions.**
-
-Project memory should become richer as Paradisio evolves, without becoming a dumping ground for unverified ideas or obsolete instructions.
+**Code complete ≠ Build complete ≠ Playtest verified.**
 
 ---
-
-💙 **Dan, the important change here is continuity.**
-
-This guidance tells GC to consult the repository before coding, document meaningful changes afterwards, and preserve the reasoning behind architectural decisions.
-
-That helps prevent repeated work and contradictory implementations as Paradisio develops.
-
-It also keeps speculative ideas separate from confirmed functionality, which is especially important for your evolving AI and seed systems.
-
-# PARADISIO-3D: CODE RECYCLING AND REUSE
-
-## Objective
-
-Maximise the reuse of existing code, components,
-animations, data structures and game systems.
-
-Before creating new functionality, investigate
-whether existing functionality can be reused,
-extended, adapted or combined.
-
-Follow Controlled Organic Development.
-
-## 1. Reuse Before Creation
-
-Before writing new code:
-
-- Search the repository for similar functionality.
-- Inspect existing modules and dependencies.
-- Identify reusable functions and components.
-- Check whether existing code can be extended.
-- Avoid duplicating established behaviour.
-- Prefer small improvements over unnecessary rewrites.
-
-Never create a replacement system without
-understanding the existing implementation.
-
-## 2. Identify Reusable Systems
-
-Prioritise reuse across:
-
-- World generation
-- Island infrastructure
-- Buildings and scenery
-- Roads and transport
-- Flight controls
-- Vehicle behaviour
-- Character animations
-- AI decision-making
-- Seed recipes
-- Event handling
-- Persistent memory
-- User interactions
-
-Design reusable components that can support
-multiple activities across Paradisio's five islands.
-
-## 3. Recycle Animations
-
-Maintain reusable animation actions.
-
-Examples:
-
-- Walk
-- Run
-- Sit
-- Stand
-- Greet
-- Hug
-- Talk
-- Listen
-- Enter vehicle
-- Exit vehicle
-- Pick up object
-
-Animations should not be duplicated for
-individual characters unnecessarily.
-
-Seed recipes should reference reusable
-animations rather than recreate them.
-
-## 4. Recycle Gameplay Logic
-
-Identify mechanics shared between:
-
-- Racing
-- Boat racing
-- Submarine racing
-- Thunderoll operations
-- Tourism
-- NPC activities
-
-Reuse common systems where technically appropriate.
-
-Avoid forcing unrelated mechanics into
-a single overly complicated implementation.
-
-## 5. Recycle AI Behaviour
-
-Prefer shared AI utilities for:
-
-- Navigation
-- Decision-making
-- Event selection
-- Character routines
-- Contextual actions
-- Memory retrieval
-
-Allow characters and systems to use common
-behaviour components with different configurations.
-
-Do not duplicate AI engines unnecessarily.
-
-## 6. Recycle Seed Components
-
-Treat seeds as reusable event recipes.
-
-Separate:
-
-- Triggers
-- Conditions
-- Participants
-- Animations
-- Dialogue
-- Outcomes
-- Memory updates
-
-Allow different seeds to reuse the same
-underlying actions and interaction systems.
-
-Do not create a giant master seed.
-
-## 7. Data-Driven Reuse
-
-Prefer configurable systems where appropriate.
-
-Use validated JSON configuration for:
-
-- World objects
-- Character attributes
-- Behaviour parameters
-- Seed definitions
-- Event conditions
-- Vehicle configuration
-
-Keep fundamental game rules in code.
-
-Do not create competing sources of truth.
-
-## 8. Safe Refactoring
-
-When reusable code is discovered:
-
-1. Identify all existing uses.
-2. Examine dependencies.
-3. Preserve current behaviour.
-4. Extract reusable functionality.
-5. Update references.
-6. Test affected systems.
-7. Document the improvement.
-
-Do not refactor unrelated code merely
-to make the repository appear cleaner.
-
-## 9. Code Recycling Register
-
-During significant development tasks,
-identify opportunities for future reuse.
-
-Record:
-
-- Existing component
-- Current purpose
-- Potential additional uses
-- Required modifications
-- Dependencies
-- Risks
-- Recommended priority
-
-Avoid implementing speculative improvements
-without a clear current benefit.
-
-## 10. Development Principle
-
-There are never two or more options.
-There is only the best option.
-
-Prefer the strongest justified implementation.
-
-Do not duplicate what already works.
-
-Do not rewrite what can be extended safely.
-
-Do not introduce abstractions without
-a demonstrated need.
-
-## Final Rule
-
-SEARCH FIRST.
-REUSE SECOND.
-EXTEND THIRD.
-CREATE ONLY WHEN NECESSARY.
-
-Every improvement should strengthen
-the existing Paradisio world.
