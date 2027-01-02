@@ -7,6 +7,9 @@ const DEFAULT_SEED = 3032027;
 const BUILDING_COUNT = 42;
 const HUT_COUNT = 12;
 const BEACON_COUNT = 9;
+const KERB_WIDTH = 0.4;
+const BUILDING_SETBACK = 8;
+const ROAD_LIFT = 0.14;
 
 const NEON = [
   0xff36c8, // pink
@@ -63,25 +66,372 @@ function makeGlowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function addRoadQuad(positions, indices, a, b, width) {
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const length = Math.hypot(dx, dz);
+function ellipsePoint(rx, rz, angle) {
+  return {
+    x: Math.cos(angle) * rx,
+    z: Math.sin(angle) * rz
+  };
+}
 
-  if (length < 0.01) return;
+function pushUpwardTriangle(positions, indices, a, b, c) {
+  const ax = positions[a * 3];
+  const az = positions[a * 3 + 2];
+  const bx = positions[b * 3];
+  const bz = positions[b * 3 + 2];
+  const cx = positions[c * 3];
+  const cz = positions[c * 3 + 2];
+  const normalY = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
 
-  const nx = (-dz / length) * width * 0.5;
-  const nz = (dx / length) * width * 0.5;
+  if (normalY >= 0) indices.push(a, b, c);
+  else indices.push(a, c, b);
+}
+
+function appendOffsetRibbon(positions, indices, points, offsetA, offsetB, y, closed) {
+  const count = points.length;
+  if (count < 2) return;
+
   const base = positions.length / 3;
 
-  positions.push(
-    a.x + nx, a.y, a.z + nz,
-    a.x - nx, a.y, a.z - nz,
-    b.x - nx, b.y, b.z - nz,
-    b.x + nx, b.y, b.z + nz
-  );
+  for (let i = 0; i < count; i++) {
+    const previous = points[closed ? (i - 1 + count) % count : Math.max(i - 1, 0)];
+    const next = points[closed ? (i + 1) % count : Math.min(i + 1, count - 1)];
+    let tx = next.x - previous.x;
+    let tz = next.z - previous.z;
+    const length = Math.hypot(tx, tz) || 1;
+    tx /= length;
+    tz /= length;
 
-  indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    const nx = -tz;
+    const nz = tx;
+    positions.push(
+      points[i].x + nx * offsetA, y, points[i].z + nz * offsetA,
+      points[i].x + nx * offsetB, y, points[i].z + nz * offsetB
+    );
+  }
+
+  const segmentCount = closed ? count : count - 1;
+
+  for (let i = 0; i < segmentCount; i++) {
+    const next = (i + 1) % count;
+    const a = base + i * 2;
+    const b = a + 1;
+    const c = base + next * 2;
+    const d = c + 1;
+    pushUpwardTriangle(positions, indices, a, b, c);
+    pushUpwardTriangle(positions, indices, b, d, c);
+  }
+}
+
+function createRoadNetwork(island3, topY) {
+  const centre = island3.zone;
+  const paths = [];
+
+  function addPath(id, localPoints, {
+    width,
+    pavementWidth,
+    closed = false,
+    transitCorridor = false
+  }) {
+    const points = localPoints.map((point) => new THREE.Vector3(
+      centre.x + point.x,
+      topY + ROAD_LIFT,
+      centre.z + point.z
+    ));
+    const curve = new THREE.CatmullRomCurve3(points, closed, 'centripetal');
+    const sampleCount = Math.max(24, Math.ceil(curve.getLength() / 18));
+    const samples = curve.getSpacedPoints(sampleCount);
+
+    if (
+      closed &&
+      samples[0].distanceToSquared(samples[samples.length - 1]) < 0.001
+    ) {
+      samples.pop();
+    }
+
+    paths.push({
+      id,
+      width,
+      pavementWidth,
+      closed,
+      transitCorridor,
+      points,
+      curve,
+      samples
+    });
+  }
+
+  const outerLoop = Array.from({ length: 32 }, (_, i) =>
+    ellipsePoint(1120, 760, (Math.PI * 2 * i) / 32)
+  );
+  addPath('lantern-loop', outerLoop, {
+    width: 26,
+    pavementWidth: 9,
+    closed: true,
+    transitCorridor: true
+  });
+
+  const innerLoop = Array.from({ length: 24 }, (_, i) =>
+    ellipsePoint(580, 390, (Math.PI * 2 * i) / 24)
+  );
+  addPath('market-loop', innerLoop, {
+    width: 18,
+    pavementWidth: 7,
+    closed: true
+  });
+
+  // Only the outer loop and causeway boulevards are future transit corridors.
+  // The road network stores their curves; no tram or rail tracks are built here.
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i) / 8;
+    const inner = ellipsePoint(580, 390, angle);
+    const outer = ellipsePoint(1120, 760, angle);
+    const middle = {
+      x: (inner.x + outer.x) * 0.5 - Math.sin(angle) * (i % 2 ? 38 : -38),
+      z: (inner.z + outer.z) * 0.5 + Math.cos(angle) * (i % 2 ? 38 : -38)
+    };
+
+    addPath(`district-link-${i + 1}`, [inner, middle, outer], {
+      width: 16,
+      pavementWidth: 6
+    });
+  }
+
+  for (const landing of island3.landings) {
+    const localLanding = {
+      x: landing.here.x - centre.x,
+      z: landing.here.z - centre.z
+    };
+    const angle = Math.atan2(localLanding.z / 760, localLanding.x / 1120);
+    const loopPoint = ellipsePoint(1120, 760, angle);
+    const dx = loopPoint.x - localLanding.x;
+    const dz = loopPoint.z - localLanding.z;
+    const length = Math.hypot(dx, dz) || 1;
+    const bend = landing.to === 'Garden City' ? 36 : -36;
+    const control = {
+      x: (localLanding.x + loopPoint.x) * 0.5 - (dz / length) * bend,
+      z: (localLanding.z + loopPoint.z) * 0.5 + (dx / length) * bend
+    };
+    const destination = landing.to === 'Garden City' ? 'garden' : 'disc';
+
+    addPath(`causeway-${destination}-boulevard`, [
+      localLanding,
+      control,
+      loopPoint
+    ], {
+      width: 20,
+      pavementWidth: 8,
+      transitCorridor: true
+    });
+  }
+
+  return paths;
+}
+
+function addRoadGeometry(group, paths, topY) {
+  const roads = { positions: [], indices: [] };
+  const pavements = { positions: [], indices: [] };
+  const kerbs = { positions: [], indices: [] };
+  const markings = { positions: [], indices: [] };
+
+  for (const path of paths) {
+    const halfRoad = path.width / 2;
+    const kerbOut = halfRoad + KERB_WIDTH;
+
+    appendOffsetRibbon(
+      roads.positions, roads.indices, path.samples,
+      halfRoad, -halfRoad, topY + ROAD_LIFT, path.closed
+    );
+
+    for (const side of [-1, 1]) {
+      appendOffsetRibbon(
+        kerbs.positions, kerbs.indices, path.samples,
+        side * halfRoad, side * kerbOut, topY + 0.48, path.closed
+      );
+      appendOffsetRibbon(
+        pavements.positions, pavements.indices, path.samples,
+        side * kerbOut,
+        side * (kerbOut + path.pavementWidth),
+        topY + 0.42,
+        path.closed
+      );
+    }
+
+    if (path.transitCorridor) {
+      appendOffsetRibbon(
+        markings.positions, markings.indices, path.samples,
+        0.45, -0.45, topY + 0.20, path.closed
+      );
+    }
+  }
+
+  function addMesh(accumulator, color, name, emissive = 0x000000) {
+    if (!accumulator.indices.length) return;
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(accumulator.positions, 3)
+    );
+    geometry.setIndex(accumulator.indices);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+
+    const mesh = new THREE.Mesh(
+      geometry,
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.94,
+        emissive,
+        emissiveIntensity: emissive ? 0.24 : 0,
+        side: THREE.DoubleSide
+      })
+    );
+    mesh.name = name;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  addMesh(roads, 0x3c424d, 'Island_3_Road_Surfaces');
+  addMesh(kerbs, 0x848076, 'Island_3_Road_Kerbs');
+  addMesh(pavements, 0x5c5952, 'Island_3_Wide_Pavements');
+  addMesh(markings, 0xffe2b0, 'Island_3_Transit_Corridor_Markings', 0xffd9a0);
+}
+
+function pointToSegmentDistanceSq(point, a, b) {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const lengthSq = dx * dx + dz * dz;
+  const t = lengthSq
+    ? Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.z - a.z) * dz) / lengthSq))
+    : 0;
+  const x = a.x + dx * t;
+  const z = a.z + dz * t;
+  return (point.x - x) ** 2 + (point.z - z) ** 2;
+}
+
+function boxCorners(point, width, depth, rotation) {
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+
+  return [
+    [-width / 2, -depth / 2],
+    [width / 2, -depth / 2],
+    [-width / 2, depth / 2],
+    [width / 2, depth / 2]
+  ].map(([x, z]) => ({
+    x: point.x + x * cos + z * sin,
+    z: point.z - x * sin + z * cos
+  }));
+}
+
+function createFrontageLots(path, count, sizeForLot, paths, coast, occupied) {
+  const lots = [];
+  const sideCounts = [Math.ceil(count / 2), Math.floor(count / 2)];
+  const otherPaths = paths.filter((other) => other.id !== path.id);
+
+  for (let sideIndex = 0; sideIndex < sideCounts.length; sideIndex++) {
+    const side = sideIndex === 0 ? 1 : -1;
+    const sideCount = sideCounts[sideIndex];
+    const slotCount = sideCount * 3 + 12;
+    const candidates = [];
+
+    for (let slot = 0; slot < slotCount; slot++) {
+      const t = (slot + 0.5) / slotCount;
+      const centreline = path.curve.getPointAt(t);
+      const tangent = path.curve.getTangentAt(t);
+      const normalX = -tangent.z;
+      const normalZ = tangent.x;
+      const { width, depth } = sizeForLot();
+      const offset =
+        path.width / 2 +
+        KERB_WIDTH +
+        path.pavementWidth +
+        BUILDING_SETBACK +
+        depth / 2;
+      const point = {
+        x: centreline.x + normalX * side * offset,
+        z: centreline.z + normalZ * side * offset
+      };
+      const rotation = Math.atan2(-tangent.z, tangent.x);
+      const corners = boxCorners(point, width, depth, rotation);
+
+      if (!corners.every((corner) => pointInPolygon(corner.x, corner.z, coast))) {
+        continue;
+      }
+
+      const clearance = Math.max(width, depth) / 2 + 4;
+      const touchesOtherRoad = otherPaths.some((otherPath) => {
+        const samples = otherPath.samples;
+        const segmentCount = otherPath.closed ? samples.length : samples.length - 1;
+
+        for (let i = 0; i < segmentCount; i++) {
+          if (
+            pointToSegmentDistanceSq(
+              point,
+              samples[i],
+              samples[(i + 1) % samples.length]
+            ) <
+            (clearance + 10) ** 2
+          ) {
+            return true;
+          }
+        }
+        return false;
+      });
+
+      if (touchesOtherRoad) continue;
+
+      candidates.push({
+        ...point,
+        width,
+        depth,
+        rotation,
+        clearance
+      });
+    }
+
+    if (candidates.length < sideCount) {
+      throw new Error(
+        `Island 3 Neon Punk: insufficient road frontage for ${path.id}`
+      );
+    }
+
+    for (let i = 0; i < sideCount; i++) {
+      const start = Math.floor((i * candidates.length) / sideCount);
+      const end = Math.floor(((i + 1) * candidates.length) / sideCount);
+      let lot = null;
+
+      for (let candidateIndex = start; candidateIndex < end; candidateIndex++) {
+        const candidate = candidates[candidateIndex];
+        const overlapsBuilding = occupied.some((other) =>
+          Math.hypot(candidate.x - other.x, candidate.z - other.z) <
+          candidate.clearance + other.clearance
+        );
+
+        if (!overlapsBuilding) {
+          lot = candidate;
+          break;
+        }
+      }
+
+      if (!lot) {
+        throw new Error(
+          `Island 3 Neon Punk: road frontage overlaps near ${path.id}`
+        );
+      }
+
+      lots.push(lot);
+      occupied.push(lot);
+    }
+  }
+
+  if (lots.length !== count) {
+    throw new Error(
+      `Island 3 Neon Punk: expected ${count} road-frontage lots, found ${lots.length}`
+    );
+  }
+
+  return lots;
 }
 
 export function createIsland3NeonPunk({
@@ -103,12 +453,18 @@ export function createIsland3NeonPunk({
     throw new Error('Island 3 Neon Punk: island3.zone is required');
   }
 
+  if (!Array.isArray(island3.landings) || island3.landings.length < 2) {
+    throw new Error('Island 3 Neon Punk: island3.landings are required');
+  }
+
   const random = seededRandom(seed);
   const group = new THREE.Group();
   group.name = `Island_3_Neon_Punk_${seed}`;
 
   const coast = island3.coast;
   const obstacles = [];
+  const roadPaths = createRoadNetwork(island3, topY);
+  addRoadGeometry(group, roadPaths, topY);
 
   const neonMaterials = NEON.map((color) =>
     new THREE.MeshBasicMaterial({ color })
@@ -123,18 +479,6 @@ export function createIsland3NeonPunk({
       emissiveIntensity: 0.22
     })
   );
-
-  const roadMaterial = new THREE.MeshStandardMaterial({
-    color: 0x191923,
-    roughness: 0.92,
-    metalness: 0.08
-  });
-
-  const roadGlowMaterial = new THREE.LineBasicMaterial({
-    color: 0x23dfff,
-    transparent: true,
-    opacity: 0.8
-  });
 
   const hutMaterial = new THREE.MeshStandardMaterial({
     color: 0x58453a,
@@ -193,82 +537,35 @@ export function createIsland3NeonPunk({
     return { x: centre.x, z: centre.z };
   }
 
-  // Dark, compact road grid. Segments are clipped against the island coastline.
-  const roadPositions = [];
-  const roadIndices = [];
-  const roadEdgePoints = [];
-
-  const roadAxes = [
-    { x: 1, z: 0 },
-    { x: 0, z: 1 }
-  ];
-
-  for (const axis of roadAxes) {
-    for (let line = -3; line <= 3; line++) {
-      const offset = line * 170;
-
-      for (let step = -18; step < 18; step++) {
-        const startDistance = step * 38;
-        const endDistance = (step + 1) * 38;
-
-        const a = axis.x
-          ? localPoint(startDistance, offset)
-          : localPoint(offset, startDistance);
-
-        const b = axis.x
-          ? localPoint(endDistance, offset)
-          : localPoint(offset, endDistance);
-
-        const midpoint = {
-          x: (a.x + b.x) * 0.5,
-          z: (a.z + b.z) * 0.5
-        };
-
-        if (!insideIsland(a) || !insideIsland(b) || !insideIsland(midpoint)) {
-          continue;
-        }
-
-        const roadA = { ...a, y: topY + 0.12 };
-        const roadB = { ...b, y: topY + 0.12 };
-
-        addRoadQuad(roadPositions, roadIndices, roadA, roadB, 17);
-
-        // Fine cyan lane-edge accent, in short sections so it also follows
-        // the clipped road segments.
-        roadEdgePoints.push(
-          new THREE.Vector3(roadA.x, roadA.y + 0.05, roadA.z),
-          new THREE.Vector3(roadB.x, roadB.y + 0.05, roadB.z)
-        );
-      }
-    }
-  }
-
-  if (roadPositions.length) {
-    const roadGeometry = new THREE.BufferGeometry();
-    roadGeometry.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(roadPositions, 3)
-    );
-    roadGeometry.setIndex(roadIndices);
-    roadGeometry.computeVertexNormals();
-
-    const roads = new THREE.Mesh(roadGeometry, roadMaterial);
-    roads.name = 'Island_3_Neon_Punk_Roads';
-    group.add(roads);
-  }
-
-  if (roadEdgePoints.length) {
-    const roadLines = new THREE.BufferGeometry().setFromPoints(roadEdgePoints);
-    const lines = new THREE.LineSegments(roadLines, roadGlowMaterial);
-    lines.name = 'Island_3_Neon_Punk_Road_Glow';
-    group.add(lines);
-  }
+  const occupiedLots = [];
+  const towerLots = createFrontageLots(
+    roadPaths[0],
+    BUILDING_COUNT,
+    () => ({
+      width: 20 + random() * 28,
+      depth: 20 + random() * 28
+    }),
+    roadPaths,
+    coast,
+    occupiedLots
+  );
+  const hutLots = createFrontageLots(
+    roadPaths[1],
+    HUT_COUNT,
+    () => ({
+      width: 16 + random() * 10,
+      depth: 14 + random() * 9
+    }),
+    roadPaths,
+    coast,
+    occupiedLots
+  );
 
   // Neon-lit compact towers in the central settlement.
   for (let i = 0; i < BUILDING_COUNT; i++) {
-    const point = randomPointInRange(90, 790);
-    const width = 20 + random() * 28;
-    const depth = 20 + random() * 28;
+    const lot = towerLots[i];
+    const point = lot;
+    const { width, depth } = lot;
     const height = 24 + random() * 105;
     const paletteIndex = Math.floor(random() * NEON.length);
     const bodyMaterial = buildingMaterials[paletteIndex];
@@ -280,7 +577,7 @@ export function createIsland3NeonPunk({
     );
 
     body.position.set(point.x, topY + height * 0.5, point.z);
-    body.rotation.y = random() * Math.PI;
+    body.rotation.y = lot.rotation;
     body.name = `Island_3_Neon_Building_${i + 1}`;
     group.add(body);
 
@@ -308,7 +605,7 @@ export function createIsland3NeonPunk({
       topY + height + 1.5,
       point.z
     );
-    sign.rotation.y = body.rotation.y;
+    sign.rotation.y = lot.rotation;
     group.add(sign);
 
     obstacles.push({
@@ -319,11 +616,11 @@ export function createIsland3NeonPunk({
     });
   }
 
-  // Small huts around the city edge, but still safely inland.
+  // Small homes face the inner market loop from its wide pavements.
   for (let i = 0; i < HUT_COUNT; i++) {
-    const point = randomPointInRange(820, 1180);
-    const width = 16 + random() * 10;
-    const depth = 14 + random() * 9;
+    const lot = hutLots[i];
+    const point = lot;
+    const { width, depth } = lot;
     const wallHeight = 8 + random() * 5;
     const paletteIndex = Math.floor(random() * NEON.length);
 
@@ -333,7 +630,7 @@ export function createIsland3NeonPunk({
     );
 
     hut.position.set(point.x, topY + wallHeight * 0.5, point.z);
-    hut.rotation.y = random() * Math.PI;
+    hut.rotation.y = lot.rotation;
     hut.name = `Island_3_Neon_Hut_${i + 1}`;
     group.add(hut);
 
@@ -343,7 +640,7 @@ export function createIsland3NeonPunk({
     );
 
     roof.position.set(point.x, topY + wallHeight + 4, point.z);
-    roof.rotation.y = Math.PI / 4;
+    roof.rotation.y = lot.rotation + Math.PI / 4;
     group.add(roof);
 
     const doorway = new THREE.Mesh(
@@ -351,11 +648,12 @@ export function createIsland3NeonPunk({
       neonMaterials[paletteIndex]
     );
 
-    doorway.position.set(
-      point.x,
-      topY + 2.25,
-      point.z + depth * 0.51
-    );
+    const doorwayPosition = {
+      x: point.x + Math.sin(lot.rotation) * depth * 0.51,
+      z: point.z + Math.cos(lot.rotation) * depth * 0.51
+    };
+    doorway.position.set(doorwayPosition.x, topY + 2.25, doorwayPosition.z);
+    doorway.rotation.y = lot.rotation;
     group.add(doorway);
 
     obstacles.push({
@@ -485,6 +783,15 @@ export function createIsland3NeonPunk({
   return {
     group,
     seed,
-    obstacles
+    obstacles,
+    roadNetwork: roadPaths.map((path) => ({
+      id: path.id,
+      points: path.points.map(({ x, y, z }) => ({ x, y, z })),
+      width: path.width,
+      pavementWidth: path.pavementWidth,
+      closed: path.closed,
+      curveType: 'centripetal',
+      transitCorridor: path.transitCorridor
+    }))
   };
 } 

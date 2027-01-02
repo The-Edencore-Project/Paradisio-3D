@@ -39,6 +39,9 @@ jobs:
         run: |
           test -s www/index.html
           test -s www/js/archipelagoPreview.js
+          test -s www/js/world/createCoastalWaterEffects.js
+          test -s www/js/world/createIsland3NeonPunk.js
+          test -s www/js/world/createIsland5.js
           test -s www/vendor/three.module.js
           test -s www/data/world.json
           test -s www/data/garden_world.json
@@ -60,6 +63,9 @@ jobs:
           npx cap sync android
           test -s android/app/src/main/assets/public/index.html
           test -s android/app/src/main/assets/public/js/archipelagoPreview.js
+          test -s android/app/src/main/assets/public/js/world/createCoastalWaterEffects.js
+          test -s android/app/src/main/assets/public/js/world/createIsland3NeonPunk.js
+          test -s android/app/src/main/assets/public/js/world/createIsland5.js
           test -s android/app/src/main/assets/public/vendor/three.module.js
           test -s android/app/src/main/assets/public/data/world.json
           test -s android/app/src/main/assets/public/data/garden_world.json

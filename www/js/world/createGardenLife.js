@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { GARDEN } from '../cockpit/garden.js';
+import { createCoastalWaterEffects } from './createCoastalWaterEffects.js';
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -293,123 +294,16 @@ export function createGardenLife(gardenWorld) {
   trafficGlow.name = 'Garden_Traffic_Lights';
   trafficGlow.frustumCulled = false;
 
-  // ======================================================================
-  // 4. Coastal water detail (G12 + G13)
-  //    - surf:  big pale tapers on the deep water just outside the shallow halo
-  //    - small turquoise ripples on the dark blue sea (they echo the halo colour)
-  //    - small dark blue ripples on the turquoise halo (they echo the deep sea)
-  //    The two small sets follow the same coastline contour as the halo, so each
-  //    colour leaks a little onto the other side and the hard edge softens.
-  // ======================================================================
-  const coast = gardenWorld.coast.polygon;
-  const coastCurve = (() => {
-    const cn = coast.length;
-    const cum = new Float32Array(cn + 1);
-    let ccx = 0, ccz = 0;
-    for (let i = 0; i < cn; i++) {
-      const a = coast[i], b = coast[(i + 1) % cn];
-      cum[i + 1] = cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1]);
-      ccx += a[0]; ccz += a[1];
-    }
-    ccx /= cn; ccz /= cn;
-    const total = cum[cn];
-    return {
-      total,
-      at(s, out) {
-        let lo = 0, hi = cn - 1;
-        while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid - 1; }
-        const a = coast[lo], b = coast[(lo + 1) % cn];
-        const d = cum[lo + 1] - cum[lo] || 1;
-        const t = (s - cum[lo]) / d;
-        out.x = a[0] + (b[0] - a[0]) * t;
-        out.z = a[1] + (b[1] - a[1]) * t;
-        let tx = b[0] - a[0], tz = b[1] - a[1];
-        const tl = Math.hypot(tx, tz) || 1;
-        out.tx = tx / tl; out.tz = tz / tl;
-        let nx = -out.tz, nz = out.tx;
-        if ((out.x - ccx) * nx + (out.z - ccz) * nz < 0) { nx = -nx; nz = -nz; }   // outward, to sea
-        out.nx = nx; out.nz = nz;
-      }
-    };
-  })();
-
-  // A cloud of tapered, slightly bowed flecks that follow the coast contour.
-  // offMin/offSpan = distance seaward of the shore (m); offPow skews the spread.
-  function buildFleckGeometry(count, offMin, offSpan, offPow, lenMin, lenSpan, wMin, wSpan, bowAmp, y) {
-    const SEG = 5;
-    const pos = [], idx = [];
-    const p = { x: 0, z: 0, tx: 0, tz: 0, nx: 0, nz: 0 };
-    for (let r = 0; r < count; r++) {
-      coastCurve.at(rng() * coastCurve.total, p);
-      const off = offMin + Math.pow(rng(), offPow) * offSpan;
-      const bx = p.x + p.nx * off, bz = p.z + p.nz * off;
-      const ang = Math.atan2(p.tx, p.tz) + (rng() - 0.5) * 0.5;
-      const dx = Math.sin(ang), dz = Math.cos(ang);   // along the fleck
-      const px = dz, pz = -dx;                         // across it
-      const len = lenMin + rng() * lenSpan;
-      const bow = (rng() - 0.5) * bowAmp;
-      const w0 = wMin + rng() * wSpan;
-      const base = pos.length / 3;
-      for (let k = 0; k <= SEG; k++) {
-        const t = k / SEG;
-        const along = (t - 0.5) * len;
-        const across = Math.sin(t * Math.PI) * bow;
-        const taper = Math.pow(Math.sin(t * Math.PI), 0.7) * w0;   // tapers to a point at both ends
-        const mx = bx + dx * along + px * across;
-        const mz = bz + dz * along + pz * across;
-        pos.push(mx + px * taper, y, mz + pz * taper);
-        pos.push(mx - px * taper, y, mz - pz * taper);
-      }
-      for (let k = 0; k < SEG; k++) {
-        const a = base + k * 2;
-        idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setIndex(idx);
-    const nrm = new Float32Array(pos.length);
-    for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
-    geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    return geo;
-  }
-
-  function addFlecks(name, geo, mat) {
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = name;
-    mesh.frustumCulled = false;
-    group.add(mesh);
-    return mesh;
-  }
-
-  // surf — the big pale tapers stay: the Director says they read as breaking surf
-  const surfMat = new THREE.MeshBasicMaterial({
-    color: 0xeaf8ff, transparent: true, opacity: 0.50,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  const coastalWater = createCoastalWaterEffects({
+    coast: gardenWorld.coast.polygon,
+    seaLevel: GARDEN.seaLevel,
+    random: rng,
+    namePrefix: 'Garden'
   });
-  addFlecks('Garden_Coast_Ripples',
-    buildFleckGeometry(340, 172, 120, 1.0, 16, 24, 0.9, 1.4, 5, 0.16), surfMat);
+  group.add(coastalWater.group);
 
-  // small turquoise ripples on the dark blue sea — dense at the halo edge, thinning outward
-  const turqMat = new THREE.MeshBasicMaterial({
-    color: 0x35d6e2, transparent: true, opacity: 0.80, depthWrite: false, side: THREE.DoubleSide
-  });
-  addFlecks('Garden_Ripples_Turquoise',
-    buildFleckGeometry(1000, 176, 300, 1.8, 5, 6, 0.4, 0.35, 2.0, 0.14), turqMat);
-
-  // small dark blue ripples on the turquoise halo — dense toward the halo's outer edge
-  const navyMat = new THREE.MeshBasicMaterial({
-    color: 0x0b3552, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide
-  });
-  addFlecks('Garden_Ripples_Navy',
-    buildFleckGeometry(1100, 6, 80, 0.7, 5, 6, 0.4, 0.35, 2.0, 0.13), navyMat);
-
-  let rippleTime = 0;
   function update(dt) {
-    rippleTime += dt;
-    surfMat.opacity = 0.50 + 0.16 * Math.sin(rippleTime * 0.8);
-    turqMat.opacity = 0.72 + 0.14 * Math.sin(rippleTime * 1.1 + 1.3);
-    navyMat.opacity = 0.62 + 0.14 * Math.sin(rippleTime * 1.1 + 2.9);
+    coastalWater.update(dt);
     if (nCars === 0) return;
     const d = Math.min(dt, 0.1);
     for (let i = 0; i < nCars; i++) {

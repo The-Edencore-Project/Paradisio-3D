@@ -70,6 +70,12 @@ Bali rice terraces: Jatiluwih at golden hour, Tegallalang, drone grid showing ra
 - **Shadow play** — silhouettes behind amber-lit screens (theatre pavilions).
 - **Zen as philosophy** — asymmetry, restraint, suggestion.
 
+### Current road layout
+
+- A curved outer loop and inner market loop are joined by eight district links and access boulevards to both causeways.
+- Wide pavements flank every road; towers and homes face the loop-road frontages.
+- The outer loop and causeway boulevards expose curved transit-corridor paths for future tram/train routing. No tracks are built yet, and local streets are not transit corridors.
+
 ---
 
 ## Open / parked

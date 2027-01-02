@@ -1,5 +1,5 @@
 // www/js/world/createShallowBank.js
-// Paradisio-3D — P1: shared shallow turquoise bank around the three-island archipelago.
+// Paradisio-3D — shared shallow turquoise bank around the four-island group.
 
 import * as THREE from 'three';
 import { GARDEN } from '../cockpit/garden.js';
@@ -41,6 +41,7 @@ function bankPattern(x, z) {
 export function createShallowBank(opts = {}) {
   const disc = opts.disc || { x: 0, z: 0, radius: 0 };
   const island3 = opts.island3 || ISLAND_3;
+  const island4 = opts.island4 || { x: 0, z: 0, radius: 0 };
 
   const lobeOff = GARDEN.island.lobeOffset;
   const lobeR = GARDEN.island.lobeRadius;
@@ -59,7 +60,11 @@ export function createShallowBank(opts = {}) {
       ? Math.hypot(x - island3.x, z - island3.z) - island3.radius
       : Infinity;
 
-    return Math.min(dGarden, dDisc, dIsland3);
+    const dIsland4 = island4.radius > 0
+      ? Math.hypot(x - island4.x, z - island4.z) - island4.radius
+      : Infinity;
+
+    return Math.min(dGarden, dDisc, dIsland3, dIsland4);
   }
 
   const maxReach = STOPS[STOPS.length - 1].d + BANK.margin;
@@ -83,6 +88,15 @@ export function createShallowBank(opts = {}) {
       xMax: island3.x + island3.radius,
       zMin: island3.z - island3.radius,
       zMax: island3.z + island3.radius
+    });
+  }
+
+  if (island4.radius > 0) {
+    islands.push({
+      xMin: island4.x - island4.radius,
+      xMax: island4.x + island4.radius,
+      zMin: island4.z - island4.radius,
+      zMax: island4.z + island4.radius
     });
   }
 

@@ -1,9 +1,10 @@
 // www/js/archipelagoPreview.js
-// Paradisio-3D — the archipelago: four flyable islands in one world, one sea, one sky, one gunship.
+// Paradisio-3D — the archipelago: five flyable islands in one world, one sea, one sky, one gunship.
 //   1. Garden City Island
 //   2. Disc World
 //   3. Island 3, with an optional seeded neon-punk settlement
 //   4. Island 4, the northern ridge island, connected to Garden City by a causeway
+//   5. Island 5, the five-peaked steampunk mountain island
 // Only Garden City and Disc World run life and ambience systems.
 
 import * as THREE from 'three';
@@ -26,6 +27,8 @@ import { createIsland3Causeway } from './world/createIsland3Causeway.js';
 import { createIsland3GardenCauseway } from './world/createIsland3GardenCauseway.js';
 import { createIsland4 } from './world/createIsland4.js';
 import { createIsland4Causeway } from './world/createIsland4Causeway.js';
+import { createIsland5 } from './world/createIsland5.js';
+import { createCoastalWaterEffects } from './world/createCoastalWaterEffects.js';
 import { createShallowBank } from './world/createShallowBank.js';
 import { createCauseway } from './world/createCauseway.js';
 import { createHelipads, gardenHelipadSites, gardenObstacles } from './world/createHelipads.js';
@@ -202,6 +205,15 @@ export async function startGardenPreview() {
 
   scene.add(island4.group);
 
+  const island4Water = createCoastalWaterEffects({
+    coast: island4.coast,
+    seaLevel: base.waterLevel ?? 0,
+    seed: 4042027,
+    namePrefix: 'Island_4'
+  });
+
+  scene.add(island4Water.group);
+
   const island4Causeway = createIsland4Causeway({
     island4,
     topY: gardenWorld.plainTopY
@@ -209,7 +221,15 @@ export async function startGardenPreview() {
 
   scene.add(island4Causeway.group);
 
-  // Preserve the existing shared turquoise bank for the original island group.
+  // ---- Island 5: five-peaked steampunk mountain --------------------------
+  const island5 = createIsland5({
+    topY: gardenWorld.plainTopY,
+    gardenCoast: gardenWorld.coast.polygon
+  });
+
+  scene.add(island5.group);
+
+  // Extend the shared turquoise bank through Island 4 as well.
   if (SHALLOW === 'bank') {
     scene.add(createShallowBank({
       disc: {
@@ -217,7 +237,8 @@ export async function startGardenPreview() {
         z: DISC_POS.z,
         radius: DISC_RADIUS
       },
-      island3: island3.zone
+      island3: island3.zone,
+      island4: island4.zone
     }));
   }
 
@@ -242,6 +263,7 @@ export async function startGardenPreview() {
     })),
     ...island3NeonPunk.obstacles,
     ...island4.obstacles,
+    ...island5.obstacles,
     ...causeway.obstacles,
     ...island3Causeway.obstacles,
     ...island3GardenCauseway.obstacles,
@@ -252,7 +274,7 @@ export async function startGardenPreview() {
   const flightData = {
     ...base,
 
-    // The flight boundary is the union of all four island zones.
+    // The flight boundary is the union of all five island zones.
     island: {
       ...base.island,
       radiusX: 6400,
@@ -262,7 +284,8 @@ export async function startGardenPreview() {
         { x: 0, z: 0, radius: 6400 },
         { x: DISC_POS.x, z: DISC_POS.z, radius: DISC_RADIUS },
         island3.zone,
-        island4.zone
+        island4.zone,
+        island5.zone
       ]
     },
 
@@ -540,6 +563,7 @@ export async function startGardenPreview() {
 
     heli.update(dt, controls.state, elapsed);
     life.update(dt);
+    island4Water.update(dt);
     ambience.update(dt, elapsed);
     disc.update(dt, elapsed, heli.group.position);
 
