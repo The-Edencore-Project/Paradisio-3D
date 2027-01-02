@@ -12,7 +12,7 @@ Making good progress: Need to turn island into a proper topological model (rathe
 
 #### Please see PLAYTEST_NOTES.md for the record. 
 
-### 2nd January 2027
+### 📝 2nd January 2027
 
 New year new start!
 
