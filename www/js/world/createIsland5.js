@@ -10,17 +10,17 @@ const I = {
   radiusX: 1900,
   radiusZ: 1450,
   segments: 160,
-  peakHeight: 5000,
+  peakHeight: 300,
   seabed: -90,
   seed: 5152027
 };
 
 const peaks = [
-  { angle: 0.0,  radius: 680, height: 5000, scale: 1.00 },
-  { angle: 1.32, radius: 640, height: 4620, scale: 0.92 },
-  { angle: 2.52, radius: 720, height: 4380, scale: 0.88 },
-  { angle: 3.78, radius: 650, height: 4560, scale: 0.91 },
-  { angle: 5.05, radius: 610, height: 4220, scale: 0.84 }
+  { angle: 0.0,  radius: 680, height: 300, scale: 1.00 },
+  { angle: 1.32, radius: 640, height: 277, scale: 0.92 },
+  { angle: 2.52, radius: 720, height: 263, scale: 0.88 },
+  { angle: 3.78, radius: 650, height: 274, scale: 0.91 },
+  { angle: 5.05, radius: 610, height: 253, scale: 0.84 }
 ];
 
 function seededNoise(x, z) {
@@ -144,7 +144,8 @@ function closestPointOnGardenCoast(point, polygon) {
 
 export function createIsland5({
   topY,
-  gardenCoast
+  gardenCoast,
+  island1 = { x: 2600, z: 0 }
 }) {
   if (!Number.isFinite(topY)) {
     throw new Error('Island 5: topY is required');
@@ -310,16 +311,16 @@ export function createIsland5({
   });
 
   const boilers = [
-    { x: -520, z: -120, y: 620, height: 280 },
-    { x:  520, z:  180, y: 760, height: 320 },
-    { x:  120, z: -680, y: 540, height: 240 }
+    { x: -520, z: -120, y: 38, height: 28 },
+    { x:  520, z:  180, y: 46, height: 32 },
+    { x:  120, z: -680, y: 34, height: 24 }
   ];
 
   for (let i = 0; i < boilers.length; i++) {
     const boiler = boilers[i];
 
     const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(90, 110, boiler.height, 20),
+      new THREE.CylinderGeometry(32, 38, boiler.height, 20),
       copper
     );
 
@@ -333,13 +334,13 @@ export function createIsland5({
     group.add(body);
 
     const stack = new THREE.Mesh(
-      new THREE.CylinderGeometry(34, 42, 260, 16),
+      new THREE.CylinderGeometry(12, 15, 64, 16),
       darkIron
     );
 
     stack.position.set(
       I.x + boiler.x,
-      topY + boiler.y + boiler.height * 0.5 + 130,
+      topY + boiler.y + boiler.height * 0.5 + 32,
       I.z + boiler.z
     );
 
@@ -347,14 +348,14 @@ export function createIsland5({
     group.add(stack);
 
     const gauge = new THREE.Mesh(
-      new THREE.SphereGeometry(24, 16, 10),
+      new THREE.SphereGeometry(10, 16, 10),
       brass
     );
 
     gauge.position.set(
       I.x + boiler.x,
       topY + boiler.y + boiler.height * 0.15,
-      I.z + boiler.z + 105
+      I.z + boiler.z + 36
     );
 
     gauge.name = `Island_5_Pressure_Gauge_${i}`;
@@ -374,48 +375,48 @@ export function createIsland5({
       surfaceHeight(px, pz, topY);
 
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(70, 8, 8, 24),
+      new THREE.TorusGeometry(36, 4, 8, 24),
       brass
     );
 
-    ring.position.set(px, py + 42, pz);
+    ring.position.set(px, py + 18, pz);
     ring.rotation.x = Math.PI / 2;
     ring.name = `Island_5_Peak_Gear_${i}`;
     group.add(ring);
 
     const beacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(18, 24, 90, 12),
+      new THREE.CylinderGeometry(8, 11, 34, 12),
       copper
     );
 
-    beacon.position.set(px, py + 88, pz);
+    beacon.position.set(px, py + 34, pz);
     beacon.name = `Island_5_Peak_Beacon_${i}`;
     group.add(beacon);
 
     const light = new THREE.PointLight(
       0xffc36a,
-      8,
-      420,
+      3,
+      180,
       2
     );
 
-    light.position.set(px, py + 125, pz);
+    light.position.set(px, py + 54, pz);
     light.name = `Island_5_Peak_Light_${i}`;
     group.add(light);
   }
 
-  // Northern landing, facing Garden City.
-  const directionToGarden = {
-    x: -I.x,
-    z: -I.z
+  // Southern landing, facing central Island 1 (the volcano island).
+  const directionToIsland1 = {
+    x: island1.x - I.x,
+    z: island1.z - I.z
   };
 
   const directionLength =
-    Math.hypot(directionToGarden.x, directionToGarden.z) || 1;
+    Math.hypot(directionToIsland1.x, directionToIsland1.z) || 1;
 
   const direction = {
-    x: directionToGarden.x / directionLength,
-    z: directionToGarden.z / directionLength
+    x: directionToIsland1.x / directionLength,
+    z: directionToIsland1.z / directionLength
   };
 
   let landingHere = null;
@@ -460,7 +461,7 @@ export function createIsland5({
       z: I.z,
       r: 1500,
       bottom: topY,
-      top: topY + 900
+      top: topY + 300
     }
   ];
 
@@ -474,7 +475,7 @@ export function createIsland5({
     coast,
     peaks,
     landings: [{
-      to: 'Garden City',
+      to: 'Island 1 - Volcano Island',
       here: landingHere,
       there: landingThere
     }],
