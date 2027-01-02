@@ -201,8 +201,7 @@ export async function startGardenPreview() {
   // ---- Island 4: northern ridge island -----------------------------------
   const island4 = createIsland4({
     topY: gardenWorld.plainTopY,
-    gardenCoast: gardenWorld.coast.polygon,
-    island1: gardenWorld.volcano.centre
+    gardenCoast: gardenWorld.coast.polygon
   });
 
   scene.add(island4.group);
@@ -226,7 +225,8 @@ export async function startGardenPreview() {
   // ---- Island 5: five-peaked steampunk mountain --------------------------
   const island5 = createIsland5({
     topY: gardenWorld.plainTopY,
-    gardenCoast: gardenWorld.coast.polygon
+    gardenCoast: gardenWorld.coast.polygon,
+    island1: gardenWorld.volcano.centre
   });
 
   scene.add(island5.group);
