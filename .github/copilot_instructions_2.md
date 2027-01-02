@@ -49,3 +49,26 @@ The distinction matters because you don't want GC attempting a complete reposito
 The main writing change is separating continuous reuse awareness from deliberate, comprehensive auditing. That gives your future lead coder useful guidance without encouraging unnecessary changes.
 And here's the principle I'd carry forward:
 Paradisio should accumulate capabilities, not accumulate duplicate code. 🌴♻️🙏
+
+## Permanent Development Workflow
+
+Paradisio uses direct-to-APK development.
+
+1. Inspect existing code before editing.
+2. Preserve working functionality.
+3. Make and test changes.
+4. Commit directly to main.
+5. Push to GitHub.
+6. Verify the APK build succeeds.
+7. Report the APK artifact.
+
+Do not leave completed changes in
+temporary clones or uncommitted files.
+
+Avoid unnecessary branches and PRs.
+
+Preserve previous code through Git history.
+
+Never discard unfinished work.
+
+Follow Controlled Organic Development.
