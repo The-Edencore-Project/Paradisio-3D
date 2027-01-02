@@ -625,3 +625,30 @@ Completion Definitions:
 - Code complete: Changes are committed and pushed
 - Build complete: GitHub Actions successfully produces the APK
 - Playtest verified: Dan confirms the feature works on his Android
+
+Playtest verified: Dan confirms the feature works on his Android device.
+
+These are separate milestones.
+
+## Final Development Principles
+
+There are never two or more options. There is only the best option.
+
+Recommend the strongest justified approach rather than presenting unnecessary alternatives.
+
+Preserve working functionality.
+
+Prioritise maintainability, reliability and incremental improvement.
+
+Build what makes sense now.
+
+Connect it intelligently.
+
+Let the world evolve.
+
+## Final Rule
+
+Code complete ≠ Build complete ≠ Playtest verified.
+
+— End
+
