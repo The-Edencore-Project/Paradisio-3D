@@ -28,6 +28,7 @@ import { createIsland3GardenCauseway } from './world/createIsland3GardenCauseway
 import { createIsland4 } from './world/createIsland4.js';
 import { createIsland4Causeway } from './world/createIsland4Causeway.js';
 import { createIsland5 } from './world/createIsland5.js';
+import { createIsland5Causeway } from './world/createIsland5Causeway.js';
 import { createCoastalWaterEffects } from './world/createCoastalWaterEffects.js';
 import { createShallowBank } from './world/createShallowBank.js';
 import { createCauseway } from './world/createCauseway.js';
@@ -200,7 +201,8 @@ export async function startGardenPreview() {
   // ---- Island 4: northern ridge island -----------------------------------
   const island4 = createIsland4({
     topY: gardenWorld.plainTopY,
-    gardenCoast: gardenWorld.coast.polygon
+    gardenCoast: gardenWorld.coast.polygon,
+    island1: gardenWorld.volcano.centre
   });
 
   scene.add(island4.group);
@@ -229,7 +231,23 @@ export async function startGardenPreview() {
 
   scene.add(island5.group);
 
-  // Extend the shared turquoise bank through Island 4 as well.
+  const island5Water = createCoastalWaterEffects({
+    coast: island5.coast,
+    seaLevel: base.waterLevel ?? 0,
+    seed: 5052027,
+    namePrefix: 'Island_5'
+  });
+
+  scene.add(island5Water.group);
+
+  const island5Causeway = createIsland5Causeway({
+    island5,
+    topY: gardenWorld.plainTopY
+  });
+
+  scene.add(island5Causeway.group);
+
+  // Extend the shared turquoise bank through Islands 4 and 5.
   if (SHALLOW === 'bank') {
     scene.add(createShallowBank({
       disc: {
@@ -238,7 +256,8 @@ export async function startGardenPreview() {
         radius: DISC_RADIUS
       },
       island3: island3.zone,
-      island4: island4.zone
+      island4: island4.zone,
+      island5: island5.zone
     }));
   }
 
@@ -267,7 +286,8 @@ export async function startGardenPreview() {
     ...causeway.obstacles,
     ...island3Causeway.obstacles,
     ...island3GardenCauseway.obstacles,
-    ...island4Causeway.obstacles
+    ...island4Causeway.obstacles,
+    ...island5Causeway.obstacles
   ];
 
   // ---- helicopter --------------------------------------------------------
@@ -564,6 +584,7 @@ export async function startGardenPreview() {
     heli.update(dt, controls.state, elapsed);
     life.update(dt);
     island4Water.update(dt);
+    island5Water.update(dt);
     ambience.update(dt, elapsed);
     disc.update(dt, elapsed, heli.group.position);
 
